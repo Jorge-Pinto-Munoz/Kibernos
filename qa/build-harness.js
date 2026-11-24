@@ -37,7 +37,9 @@ const fakeServer = `
     nom:function(){h('adminOpen',tk(),'Noviembre 2026',Date.now()+3*DAY+5*3600e3);NOM.forEach(function(r){h('vote',r[0],noms(r[1]))})},
     'nom-expired':function(){SCEN.nom();clock=4*DAY},
     cerrado:function(){SCEN.nom();h('adminClose',tk())},
-    revelado:function(){SCEN.cerrado();h('adminReveal',tk())},
+    decidido:function(){SCEN.cerrado();var a=h('admin',tk()),pick={},used={};P.forEach(function(p){var w=(a.winners[p]||[])[0];if(w){pick[p]=w;used[w]=1}});
+      P.forEach(function(p){if(!pick[p]){var c=a.tally[p].rows.filter(function(x){return !used[x.id]})[0];if(c){pick[p]=c.id;used[c.id]=1}}});h('adminSetWinners',tk(),pick)},
+    revelado:function(){SCEN.decidido();h('adminReveal',tk())},
     historia:function(){SCEN.revelado();h('adminArchive',tk())}
   };
   var name=(location.hash||'#nom').slice(1).split('|');

@@ -13,8 +13,6 @@ test('setup crea las pestañas con encabezados, el equipo y el PIN', () => {
   e.ctx.setup();
   assert.deepEqual(Object.keys(e.sheets).sort(), ['Config', 'Historial', 'Nominaciones', 'Participacion', 'Personas']);
   assert.deepEqual(e.sheets.Participacion.grid[0], ['ciclo', 'etapa', 'id', 'fecha_ms', 'votó (nombre)', 'fecha']);
-  assert.equal(e.sheets.Personas.grid.find(r => r[0] === 'mc')[5], true, 'Margarita es líder');
-  assert.equal(e.sheets.Personas.grid.find(r => r[0] === 'mo')[5], false);
   assert.equal(e.sheets.Personas.grid.length, 21, '20 personas + encabezado');
   assert.equal(e.props.ADMIN_PIN, '5591');
   e.ctx.setup(); // repetir no duplica
@@ -49,6 +47,8 @@ test('flujo completo en Sheets: guarda nombres completos y nunca quién votó po
   assert.equal(e.call('state', null).data.votedCount, 3);
 
   assert.ok(e.call('adminClose', tok).ok);
+  const prop = e.call('admin', tok).data.winners;
+  assert.ok(e.call('adminSetWinners', tok, { colaboracion: prop.colaboracion[0], responsabilidad: prop.responsabilidad[0], respeto: prop.respeto[0], comunicacion: '' }).ok);
   assert.ok(e.call('adminReveal', tok).ok);
   const rev = e.call('state', 'mo').data;
   assert.deepEqual(rev.winners.colaboracion.ids, ['rm']);
@@ -80,7 +80,7 @@ test('el mes del historial se guarda como texto y se lee bien aunque Sheets lo h
   const tok = e.call('adminLogin', '5591').data.token;
   e.call('adminOpen', tok, 'Noviembre 2026', Date.now() + 864e5);
   e.call('vote', 'mo', vote({ colaboracion: 'rm' }));
-  e.call('adminClose', tok); e.call('adminReveal', tok); e.call('adminArchive', tok);
+  e.call('adminClose', tok); e.call('adminSetWinners', tok, { colaboracion: 'rm' }); e.call('adminReveal', tok); e.call('adminArchive', tok);
   assert.equal(e.sheets.Historial.grid[1][0], "'Noviembre 2026", 'se escribe forzado a texto');
   // Simula una fila antigua que Sheets convirtió en fecha (1 nov 2026, 00:00 en Chile)
   e.sheets.Historial.grid.push([new Date('2026-10-01T03:00:00.000Z'), JSON.stringify({ colaboracion: ['gc'] })]);
@@ -88,17 +88,6 @@ test('el mes del historial se guarda como texto y se lee bien aunque Sheets lo h
   assert.deepEqual(hist.map(h => h.month), ['Octubre 2026', 'Noviembre 2026']);
   e.ctx.setup();
   assert.equal(e.sheets.Historial.grid[2][0], "'Octubre 2026", 'setup repara la fila');
-});
-
-test('setup marca a Jorge y Margarita como líderes en una Hoja antigua sin esa columna', () => {
-  const e = makeEnv(); e.ctx.setup();
-  e.sheets.Personas.grid.slice(1).forEach(r => { r[5] = ''; });
-  e.ctx.setup();
-  assert.deepEqual(e.sheets.Personas.grid.slice(1).filter(r => r[5] === true).map(r => r[0]).sort(), ['jp', 'mc']);
-  const tok = e.call('adminLogin', '5591').data.token;
-  e.call('adminOpen', tok, 'Noviembre 2026', Date.now() + 864e5);
-  e.call('vote', 'jp', vote({ colaboracion: 'rm' }));
-  assert.ok(e.sheets.Nominaciones.grid.slice(1).every(r => r[6] === true), 'la Hoja marca «voto de líder»');
 });
 
 test('reinicio en la Hoja: borra solo las filas del mes actual y, con «todo», también el historial', () => {

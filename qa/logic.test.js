@@ -23,6 +23,13 @@ function votes(map) { // map: {pillar: nomineeId | null}
   PILLARS.forEach(p => { o[p] = map[p] ? { nominee: map[p], reason: R } : { skip: true }; });
   return o;
 }
+/** Confirma la propuesta del panel; en empates elige al primero que no gane ya otro pilar. */
+function decide(t) {
+  const a = t.ok('admin', t.token), pick = {}, used = new Set();
+  RK.PILLARS.forEach(p => { const w = (a.winners[p] || [])[0]; if (w) { pick[p] = w; used.add(w); } });
+  RK.PILLARS.forEach(p => { if (!pick[p] && a.tally[p].rows.length) { const c = a.tally[p].rows.find(x => !used.has(x.id)); if (c) { pick[p] = c.id; used.add(c.id); } } });
+  return t.ok('adminSetWinners', t.token, pick);
+}
 function open(t) { t.ok('adminOpen', t.token, 'Noviembre 2026', t.now() + 3 * DAY); }
 
 test('PIN: correcto entrega token, incorrecto falla y bloquea tras 5 intentos', () => {
@@ -89,58 +96,10 @@ test('no se puede votar después del plazo; extenderlo lo permite', () => {
 test('anonimato: las papeletas no guardan quién votó', () => {
   const t = setup(); open(t);
   t.ok('vote', 'mv', votes({ colaboracion: 'rm' }));
-  for (const b of t.store.db.nom) assert.deepEqual(Object.keys(b).sort(), ['cycle', 'leader', 'nominee', 'pillar', 'reason']);
+  for (const b of t.store.db.nom) assert.deepEqual(Object.keys(b).sort(), ['cycle', 'nominee', 'pillar', 'reason']);
   const a = t.ok('admin', t.token);
   assert.ok(!JSON.stringify(a.tally).includes('"mv"'), 'el conteo no menciona a quien votó');
   assert.ok(a.participation.find(p => p.id === 'mv').ts > 0, 'sí registra que participó');
-});
-
-test('ganador por pilar: más votos; empate en el primer lugar = pin compartido', () => {
-  const t = setup(); open(t);
-  // colaboracion: rm 3, et 3, dm 1 -> compartido ; responsabilidad: vc 2, mr 1 ; respeto: mc 5 ; comunicacion: nadie
-  [['bb', { colaboracion: 'rm', responsabilidad: 'vc', respeto: 'mc' }],
-   ['mb', { colaboracion: 'rm', responsabilidad: 'vc', respeto: 'mc' }],
-   ['na', { colaboracion: 'rm', responsabilidad: 'mr', respeto: 'mc' }],
-   ['mo', { colaboracion: 'et', respeto: 'mc' }],
-   ['pr', { colaboracion: 'et', respeto: 'mc' }],
-   ['gc', { colaboracion: 'et' }],
-   ['rj', { colaboracion: 'dm' }]].forEach(([v, m]) => t.ok('vote', v, votes(m)));
-  const live = t.ok('admin', t.token);
-  assert.deepEqual(live.leaders.colaboracion.sort(), ['et', 'rm'], 'el panel muestra quién va ganando');
-  assert.equal(t.ok('state', 'bb').winners, null);
-
-  t.ok('adminClose', t.token);
-  assert.match(t.bad('vote', 'mv', votes({})), /etapa actual/, 'cerrada no se vota');
-  assert.equal(t.ok('state', 'bb').winners, null, 'los ganadores no se ven antes de revelarlos');
-  assert.equal(t.ok('state', 'bb').recognitions, null, 'los mensajes no se ven antes de revelar');
-  const a = t.ok('admin', t.token);
-  assert.deepEqual(a.winners.colaboracion.sort(), ['et', 'rm']);
-  assert.deepEqual(a.winners.responsabilidad, ['vc']);
-  assert.deepEqual(a.winners.respeto, ['mc']);
-  assert.deepEqual(a.winners.comunicacion, []);
-
-  t.ok('adminReveal', t.token);
-  const rev = t.ok('state', 'bb');
-  assert.deepEqual(rev.winners.respeto.ids, ['mc']);
-  assert.equal(rev.winners.respeto.votes, 5);
-  assert.equal(rev.winners.respeto.reasons.length, 5, 'muestra todos los motivos del ganador');
-  assert.equal(rev.winners.colaboracion.ids.length, 2);
-  assert.equal(rev.winners.colaboracion.reasons.length, 6);
-  // Todos los reconocidos con sus mensajes, sin quién los escribió
-  assert.deepEqual(rev.recognitions.colaboracion.map(x => x.id), ['et', 'rm', 'dm']);
-  assert.equal(rev.recognitions.colaboracion.find(x => x.id === 'dm').reasons.length, 1);
-  assert.deepEqual(rev.recognitions.comunicacion, [], 'quien no recibió votos no aparece');
-  assert.ok(!JSON.stringify(rev.recognitions).match(/"(bb|mb|na|mo|pr|gc|rj)"/), 'no aparece ningún votante');
-  assert.equal(t.ok('state', 'bb').recognitions !== null, true);
-
-  t.ok('adminArchive', t.token);
-  const after = t.ok('state', 'bb');
-  assert.equal(after.cycle.stage, 'idle');
-  assert.equal(after.history.length, 1);
-  assert.deepEqual(after.history[0].winners.respeto, ['mc']);
-  t.ok('adminOpen', t.token, 'Diciembre 2026', t.now() + 3 * DAY);
-  assert.equal(t.ok('state', 'bb').me.voted, false, 'el mes nuevo parte de cero');
-  assert.equal(t.ok('state', null).votedCount, 0);
 });
 
 test('el orden de las etapas no se puede saltar', () => {
@@ -152,24 +111,6 @@ test('el orden de las etapas no se puede saltar', () => {
   assert.match(t.bad('adminArchive', t.token), /etapa actual/);
 });
 
-test('empate: desempatan los votos de líderes (Jorge y Margarita); si también empatan, pin compartido', () => {
-  const t = setup(); open(t);
-  // Colaboración: rm 2 (uno de Jorge) vs et 2 -> gana rm por voto de líder
-  // Respeto: na 1 (Margarita) vs sc? no: na 1 (Margarita) vs bp 1 (Jorge) -> líderes empatados -> compartido
-  t.ok('vote', 'jp', votes({ colaboracion: 'rm', respeto: 'bp' }));
-  t.ok('vote', 'mc', votes({ respeto: 'na' }));
-  t.ok('vote', 'bb', votes({ colaboracion: 'rm' }));
-  t.ok('vote', 'mo', votes({ colaboracion: 'et' }));
-  t.ok('vote', 'pr', votes({ colaboracion: 'et' }));
-  assert.equal(t.store.db.nom.filter(b => b.leader).length, 8, 'los 4 votos de cada líder quedan marcados');
-  assert.ok(t.store.db.nom.every(b => !('voter' in b)), 'sin nombre de quien votó');
-  t.ok('adminClose', t.token); t.ok('adminReveal', t.token);
-  const w = t.ok('state', null).winners;
-  assert.deepEqual(w.colaboracion.ids, ['rm']); assert.equal(w.colaboracion.byLeaders, true);
-  assert.deepEqual(w.respeto.ids.sort(), ['bp', 'na']); assert.equal(w.respeto.byLeaders, false);
-  assert.equal(t.ok('state', null).people.find(p => p.id === 'jp').leader, true);
-});
-
 test('reinicio: borra los votos del mes (sigue abierta) o empieza de cero', () => {
   const t = setup(); open(t);
   t.ok('vote', 'mo', votes({ colaboracion: 'rm' }));
@@ -178,10 +119,77 @@ test('reinicio: borra los votos del mes (sigue abierta) o empieza de cero', () =
   let s = t.ok('state', 'mo');
   assert.equal(s.cycle.stage, 'votacion'); assert.equal(s.votedCount, 0); assert.equal(s.me.voted, false);
   t.ok('vote', 'mo', votes({ colaboracion: 'rm' }), 'puede volver a votar');
-  t.ok('adminClose', t.token); t.ok('adminReveal', t.token); t.ok('adminArchive', t.token);
+  t.ok('adminClose', t.token); decide(t); t.ok('adminReveal', t.token); t.ok('adminArchive', t.token);
   open(t); t.ok('vote', 'bb', votes({}));
   t.ok('adminReset', t.token, 'all', 'REINICIAR');
   s = t.ok('state', null);
   assert.equal(s.cycle.stage, 'idle'); assert.equal(s.history.length, 0); assert.equal(s.votedCount, 0);
   assert.equal(t.store.db.nom.length, 0); assert.equal(t.store.db.part.length, 0);
+});
+
+/* Votos reales del 24-nov: Margarita lidera Colaboración (4) y empata 5 a 5 con Manuel en Respeto y Comunicación */
+function realVotes(t) {
+  const plan = {
+    colaboracion: { mc: 4, mv: 3, pr: 3, nm: 2, rm: 2, bb: 1, dm: 1, gc: 1, mo: 1 },
+    responsabilidad: { gc: 3, et: 2, mr: 2, na: 2, rm: 2, vc: 2, bb: 1, mv: 1, nm: 1, pr: 1, rj: 1 },
+    respeto: { mo: 5, mc: 5, rm: 2, gc: 1, mr: 1, mb: 1, nm: 1, rj: 1, vc: 1 },
+    comunicacion: { mo: 5, mc: 5, bb: 2, gc: 1, mr: 1, na: 1, nm: 1, rj: 1, vc: 1 }
+  };
+  // Se reparten las papeletas directo en el almacén (cada voto real viene de una persona distinta)
+  for (const [pid, m] of Object.entries(plan)) for (const [id, n] of Object.entries(m))
+    for (let i = 0; i < n; i++) t.store.db.nom.push({ cycle: t.store.db.config.cycleId, pillar: pid, nominee: id, reason: 'Motivo de prueba con más de cuarenta caracteres en total.' });
+}
+
+test('un pin por persona: con los votos reales, Margarita gana en Colaboración (el primer pilar) y los demás pasan al siguiente', () => {
+  const t = setup(); open(t); realVotes(t);
+  const live = t.ok('admin', t.token);
+  const ids = RK.PILLARS.map(p => live.leaders[p][0]).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length, 'ninguna persona en dos pilares');
+  assert.deepEqual(live.leaders.colaboracion, ['mc'], 'Margarita gana su pilar sin empate');
+  assert.deepEqual(live.leaders.responsabilidad, ['gc']);
+  assert.deepEqual(live.leaders.respeto, ['mo'], 'Manuel se queda con Respeto');
+  assert.deepEqual(live.leaders.comunicacion, ['bb'], 'Comunicación pasa al siguiente: Bruno');
+  assert.deepEqual(live.ties, {}, 'al aplicar «gana en el primer pilar», los empates se resuelven solos');
+});
+
+test('el admin confirma o cambia la propuesta antes de revelar; no se puede repetir persona', () => {
+  const t = setup(); open(t); realVotes(t);
+  t.ok('adminClose', t.token);
+  assert.match(t.bad('adminReveal', t.token), /confirma a los ganadores/, 'no se revela sin confirmar');
+  assert.match(t.bad('adminSetWinners', t.token, { colaboracion: 'mc', responsabilidad: 'gc', respeto: 'mc', comunicacion: 'mo' }), /no puede ganar dos pilares/);
+  assert.match(t.bad('adminSetWinners', t.token, { colaboracion: 'mc', responsabilidad: 'gc', respeto: 'sc', comunicacion: 'mo' }), /no recibió votos/);
+  assert.match(t.bad('adminSetWinners', t.token, { colaboracion: 'mc', responsabilidad: 'gc', comunicacion: 'mo' }), /Elige un ganador en Respeto/);
+  // Decisión del admin: Margarita en Respeto, Manuel en Comunicación, Colaboración a Mariela
+  t.ok('adminSetWinners', t.token, { colaboracion: 'mv', responsabilidad: 'gc', respeto: 'mc', comunicacion: 'mo' });
+  t.ok('adminReveal', t.token);
+  const w = t.ok('state', null).winners;
+  assert.deepEqual([w.colaboracion.ids, w.responsabilidad.ids, w.respeto.ids, w.comunicacion.ids], [['mv'], ['gc'], ['mc'], ['mo']]);
+  assert.equal(w.respeto.votes, undefined, 'al equipo no le llegan cantidades de votos');
+  const rec = t.ok('state', null).recognitions;
+  const show = pid => rec[pid].map(r => r.id + ':' + (r.place || 'champ-' + r.champOf));
+  // Colaboración: Champion Mariela (3), Paula 3 -> 2º, Margarita ganó Respeto, Nicole y Rodolfo 2 -> 3º, Bruno/Daniela/Gloria 1 -> 4º, Manuel ganó Comunicación
+  assert.deepEqual(show('colaboracion'), ['mv:1', 'mc:champ-respeto', 'pr:2', 'nm:3', 'rm:3', 'bb:4', 'dm:4', 'gc:champ-responsabilidad', 'mo:champ-comunicacion']);
+  assert.ok(rec.colaboracion.every(r => r.votes === undefined), 'sin cantidades');
+  assert.equal(rec.respeto[0].id, 'mc'); assert.equal(rec.respeto[0].place, 1);
+});
+
+test('si alguien queda primero en varios pilares, gana en el primero según el orden de los pilares', () => {
+  const t = setup(); open(t);
+  const cid = t.store.db.config.cycleId, R2 = 'Motivo de prueba con más de cuarenta caracteres en total.';
+  const add = (pid, id, n) => { for (let i = 0; i < n; i++) t.store.db.nom.push({ cycle: cid, pillar: pid, nominee: id, reason: R2 }); };
+  add('comunicacion', 'na', 9); add('comunicacion', 'pr', 2);   // Nathaly arrasa en Comunicación…
+  add('respeto', 'na', 3); add('respeto', 'sc', 0); add('respeto', 'mr', 2); // …pero gana primero Respeto
+  add('colaboracion', 'rm', 4); add('responsabilidad', 'vc', 4);
+  const l = t.ok('admin', t.token).leaders;
+  assert.deepEqual(l.respeto, ['na'], 'Nathaly queda en Respeto, que va antes que Comunicación');
+  assert.deepEqual(l.comunicacion, ['pr'], 'Comunicación pasa a quien sigue');
+});
+
+test('empate que no se resuelve solo: queda pendiente para el admin', () => {
+  const t = setup(); open(t);
+  const cid = t.store.db.config.cycleId, R2 = 'Motivo de prueba con más de cuarenta caracteres en total.';
+  const add = (pid, id, n) => { for (let i = 0; i < n; i++) t.store.db.nom.push({ cycle: cid, pillar: pid, nominee: id, reason: R2 }); };
+  add('respeto', 'na', 3); add('respeto', 'mr', 3);
+  const a = t.ok('admin', t.token);
+  assert.deepEqual(a.leaders.respeto, []); assert.deepEqual(a.ties.respeto.sort(), ['mr', 'na']);
 });

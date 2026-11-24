@@ -32,7 +32,7 @@ var API_URL='https://script.google.com/macros/s/AKfycbyC7S7mgw4eP7b3xQ6NYlKgIgTe
 
 var G=null, A=null, offset=0;
 var S={stack:['loading'],who:null,token:null,draft:{},fdraft:{},tmp:null,cur:null,q:'',pin:'',pinErr:'',flash:null,sheet:null,sheetErr:'',
-  reveal:{i:0,phase:'count'},peopleFilter:'all',voteView:'nom',busy:false,fatal:null};
+  reveal:{i:0,phase:'count'},wsel:{},peopleFilter:'all',voteView:'nom',busy:false,fatal:null};
 var timers=[];
 
 /* ---------- Utilidades ---------- */
@@ -163,13 +163,13 @@ V.disclaimer=function(){var x=P(S.pending);return appbar()+'<div class="pad" sty
   head('Antes de votar','Hola, '+esc(first(x.name))+'. Tu voto es anónimo.','')+
   '<div class="list">'+[['Nadie sabe por quién votaste','Tus votos y motivos se guardan sin tu nombre. En la app nadie, ni el administrador, puede ver por quién votaste.'],
    ['Tu nombre solo marca que participaste','Lo usamos únicamente para saber si todo el equipo ya votó. Junto a tu nombre aparecerá un ✓, nada más.'],
-   ['Tus motivos se leen sin firma','Si la persona que elegiste gana, verá lo que escribiste, pero no quién lo escribió.']].concat(x.leader?[['Como líder, tu voto desempata','Si un pilar queda empatado, ganan los votos de líderes. Por eso tu voto queda marcado como «voto de líder», sin tu nombre.']]:[])
+   ['Tus motivos se leen sin firma','Si la persona que elegiste gana, verá lo que escribiste, pero no quién lo escribió.']]
   .map(function(r,i){return '<div class="prow" style="align-items:flex-start"><span class="num" style="font-size:20px;min-width:28px">0'+(i+1)+'</span><span class="t"><b>'+r[0]+'</b><span>'+r[1]+'</span></span></div>'}).join('')+'</div>'+
   '<p class="small">¿No eres '+esc(x.name)+'? Vuelve y elige tu nombre.</p></div>'+
   '<div class="sticky"><button class="btn" data-a="accept">Entendido, continuar</button></div>'};
 
 function homeTop(){var me=P(S.who);return '<div class="topline"><button class="back" data-a="switch" aria-label="Volver a elegir quién eres">'+ICON.back+'Volver</button><span style="display:flex;align-items:center;gap:8px"><span class="small">'+esc(first(me.name))+'</span>'+av(me,34)+'</span></div>'+flash()}
-function whyCard(){return '<button class="card" data-a="tab" data-s="pillars"><span class="ray"></span><b class="h2" style="font-size:15px">¿Por qué nos reconocemos?</b><span class="small">Los cuatro pilares, qué significa cada pin y qué conductas reconocemos.</span></button>'}
+function whyCard(){return '<button class="card" data-a="tab" data-s="pillars"><span class="ray"></span><b class="h2" style="font-size:15px">¿Por qué nos reconocemos?</b><span class="small">Los cuatro pilares, qué significa cada pin y cómo elegimos a los Champions.</span></button>'}
 
 V.home=function(){var st=stage(),me=P(S.who),m=monthWord(),c=G.cycle;
  if(st==='votacion'){
@@ -194,8 +194,17 @@ V.pillars=function(){return (S.stack.length>1?appbar():'')+'<div class="pad">'+
   head('Kiber Champions · Los pilares','Por qué nos reconocemos','Porque cuando reconocemos lo mejor de otros, también sacamos lo mejor de nosotros mismos.')+
   '<p class="quote">El reconocimiento no se trata de premios, sino de construir confianza.</p>'+
   '<div class="list">'+PILLARS.map(function(p,i){return '<button class="prow" data-a="pillar" data-p="'+p.id+'"><span class="num">0'+(i+1)+'</span><span class="t"><b>'+p.name+'</b><span>'+p.symbol+'</span></span>'+medal(p.id,44)+'</button>'}).join('')+'</div>'+
-  '<div class="card"><span class="ray"></span><b class="h2" style="font-size:15px">Cómo funciona cada mes</b><div style="display:grid;gap:10px;margin-top:4px">'+
-  [['Votas','Eliges a una persona por pilar, con un motivo concreto.'],['Cerramos','Gana quien tenga más votos en cada pilar. Si hay empate, desempatan los votos de los líderes; si siguen empatados, el pin es compartido.'],['Celebramos','Revelamos a los Kiber Champions en la reunión y entregamos el pin.']].map(function(x,i){return '<div style="display:flex;gap:12px"><span class="num" style="font-size:20px;min-width:28px">0'+(i+1)+'</span><span class="small"><b style="color:var(--ink)">'+x[0]+'.</b> '+x[1]+'</span></div>'}).join('')+'</div></div></div>'};
+  rulesCard()+'</div>'};
+
+/* Cómo elegimos a los Champions: reglas explicadas al equipo */
+function rulesCard(){var steps=[['Votas','Eliges a una persona por pilar y cuentas por qué. Tu voto es anónimo.'],
+  ['Gana quien más votos recibe','En cada pilar, la persona más votada es la Kiber Champion del mes.'],
+  ['Un pin por persona','Si alguien queda primero en más de un pilar, gana en el primero de ellos (Colaboración, Responsabilidad, Respeto, Comunicación) y los otros pilares pasan a quien sigue.'],
+  ['Empates','Si dos personas empatan, el equipo líder define según la fuerza de los argumentos: lo que el equipo escribió sobre cada una.'],
+  ['Celebramos','Revelamos a los Champions en la reunión y entregamos el pin. Todas las personas reconocidas pueden leer lo que les escribieron. Junto a cada Champion verás el 2º, 3º y más lugares de cada pilar, sin cantidades de votos: lo que importa es lo que se dijo.']];
+ return '<section class="card rules"><span class="ray"></span><b class="h2" style="font-size:16px">Así elegimos a los Kiber Champions</b>'+
+  '<div style="display:grid;gap:12px;margin-top:4px">'+steps.map(function(x,i){return '<div style="display:flex;gap:12px"><span class="num" style="font-size:20px;min-width:28px">0'+(i+1)+'</span><span class="small"><b style="color:var(--ink)">'+x[0]+'.</b> '+x[1]+'</span></div>'}).join('')+'</div>'+
+  '<div class="why-note"><b>¿Por qué un solo pin?</b><p>Que te elijan en más de un pilar es un honor enorme, y esos reconocimientos son tuyos: los vas a poder leer todos. Pero ReKonoce no es una carrera de votos. Buscamos reconocernos, mirar más allá de un rol o de un cargo y ver lo que aporta cada persona del equipo. Por eso cada Champion recibe un pin al mes: para que más personas sientan que lo que hacen se ve y se valora. Y si este mes no fue tu pin, los mensajes que recibiste también son un reconocimiento.</p></div></section>'}
 
 V.pillar=function(){var p=PL(S.cur);var can=G&&S.who&&stage()==='votacion'&&G.me&&!G.me.voted&&!expired();return appbar(p.symbol)+'<div class="pad">'+
   '<div style="display:flex;justify-content:center;padding:4px 0">'+medal(p.id,160)+'</div>'+
@@ -244,8 +253,9 @@ V.reveal=function(){var i=S.reveal.i;var w=G.winners;
   '<div class="rings"><span class="r r3"></span><span class="r"></span><span class="r r2"></span>'+medal(p.id,150)+'</div>'+
   (win.ids.length?'<div class="rv-faces rise" style="animation-delay:.8s">'+win.ids.map(function(id){return av(P(id),64)}).join('')+'</div>'+
   '<h1 class="nm" aria-label="'+esc(names)+'">'+letters+'</h1>'+
-  '<p class="small rise" style="animation-delay:1.5s">'+(win.ids.length>1?'Pin compartido · ':'')+(win.byLeaders?'Desempate por votos de líderes · ':'')+win.votes+' '+(win.votes===1?'voto':'votos')+' · '+win.reasons.length+' '+(win.reasons.length===1?'reconocimiento':'reconocimientos')+'</p>'+
+  '<p class="small rise" style="animation-delay:1.5s">Kiber Champion de '+p.name+' · '+esc(monthWord().toLowerCase())+'</p>'+
   '<div class="reasons">'+win.reasons.map(function(r,k){return '<p class="quote rise" style="animation-delay:'+(1.8+k*.25).toFixed(2)+'s">«'+esc(r)+'»</p>'}).join('')+'</div>':'<p class="lead">Este pilar no tuvo votos suficientes este mes.</p>')+
+  othersList(p.id)+
   '<div class="dots rise" style="animation-delay:1.6s">'+PILLARS.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div>'+
   '<button class="btn rise" style="animation-delay:1.6s" data-a="nextReveal">'+(i===3?'Ver a los 4 Champions':'Siguiente pilar')+'</button></div>'};
 function winnerRows(winners,size){return PILLARS.map(function(p){var ids=(winners[p.id]||[]);
@@ -254,10 +264,16 @@ function winnerRows(winners,size){return PILLARS.map(function(p){var ids=(winner
 function currentWinners(){var w={};PILLARS.forEach(function(p){w[p.id]=(G.winners[p.id]||{ids:[]}).ids});return w}
 function revealSummary(){return '<div class="rv" style="text-align:left;align-items:stretch"><canvas class="confetti" id="confetti" aria-hidden="true"></canvas>'+
   '<div class="topline"><button class="back" data-a="exitReveal">'+ICON.back+'Salir</button><span class="small">'+esc(G.cycle.month)+'</span></div>'+
-  head(esc(G.cycle.month),'Los Kiber Champions del mes','Toca a cada Champion para leer lo que le escribieron.')+
+  head(esc(G.cycle.month),'Los Kiber Champions del mes','Toca a cada Champion para leer lo que le escribieron. Un pin por persona: así más personas se sienten reconocidas.')+
   '<div class="wgrid">'+winnerRows(currentWinners(),44)+'</div>'+
   '<button class="btn sec" data-a="allRecog">Ver a todos los reconocidos</button>'+
   '<button class="btn" data-a="exitReveal">Listo</button></div>'}
+
+/* Lugar en un pilar, sin cantidades: 1º Champion, 2º, 3º… o «Champion de …» si ganó otro pilar */
+function placeTag(r){if(r.place===1)return '<span class="st champ">Champion</span>';if(r.champOf)return '<span class="st place-other">Champion de '+PL(r.champOf).name+'</span>';return '<span class="place">'+r.place+'º</span>'}
+function othersList(pid){var list=((G.recognitions||{})[pid]||[]).filter(function(r){return r.place!==1});if(!list.length)return '';
+ return '<section class="others rise" style="animation-delay:2.2s"><span class="kicker">También reconocidos en '+PL(pid).name+'</span>'+
+  list.map(function(r){var q=P(r.id);return '<button class="person" data-a="recog" data-p="'+pid+'" data-id="'+r.id+'">'+av(q)+'<span class="t"><b>'+esc(q.name)+'</b><small>Toca para leer lo que le escribieron</small></span>'+placeTag(r)+ICON.chev+'</button>'}).join('')+'</section>'}
 
 /* Lo que le escribieron a una persona en un pilar (nunca quién) */
 function recogOf(pid,id){var list=(G.recognitions&&G.recognitions[pid])||[];for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return {id:id,reasons:[]}}
@@ -265,16 +281,16 @@ V.recog=function(){var p=PL(S.cur),x=P(S.rid),r=recogOf(S.cur,S.rid);var champ=G
  return appbar(esc(G.cycle.month))+'<div class="pad">'+
   '<div class="recog-head">'+av(x,84)+'<span class="recog-pin">'+medal(p.id,40,'done')+'</span></div>'+
   '<div class="hgroup" style="justify-items:center;text-align:center"><span class="kicker">'+p.name+'</span><span class="ray"></span><h1 class="h1">'+esc(x.name)+'</h1>'+
-  (champ?'<span class="st champ">Kiber Champion de '+esc(monthWord().toLowerCase())+'</span>':'')+'</div>'+
-  '<div style="display:grid;gap:10px"><div class="topline"><span class="kicker">Lo que le escribieron</span><span class="small">'+n+' '+(n===1?'reconocimiento':'reconocimientos')+'</span></div>'+
+  (champ?'<span class="st champ">Kiber Champion de '+esc(monthWord().toLowerCase())+'</span>':r.champOf?'<span class="st place-other">Kiber Champion de '+PL(r.champOf).name+'</span>':r.place?'<span class="place">'+r.place+'º lugar en '+p.name+'</span>':'')+'</div>'+
+  '<div style="display:grid;gap:10px"><span class="kicker">Lo que le escribieron</span>'+
   (n?r.reasons.map(function(t){return '<p class="quote card-quote">«'+esc(t)+'»</p>'}).join(''):'<p class="small">No hay mensajes en este pilar.</p>')+'</div>'+
   '<p class="small" style="display:flex;gap:6px;align-items:center">'+ICON.lock+'Los mensajes nunca muestran quién los escribió.</p></div>'};
 
 V.allRecog=function(){var R=G.recognitions||{};
- return appbar(esc(G.cycle.month))+'<div class="pad">'+head('Kiber Champions · '+esc(G.cycle.month),'Todos los reconocidos','Cada persona que recibió votos este mes. Toca a alguien para leer lo que le escribieron.')+
+ return appbar(esc(G.cycle.month))+'<div class="pad">'+head('Kiber Champions · '+esc(G.cycle.month),'Todos los reconocidos','Cada persona que fue reconocida este mes, por lugar en cada pilar. Toca a alguien para leer lo que le escribieron.')+
   PILLARS.map(function(p){var list=R[p.id]||[];var win=(G.winners[p.id]||{ids:[]}).ids;
-   return '<section class="group"><div style="display:flex;align-items:center;gap:10px;padding:6px 0 4px">'+medal(p.id,32)+'<b class="h2" style="font-size:15px">'+p.name+'</b><span class="small" style="margin-left:auto">'+list.length+' '+(list.length===1?'persona':'personas')+'</span></div>'+
-   (list.length?list.map(function(x){var q=P(x.id),n=x.reasons.length;return '<button class="person" data-a="recog" data-p="'+p.id+'" data-id="'+x.id+'">'+av(q)+'<span class="t"><b>'+esc(q.name)+'</b><small>'+n+' '+(n===1?'reconocimiento':'reconocimientos')+'</small></span>'+(win.indexOf(x.id)>=0?'<span class="st champ">Champion</span>':'')+ICON.chev+'</button>'}).join(''):'<p class="small">Nadie recibió votos en este pilar.</p>')+'</section>'}).join('')+
+   return '<section class="group"><div style="display:flex;align-items:center;gap:10px;padding:6px 0 4px">'+medal(p.id,32)+'<b class="h2" style="font-size:15px">'+p.name+'</b></div>'+
+   (list.length?list.map(function(x){var q=P(x.id);return '<button class="person" data-a="recog" data-p="'+p.id+'" data-id="'+x.id+'">'+av(q)+'<span class="t"><b>'+esc(q.name)+'</b><small>'+AREAS[q.area]+'</small></span>'+placeTag(x)+ICON.chev+'</button>'}).join(''):'<p class="small">Nadie recibió votos en este pilar.</p>')+'</section>'}).join('')+
   '<p class="small" style="display:flex;gap:6px;align-items:center">'+ICON.lock+'Solo aparece quien recibió votos. Nunca se muestra quién escribió cada mensaje.</p></div>'};
 
 /* Copia del propio voto, guardada solo en este teléfono (el servidor no sabe quién votó por quién) */
@@ -304,8 +320,11 @@ V.admin=function(){var c=A.cycle,st=c.stage;var idx=-1;STAGES.forEach(function(s
  var step=STAGES.map(function(s,k){return '<div class="'+(k<idx?'done':k===idx?'now':'')+'"><i></i><span>'+s[1]+'</span></div>'}).join('');
  var action='';
  if(st==='idle')action='<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Abrir la votación del mes</b><span class="small">Eliges el mes que se evalúa y la fecha límite para votar. El contador aparece en la pantalla de inicio de todos.</span><button class="btn" data-a="sheet" data-s="open">Abrir votación</button></div>';
- if(st==='votacion')action='<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Cerrar la votación</b><span class="small">Gana quien tenga más votos en cada pilar; si hay empate, desempatan los votos de líderes. Los resultados quedan guardados sin mostrarse al equipo.</span><button class="btn" data-a="sheet" data-s="toClose">Cerrar votación</button><button class="btn sec sm" data-a="sheet" data-s="extend">Cambiar fecha límite</button></div>';
- if(st==='cerrado')action='<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Mostrar a los ganadores</b><span class="small">Todos verán la revelación animada de cada pilar con sus reconocimientos.</span><button class="btn" data-a="sheet" data-s="toReveal">Mostrar ganadores a todos</button></div>';
+ if(st==='votacion')action='<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Cerrar la votación</b><span class="small">Se arma una propuesta de ganadores (un pin por persona). Tú la revisas, defines los empates y confirmas antes de mostrarla.</span><button class="btn" data-a="sheet" data-s="toClose">Cerrar votación</button><button class="btn sec sm" data-a="sheet" data-s="extend">Cambiar fecha límite</button></div>';
+ if(st==='cerrado'){var nTies=Object.keys(A.ties||{}).length;
+  action=!A.decided?'<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Define a los ganadores</b><span class="small">Revisa la propuesta (un pin por persona)'+(nTies?' y decide '+(nTies===1?'el empate':'los '+nTies+' empates'):'')+'. Nadie del equipo los ve todavía.</span>'+(nTies?'<span class="st lil" style="justify-self:start">'+nTies+' '+(nTies===1?'pilar con empate':'pilares con empate')+'</span>':'')+'<button class="btn" data-a="openWinners">Revisar y definir ganadores</button></div>':
+   '<div class="card"><span class="kicker">Ganadores definidos</span><div class="wgrid">'+PILLARS.map(function(p){var id=(A.winners[p.id]||[])[0];return '<div class="wrow">'+medal(p.id,36,'done')+'<span class="t"><span>'+p.name+'</span><b>'+(id?esc(P(id).name):'Sin ganador')+'</b></span>'+(id?av(P(id),30):'')+'</div>'}).join('')+'</div>'+
+   '<button class="btn" data-a="sheet" data-s="toReveal">Mostrar ganadores a todos</button><button class="btn sec sm" data-a="openWinners">Cambiar ganadores</button></div>'}
  if(st==='revelado')action='<div class="card"><span class="kicker">Mes terminado</span><b class="h2">Ganadores publicados</b><span class="small">Proyecta la revelación en la reunión. Cuando termines, cierra el mes para abrir el siguiente.</span><button class="btn" data-a="adminReveal">Proyectar revelación</button><button class="btn sec sm" data-a="sheet" data-s="archive">Cerrar mes y preparar el siguiente</button></div>';
  var open=st==='votacion';
  return '<div class="pad"><div class="topline"><span class="wm">KIBERNUM</span><span class="st lil">Administrador</span></div>'+flash()+
@@ -322,6 +341,17 @@ function resetCard(){var st=A.cycle.stage;
 function shareCard(){return '<div class="card share"><span class="kicker">Link para el equipo</span><b class="h2" style="font-size:15px">Comparte ReKonoce</b>'+
   '<span class="small">Mándalo por WhatsApp, Teams o correo. En el teléfono se puede agregar a la pantalla de inicio.</span>'+
   '<code class="url" id="appUrl">'+esc(shareUrl())+'</code><button class="btn sm" data-a="copyUrl">Copiar link</button><p class="small" id="urlMsg" role="status"></p></div>'}
+
+/* Definir ganadores: un pin por persona; el admin decide empates y puede cambiar la propuesta */
+V.adminWinners=function(){var sel=S.wsel,dup={};PILLARS.forEach(function(p){var id=sel[p.id];if(id)dup[id]=(dup[id]||0)+1});
+ var missing=PILLARS.filter(function(p){return A.tally[p.id].rows.length&&!sel[p.id]}),dups=Object.keys(dup).filter(function(id){return dup[id]>1});
+ return appbar(esc(A.cycle.month))+'<div class="pad" style="padding-bottom:12px">'+head('Cierre · '+esc(A.cycle.month),'Define a los ganadores','La propuesta aplica un pin por persona: quien queda primero en varios pilares gana en el primero (Colaboración, Responsabilidad, Respeto, Comunicación). Elige en los empates y cambia lo que quieras. Nadie del equipo lo ve hasta que reveles.')+
+  PILLARS.map(function(p){var rows=A.tally[p.id].rows.slice(0,6),tie=A.ties&&A.ties[p.id];
+   return '<section class="group"><div style="display:flex;align-items:center;gap:10px;padding:6px 0 4px">'+medal(p.id,32)+'<b class="h2" style="font-size:15px">'+p.name+'</b>'+(tie?'<span class="st lil" style="margin-left:auto">Empate</span>':'')+'</div>'+
+   (rows.length?'<div style="display:grid;gap:6px" role="radiogroup" aria-label="'+p.name+'">'+rows.map(function(x){var q=P(x.id),on=sel[p.id]===x.id,other=PILLARS.filter(function(o){return o.id!==p.id&&sel[o.id]===x.id})[0];
+    return '<button class="person" role="radio" aria-checked="'+on+'" data-a="pickWin" data-p="'+p.id+'" data-id="'+x.id+'">'+av(q,36)+'<span class="t"><b>'+esc(q.name)+'</b><small>'+x.votes+' '+(x.votes===1?'voto':'votos')+(tie&&tie.indexOf(x.id)>=0?' · empate':'')+(other?' · también elegido en '+other.name:'')+'</small></span><span class="radio"></span></button>'}).join('')+'</div>':'<p class="small">Nadie recibió votos en este pilar.</p>')+'</section>'}).join('')+
+  (dups.length?'<div class="notice"><b>Una persona no puede ganar dos pilares.</b><span>'+dups.map(function(id){return esc(P(id).name)}).join(', ')+' está elegido en más de un pilar.</span></div>':'')+
+  '</div><div class="sticky"><button class="btn" data-a="saveWinners" '+(missing.length||dups.length?'disabled':'')+'>'+(missing.length?'Falta elegir en '+missing.map(function(p){return p.name}).join(', '):dups.length?'Corrige los repetidos':'Confirmar ganadores')+'</button></div>'};
 
 V.adminPeople=function(){var st=A.cycle.stage;
  if(st==='idle')return '<div class="pad">'+head('Participación','No hay una votación abierta','')+'<p class="lead">Cuando abras la votación, aquí verás quién ya votó y quién falta.</p></div>';
@@ -343,9 +373,9 @@ V.adminVotes=function(){var st=A.cycle.stage;
   PILLARS.map(function(p){var rows=A.tally[p.id].rows;var max=Math.max.apply(null,[1].concat(rows.map(function(x){return x.votes})));
    var top=(lead?A.leaders:A.winners||A.leaders)[p.id]||[];var skips=A.tally[p.id].skips;
    return '<div style="display:grid;gap:4px"><div style="display:flex;align-items:center;gap:10px;padding-bottom:4px">'+medal(p.id,32)+'<b class="h2" style="font-size:15px">'+p.name+'</b></div>'+
-   (rows.length?rows.map(function(x){var tag=top.indexOf(x.id)>=0?' <small>· '+(lead?'va ganando':'ganador')+'</small>':'';return '<div class="vrow"><b>'+esc(P(x.id).name)+tag+'</b><em>'+x.votes+'</em><div class="bar"><i style="width:'+Math.round(x.votes/max*100)+'%"></i></div></div>'}).join(''):'<p class="small">Sin votos todavía.</p>')+
+   (rows.length?rows.map(function(x){var tie=(A.ties&&A.ties[p.id]||[]).indexOf(x.id)>=0;var tag=top.indexOf(x.id)>=0?' <small>· '+(lead?'va ganando':(A.decided?'ganador':'propuesto'))+'</small>':tie?' <small>· empate</small>':'';return '<div class="vrow"><b>'+esc(P(x.id).name)+tag+'</b><em>'+x.votes+'</em><div class="bar"><i style="width:'+Math.round(x.votes/max*100)+'%"></i></div></div>'}).join(''):'<p class="small">Sin votos todavía.</p>')+
    (skips?'<p class="small">'+skips+' '+(skips===1?'persona omitió':'personas omitieron')+' este pilar.</p>':'')+'</div>'}).join('')+
-  (lead?'<p class="small">“Va ganando” indica quién se llevaría el pin si cerraras ahora. Si hay empate, desempatan los votos de líderes; si siguen empatados, el pin es compartido.</p>':'')+'</div>'};
+  (lead?'<p class="small">“Va ganando” es la propuesta si cerraras ahora: cada persona gana un solo pin. Los empates los defines tú al cerrar.</p>':'')+'</div>'};
 
 /* Hojas de confirmación */
 function pad2(n){return String(n).padStart(2,'0')}
@@ -357,8 +387,8 @@ var SHEETS={
  open:function(){return {title:'Abrir votación',body:'<div class="field"><label for="fMonth">Mes que se evalúa</label><select id="fMonth">'+monthOptions().map(function(m){return '<option'+(m===currentMonthName()?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="fDate">Fecha límite para votar</label><input id="fDate" type="datetime-local" value="'+toLocalInput(at18(5))+'"></div><p class="small">El contador aparecerá en la pantalla de inicio de todos.</p>',ok:'Abrir votación'}},
  toClose:function(){var l=A.leaders||{};var empty=PILLARS.filter(function(p){return !(l[p.id]||[]).length});
-   return {title:'Cerrar votación',body:'<p class="lead">Votaron '+aCount()+' de '+A.participation.length+'. Al cerrar se calculan los ganadores y quedan guardados sin mostrarse al equipo hasta que los reveles.</p>'+
-   (empty.length?'<p class="small">'+empty.map(function(p){return p.name}).join(', ')+' no tiene votos; ese pilar quedará sin ganador.</p>':''),ok:'Cerrar y calcular ganadores'}},
+   return {title:'Cerrar votación',body:'<p class="lead">Votaron '+aCount()+' de '+A.participation.length+'. Al cerrar se arma una propuesta de ganadores, un pin por persona. Después la revisas, defines los empates y confirmas; el equipo no ve nada hasta que reveles.</p>'+
+   (empty.length?'<p class="small">'+empty.map(function(p){return p.name}).join(', ')+' no tiene votos; ese pilar quedará sin ganador.</p>':''),ok:'Cerrar votación'}},
  toReveal:function(){return {title:'Mostrar ganadores',body:'<p class="lead">Todo el equipo verá la revelación y los reconocimientos. Esto no se puede ocultar después.</p>',ok:'Mostrar a todos'}},
  extend:function(){return {title:'Cambiar fecha límite',body:'<div class="field"><label for="fDate">Nueva fecha límite</label><input id="fDate" type="datetime-local" value="'+toLocalInput(deadlineOf(A.cycle)||at18(2))+'"></div>',ok:'Guardar fecha'}},
  resetVotes:function(){return {title:'Borrar los votos de '+esc(monthWord().toLowerCase()),body:'<p class="lead">Se borran todos los votos y motivos de este mes y nadie queda con ✓. La votación sigue abierta (cierra el '+esc(fmtDate(A.cycle.deadline))+')</p>'+
@@ -488,6 +518,9 @@ document.getElementById('app').addEventListener('click',function(e){
   case 'filter':S.peopleFilter=t.getAttribute('data-f');render(true);break;
   case 'copyUrl':{var um=document.getElementById('urlMsg');var okU=function(){um.textContent='Link copiado.'};var noU=function(){um.textContent='Mantén presionado el link para copiarlo.';var r=document.createRange();r.selectNodeContents(document.getElementById('appUrl'));var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)};
     try{navigator.clipboard.writeText(shareUrl()).then(okU,noU)}catch(err){noU()}break}
+  case 'openWinners':{S.wsel={};PILLARS.forEach(function(p){var w=(A.winners&&A.winners[p.id])||[];if(w[0])S.wsel[p.id]=w[0]});go('adminWinners');break}
+  case 'pickWin':S.wsel[pid]=t.getAttribute('data-id');render(true);break;
+  case 'saveWinners':run(api('adminSetWinners',S.token,S.wsel),function(x){setA(x);S.flash={msg:'Ganadores confirmados. Ya puedes mostrarlos.'};root('admin')});break;
   case 'copyMissing':{var txt=A.participation.filter(function(x){return !x.ts}).map(function(x){return P(x.id).name}).join(', ');var msg=document.getElementById('copyMsg');
     var ok=function(){msg.textContent='Copiado: '+txt};var no=function(){msg.textContent=txt};try{navigator.clipboard.writeText(txt).then(ok,no)}catch(err){no()}break}
  }

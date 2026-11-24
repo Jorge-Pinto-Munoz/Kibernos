@@ -7,8 +7,8 @@
  *
  * Un mes = una votación: el admin la abre, cada persona vota una vez (una persona
  * por pilar, con motivo) y al cerrar gana quien tiene más votos en cada pilar.
- * Empate en el primer lugar: desempatan los votos de líderes (Personas → lider).
- * Si los líderes también empatan, el pin es compartido.
+ * Un pin por persona: al cerrar se arma una propuesta y el administrador confirma
+ * (y define los empates) antes de revelar.
  *
  * Anonimato: la participación (quién votó) y las papeletas (por quién se votó)
  * se guardan en tablas separadas. Las papeletas no llevan nombre ni hora.
@@ -55,25 +55,50 @@ var RK = (function () {
       });
   }
 
-  /** Ganador por pilar: más votos. Empate: gana quien tenga más votos de líderes. Si sigue empatado, pin compartido. */
-  function computeWinners(ballots, people) {
+  /**
+   * Propuesta de ganadores con «un pin por persona».
+   * Recorre los pilares en su orden (Colaboración, Responsabilidad, Respeto, Comunicación): quien queda primero
+   * gana ese pilar y ya no compite en los siguientes. Si hay empate, el pilar espera a la siguiente pasada
+   * (quizás alguien del empate ya ganó en otro pilar). Si al final sigue empatado, lo decide el administrador.
+   * ties[pid] marca los pilares donde hubo empate en algún momento, para que el admin los revise.
+   */
+  function proposeWinners(ballots, people) {
     var idx = peopleIndex(people);
-    var out = {};
+    var rank = {};
     PILLARS.forEach(function (pid) {
-      var t = tally(ballots, pid, idx).filter(function (x) { return idx[x.id] && idx[x.id].active; });
-      var top = t.length ? t.filter(function (x) { return x.votes === t[0].votes; }) : [];
-      var byLeaders = false;
-      if (top.length > 1) {
-        var lv = {};
-        ballots.forEach(function (b) { if (b.pillar === pid && b.leader && b.nominee) lv[b.nominee] = (lv[b.nominee] || 0) + 1; });
-        var best = Math.max.apply(null, top.map(function (x) { return lv[x.id] || 0; }));
-        if (best > 0) {
-          var narrowed = top.filter(function (x) { return (lv[x.id] || 0) === best; });
-          byLeaders = narrowed.length < top.length;
-          top = narrowed;
-        }
+      rank[pid] = tally(ballots, pid, idx).filter(function (x) { return idx[x.id] && idx[x.id].active; });
+    });
+    var taken = {}, winners = {}, ties = {}, open = PILLARS.slice();
+    var eligible = function (pid) { return rank[pid].filter(function (x) { return !taken[x.id]; }); };
+    var progress = true;
+    while (open.length && progress) {
+      progress = false;
+      open.sort(function (a, b) { return PILLARS.indexOf(a) - PILLARS.indexOf(b); });
+      for (var k = 0; k < open.length; k++) {
+        var pid = open[k], list = eligible(pid);
+        if (!list.length) { winners[pid] = { winners: [], votes: 0 }; open.splice(k, 1); progress = true; break; }
+        var top = list.filter(function (x) { return x.votes === list[0].votes; });
+        if (top.length > 1) { ties[pid] = top.map(function (x) { return x.id; }); continue; }
+        winners[pid] = { winners: [top[0].id], votes: top[0].votes };
+        taken[top[0].id] = pid; open.splice(k, 1); progress = true; break;
       }
-      out[pid] = { winners: top.map(function (x) { return x.id; }), votes: top.length ? top[0].votes : 0, byLeaders: byLeaders };
+    }
+    var pending = {};
+    open.forEach(function (pid) { winners[pid] = { winners: [], votes: 0 }; pending[pid] = ties[pid]; });
+    return { winners: winners, ties: pending, unresolved: open.slice(), rank: rank };
+  }
+
+  /** Valida la decisión del admin: una persona por pilar, sin repetir, y que haya recibido votos en ese pilar. */
+  function decideWinners(ballots, people, choice) {
+    var p = proposeWinners(ballots, people), out = {}, seen = {};
+    PILLARS.forEach(function (pid) {
+      var id = choice && choice[pid] ? String(choice[pid]) : '';
+      if (!id) { if (p.rank[pid].length) fail('Elige un ganador en ' + PILLAR_NAMES[pid] + '.'); out[pid] = { winners: [], votes: 0 }; return; }
+      var row = p.rank[pid].filter(function (x) { return x.id === id; })[0];
+      if (!row) fail('Esa persona no recibió votos en ' + PILLAR_NAMES[pid] + '.');
+      if (seen[id]) fail('Una persona no puede ganar dos pilares: revisa ' + PILLAR_NAMES[seen[id]] + ' y ' + PILLAR_NAMES[pid] + '.');
+      seen[id] = pid;
+      out[pid] = { winners: [id], votes: row.votes };
     });
     return out;
   }
@@ -110,7 +135,7 @@ var RK = (function () {
     var st = cfg.stage || 'idle';
     var state = {
       serverNow: now,
-      people: people.map(function (p) { return { id: p.id, name: p.name, area: p.area, note: p.note, active: p.active, leader: !!p.leader }; }),
+      people: people.map(function (p) { return { id: p.id, name: p.name, area: p.area, note: p.note, active: p.active }; }),
       cycle: { month: cfg.month || '', stage: st, deadline: cfg.deadline || null },
       activeCount: active.length,
       // Quién ya votó (nunca por quién): se muestra con un ✓ junto a su nombre
@@ -129,14 +154,27 @@ var RK = (function () {
         var w = cfg.winners[pid] || { winners: [], votes: 0 };
         var reasons = [];
         w.winners.forEach(function (id) { reasons = reasons.concat(reasonsFor(ballots, pid, id)); });
-        state.winners[pid] = { ids: w.winners, votes: w.votes, reasons: reasons, byLeaders: !!w.byLeaders };
+        // Al equipo no se le muestran cantidades de votos: solo quién ganó y lo que le escribieron
+        state.winners[pid] = { ids: w.winners, reasons: reasons };
       });
       // Todas las personas que recibieron votos, con lo que les escribieron (nunca quién)
       state.recognitions = {};
       PILLARS.forEach(function (pid) {
-        state.recognitions[pid] = tally(ballots, pid, idx)
-          .filter(function (x) { return idx[x.id] && idx[x.id].active; })
-          .map(function (x) { return { id: x.id, reasons: reasonsFor(ballots, pid, x.id) }; });
+        // Lugares sin cantidades: 1º el Champion; luego 2º, 3º… por votos (los empates comparten lugar).
+        // Quien ganó otro pilar no lleva número: se muestra como «Champion de …».
+        var champOf = {};
+        PILLARS.forEach(function (q) { ((cfg.winners[q] || {}).winners || []).forEach(function (id) { champOf[id] = q; }); });
+        var win = ((cfg.winners[pid] || {}).winners || []);
+        var rows = tally(ballots, pid, idx).filter(function (x) { return idx[x.id] && idx[x.id].active; });
+        var list = [], place = 1, prev = null;
+        win.forEach(function (id) { list.push({ id: id, place: 1, champOf: null }); });
+        rows.forEach(function (x) {
+          if (win.indexOf(x.id) >= 0) return;
+          if (champOf[x.id]) { list.push({ id: x.id, place: null, champOf: champOf[x.id] }); return; }
+          if (prev === null || x.votes < prev) { place++; prev = x.votes; }
+          list.push({ id: x.id, place: place, champOf: null });
+        });
+        state.recognitions[pid] = list.map(function (r) { r.reasons = reasonsFor(ballots, pid, r.id); return r; });
       });
     }
     return state;
@@ -157,14 +195,14 @@ var RK = (function () {
     PILLARS.forEach(function (pid) {
       var n = noms[pid];
       if (!n) fail('Falta tu voto en ' + PILLAR_NAMES[pid] + '.');
-      if (n.skip) { rows.push({ pillar: pid, nominee: '', reason: '', leader: !!me.leader }); return; }
+      if (n.skip) { rows.push({ pillar: pid, nominee: '', reason: '' }); return; }
       var target = idx[n.nominee];
       if (!target || !target.active) fail('La persona elegida en ' + PILLAR_NAMES[pid] + ' no está disponible.');
       if (n.nominee === personId) fail('No puedes votar por ti.');
       var reason = String(n.reason || '').replace(/\s+/g, ' ').trim();
       if (reason.length < MIN_REASON) fail('El motivo en ' + PILLAR_NAMES[pid] + ' necesita al menos ' + MIN_REASON + ' caracteres.');
       if (reason.length > MAX_REASON) fail('El motivo en ' + PILLAR_NAMES[pid] + ' supera los ' + MAX_REASON + ' caracteres.');
-      rows.push({ pillar: pid, nominee: n.nominee, reason: reason, leader: !!me.leader });
+      rows.push({ pillar: pid, nominee: n.nominee, reason: reason });
     });
     store.addBallots('nom', cfg.cycleId, rows);
     store.addParticipation(cfg.cycleId, 'vot', personId, now);
@@ -182,7 +220,7 @@ var RK = (function () {
       serverNow: now,
       cycle: { month: cfg.month || '', stage: st, deadline: cfg.deadline || null },
       participation: activePeople(people).map(function (p) { return { id: p.id, ts: voted[p.id] || null }; }),
-      tally: null, leaders: null, winners: null
+      tally: null, leaders: null, ties: null, winners: null, decided: !!cfg.decided
     };
     if (st !== 'idle' && cfg.cycleId) {
       var ballots = store.getBallots('nom', cfg.cycleId);
@@ -193,9 +231,10 @@ var RK = (function () {
           skips: ballots.filter(function (b) { return b.pillar === pid && !b.nominee; }).length
         };
       });
-      var lead = computeWinners(ballots, people);
+      var prop = proposeWinners(ballots, people);
       out.leaders = {};
-      PILLARS.forEach(function (pid) { out.leaders[pid] = lead[pid].winners; });
+      PILLARS.forEach(function (pid) { out.leaders[pid] = prop.winners[pid].winners; });
+      out.ties = prop.ties;
       if (cfg.winners) {
         out.winners = {};
         PILLARS.forEach(function (pid) { out.winners[pid] = cfg.winners[pid].winners; });
@@ -219,11 +258,21 @@ var RK = (function () {
   function adminClose(store) {
     var cfg = store.getConfig();
     requireStage(cfg, 'votacion');
-    store.setConfig({ stage: 'cerrado', winners: computeWinners(store.getBallots('nom', cfg.cycleId), store.getPeople()) });
+    var prop = proposeWinners(store.getBallots('nom', cfg.cycleId), store.getPeople());
+    store.setConfig({ stage: 'cerrado', winners: prop.winners, decided: false });
+  }
+
+  /** El admin confirma (o cambia) a los ganadores propuestos antes de revelar. */
+  function adminSetWinners(store, choice) {
+    var cfg = store.getConfig();
+    requireStage(cfg, 'cerrado');
+    store.setConfig({ winners: decideWinners(store.getBallots('nom', cfg.cycleId), store.getPeople(), choice), decided: true });
   }
 
   function adminReveal(store) {
-    requireStage(store.getConfig(), 'cerrado');
+    var cfg = store.getConfig();
+    requireStage(cfg, 'cerrado');
+    if (!cfg.decided) fail('Antes de mostrar, revisa y confirma a los ganadores.');
     store.setConfig({ stage: 'revelado' });
   }
 
@@ -249,7 +298,7 @@ var RK = (function () {
     if (mode === 'votes') {
       if (cfg.stage !== 'votacion' && cfg.stage !== 'cerrado') fail('No hay una votación abierta o cerrada para reiniciar.');
       store.clearCycle(cfg.cycleId);
-      store.setConfig({ stage: 'votacion', winners: null });
+      store.setConfig({ stage: 'votacion', winners: null, decided: false });
       return;
     }
     if (mode === 'all') {
@@ -282,6 +331,7 @@ var RK = (function () {
         case 'adminOpen': admin(); adminOpen(store, args[1], args[2], now); data = adminState(store, now); break;
         case 'adminClose': admin(); adminClose(store); data = adminState(store, now); break;
         case 'adminReveal': admin(); adminReveal(store); data = adminState(store, now); break;
+        case 'adminSetWinners': admin(); adminSetWinners(store, args[1]); data = adminState(store, now); break;
         case 'adminExtend': admin(); adminExtend(store, args[1], now); data = adminState(store, now); break;
         case 'adminArchive': admin(); adminArchive(store); data = adminState(store, now); break;
         case 'adminReset': admin(); adminReset(store, args[1], args[2]); data = adminState(store, now); break;
@@ -295,7 +345,7 @@ var RK = (function () {
 
   return {
     PILLARS: PILLARS, STAGES: STAGES, MIN_REASON: MIN_REASON,
-    tally: tally, computeWinners: computeWinners,
+    tally: tally, proposeWinners: proposeWinners,
     publicState: publicState, adminState: adminState, handle: handle
   };
 })();

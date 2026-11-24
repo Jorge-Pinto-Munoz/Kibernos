@@ -78,10 +78,19 @@ const R = 'Durante todo el mes ayudó a ordenar el trabajo y nos explicó con pa
   await step('cierra la votación, revela y proyecta', async () => {
     await page.click('.tabs [data-s="admin"]'); await ready();
     await page.click('[data-s="toClose"]'); await page.click('[data-a="confirmSheet"]'); await ready();
+    assert.match(await text(), /Define a los ganadores/);
+    await page.click('[data-a="openWinners"]'); await ready();
+    assert.match(await text(), /un pin por persona/i);
+    await page.click('[data-a="saveWinners"]'); await ready();
+    assert.match(await text(), /Ganadores confirmados/);
     await page.click('[data-s="toReveal"]'); await page.click('[data-a="confirmSheet"]'); await ready();
     await page.click('[data-a="adminReveal"]'); await ready();
     await page.waitForSelector('.rv .nm', { timeout: 4000 });
     const t = await text(); assert.match(t, /Champion de Colaboración/i); assert.match(t, /«/);
+  });
+  await step('bajo el Champion aparecen los otros lugares, sin cantidades de votos', async () => {
+    await page.waitForSelector('.rv .nm', { timeout: 4000 });
+    const t = await text(); assert.doesNotMatch(t, /\d+ votos?\b/);
   });
   await step('recorre los 4 pilares y el resumen', async () => {
     for (let i = 0; i < 4; i++) { await page.click('[data-a="nextReveal"]'); if (i < 3) await page.waitForSelector('.rv .nm, .rv .lead', { timeout: 4000 }); }
@@ -92,7 +101,7 @@ const R = 'Durante todo el mes ayudó a ordenar el trabajo y nos explicó con pa
     assert.match(t, /Lo que le escribieron/i); assert.match(t, /«/); assert.match(t, /nunca muestran quién/);
     await page.click('[data-a="back"]'); await ready();
     await page.click('[data-a="allRecog"]'); t = await text();
-    assert.match(t, /Todos los reconocidos/); assert.match(t, /reconocimiento/);
+    assert.match(t, /Todos los reconocidos/); assert.match(t, /por lugar/); assert.doesNotMatch(t, /\d+ (votos?|reconocimientos?)\b/);
     await page.click('.person[data-a="recog"]'); assert.match(await text(), /Lo que le escribieron/i);
     await page.click('[data-a="back"]'); await ready(); await page.click('[data-a="back"]'); await ready();
   });

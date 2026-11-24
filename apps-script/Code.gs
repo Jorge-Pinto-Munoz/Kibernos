@@ -11,10 +11,10 @@
 
 var SHEETS = {
   config: ['clave', 'valor'],
-  personas: ['id', 'nombre', 'area', 'nota', 'activo', 'lider'],
+  personas: ['id', 'nombre', 'area', 'nota', 'activo'],
   // Las primeras columnas las usa la app; las de la derecha son para leer la Hoja (nombres completos)
   participacion: ['ciclo', 'etapa', 'id', 'fecha_ms', 'votó (nombre)', 'fecha'],
-  nominaciones: ['ciclo', 'pilar', 'id', 'motivo', 'reconocido (nombre)', 'pilar (nombre)', 'voto de líder'],
+  nominaciones: ['ciclo', 'pilar', 'id', 'motivo', 'reconocido (nombre)', 'pilar (nombre)'],
   historial: ['mes', 'ganadores_ids', 'ganadores']
 };
 var SHEET_TITLES = {
@@ -23,26 +23,26 @@ var SHEET_TITLES = {
 };
 
 var TEAM = [
-  ['mv', 'Mariela Villanueva', 'delivery', '', true, false],
-  ['rm', 'Rodolfo Montoya', 'delivery', '', true, false],
-  ['bb', 'Bruno Bergamín', 'delivery', '', true, false],
-  ['mb', 'Mariela de la Barra', 'delivery', '', true, false],
-  ['vc', 'Vanessa Carrillo', 'delivery', '', true, false],
-  ['na', 'Nathaly Amigo', 'delivery', '', true, false],
-  ['mo', 'Manuel Orellana', 'delivery', '', true, false],
-  ['jp', 'Jorge Pinto', 'delivery', 'Service Manager', true, true],
-  ['mc', 'Margarita Cerda', 'talent', 'Talent Acquisition Lead', true, true],
-  ['mr', 'Marcia Rodríguez', 'talent', '', true, false],
-  ['et', 'Estefanía Toledo', 'talent', '', true, false],
-  ['pr', 'Paula Rojas', 'talent', '', true, false],
-  ['bp', 'Bernardita Pinochet', 'talent', '', true, false],
-  ['gc', 'Gloria Caro', 'talent', '', true, false],
-  ['fv', 'Francisca Venegas', 'talent', '', true, false],
-  ['nm', 'Nicole Marambio', 'talent', '', true, false],
-  ['nb', 'Noelia Barrera', 'talent', 'Postnatal', false, false],
-  ['rj', 'Rossana Jiménez', 'support', '', true, false],
-  ['dm', 'Daniela Moreno', 'support', '', true, false],
-  ['sc', 'Sofía Calderón', 'support', 'Postnatal', false, false]
+  ['mv', 'Mariela Villanueva', 'delivery', '', true],
+  ['rm', 'Rodolfo Montoya', 'delivery', '', true],
+  ['bb', 'Bruno Bergamín', 'delivery', '', true],
+  ['mb', 'Mariela de la Barra', 'delivery', '', true],
+  ['vc', 'Vanessa Carrillo', 'delivery', '', true],
+  ['na', 'Nathaly Amigo', 'delivery', '', true],
+  ['mo', 'Manuel Orellana', 'delivery', '', true],
+  ['jp', 'Jorge Pinto', 'delivery', 'Service Manager', true],
+  ['mc', 'Margarita Cerda', 'talent', 'Talent Acquisition Lead', true],
+  ['mr', 'Marcia Rodríguez', 'talent', '', true],
+  ['et', 'Estefanía Toledo', 'talent', '', true],
+  ['pr', 'Paula Rojas', 'talent', '', true],
+  ['bp', 'Bernardita Pinochet', 'talent', '', true],
+  ['gc', 'Gloria Caro', 'talent', '', true],
+  ['fv', 'Francisca Venegas', 'talent', '', true],
+  ['nm', 'Nicole Marambio', 'talent', '', true],
+  ['nb', 'Noelia Barrera', 'talent', 'Postnatal', false],
+  ['rj', 'Rossana Jiménez', 'support', '', true],
+  ['dm', 'Daniela Moreno', 'support', '', true],
+  ['sc', 'Sofía Calderón', 'support', 'Postnatal', false]
 ];
 
 /* ---------- Servidor de datos (la app vive en Netlify) ---------- */
@@ -129,7 +129,7 @@ function setup() {
   });
   var people = ss.getSheetByName(SHEET_TITLES.personas);
   if (people.getLastRow() === 1) {
-    people.getRange(2, 1, TEAM.length, 6).setValues(TEAM);
+    people.getRange(2, 1, TEAM.length, 5).setValues(TEAM);
   }
   var config = ss.getSheetByName(SHEET_TITLES.config);
   if (config.getLastRow() === 1) config.appendRow(['stage', JSON.stringify('idle')]);
@@ -149,9 +149,6 @@ function monthText_(v) {
   if (iso) { var d = new Date(s); return MONTHS_[d.getMonth()] + ' ' + d.getFullYear(); }
   return s;
 }
-
-/** Líderes por defecto: sus votos desempatan. Se puede cambiar en la pestaña Personas (columna lider). */
-var LEADERS_ = ['jp', 'mc'];
 
 var PILLAR_LABELS_ = { colaboracion: 'Colaboración', responsabilidad: 'Responsabilidad', respeto: 'Respeto', comunicacion: 'Comunicación' };
 
@@ -183,11 +180,6 @@ function fillNames_(ss) {
     data.forEach(function (r) { if (r[0] && build(r)) changed = true; });
     if (changed) sh.getRange(2, 1, n - 1, w).setValues(data);
   };
-  fix('personas', function (r) {
-    if (r[5] === true || r[5] === false || String(r[5]).trim() !== '') return false;
-    r[5] = LEADERS_.indexOf(String(r[0]).trim()) >= 0;
-    return true;
-  });
   fix('participacion', function (r) {
     if (r[4] && r[5]) return false;
     r[4] = names[r[2]] || r[2];
@@ -270,8 +262,7 @@ function sheetStore_() {
       return rows('personas').filter(function (r) { return r[0]; }).map(function (r) {
         return {
           id: String(r[0]).trim(), name: String(r[1]).trim(), area: String(r[2]).trim(),
-          note: String(r[3] || '').trim(), active: r[4] === true || String(r[4]).toUpperCase() === 'TRUE',
-          leader: r[5] === true || String(r[5]).toUpperCase() === 'TRUE'
+          note: String(r[3] || '').trim(), active: r[4] === true || String(r[4]).toUpperCase() === 'TRUE'
         };
       });
     },
@@ -284,14 +275,14 @@ function sheetStore_() {
     },
     getBallots: function (kind, cycle) {
       return rows('nominaciones').filter(function (r) { return r[0] === cycle; }).map(function (r) {
-        return { pillar: r[1], nominee: String(r[2] || ''), reason: String(r[3] || ''), leader: r[6] === true || String(r[6]).toUpperCase() === 'TRUE' };
+        return { pillar: r[1], nominee: String(r[2] || ''), reason: String(r[3] || '') };
       });
     },
     /** Inserta cada papeleta en una fila al azar para que el orden no delate quién votó. */
     addBallots: function (kind, cycle, list) {
       var s = sh('nominaciones');
       list.forEach(function (b) {
-        var row = [cycle, b.pillar, b.nominee, b.reason, b.nominee ? (names()[b.nominee] || b.nominee) : '(sin voto)', PILLAR_LABELS_[b.pillar] || b.pillar, !!b.leader];
+        var row = [cycle, b.pillar, b.nominee, b.reason, b.nominee ? (names()[b.nominee] || b.nominee) : '(sin voto)', PILLAR_LABELS_[b.pillar] || b.pillar];
         var last = s.getLastRow();
         var after = 1 + Math.floor(Math.random() * last);
         if (after > last) after = last;
