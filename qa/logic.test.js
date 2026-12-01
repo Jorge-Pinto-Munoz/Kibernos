@@ -193,3 +193,23 @@ test('empate que no se resuelve solo: queda pendiente para el admin', () => {
   const a = t.ok('admin', t.token);
   assert.deepEqual(a.leaders.respeto, []); assert.deepEqual(a.ties.respeto.sort(), ['mr', 'na']);
 });
+
+test('rondas: se abre «Diciembre 2026 · Ronda 1», se cierra antes de tiempo y se puede reabrir conservando los votos', () => {
+  const t = setup();
+  t.ok('adminOpen', t.token, 'Diciembre 2026 · Ronda 1', t.now() + 9 * DAY);
+  assert.equal(t.ok('state', null).cycle.month, 'Diciembre 2026 · Ronda 1');
+  t.ok('vote', 'mo', votes({ colaboracion: 'rm' }));
+  t.ok('adminClose', t.token);                       // cierre anticipado, antes de la fecha límite
+  assert.match(t.bad('adminReopen', t.token, t.now() - 1), /fecha y hora futura/);
+  t.ok('adminReopen', t.token, t.now() + 2 * DAY);
+  let s = t.ok('state', 'mo');
+  assert.equal(s.cycle.stage, 'votacion'); assert.equal(s.votedCount, 1, 'los votos se conservan');
+  assert.equal(s.cycle.deadline, t.now() + 2 * DAY);
+  t.ok('vote', 'bb', votes({ colaboracion: 'rm' }));
+  t.ok('adminClose', t.token); decide(t); t.ok('adminReveal', t.token);
+  assert.match(t.bad('adminReopen', t.token, t.now() + DAY), /etapa actual/, 'no se reabre después de revelar');
+  t.ok('adminArchive', t.token);
+  assert.equal(t.ok('state', null).history[0].month, 'Diciembre 2026 · Ronda 1');
+  t.ok('adminOpen', t.token, 'Diciembre 2026 · Ronda 2', t.now() + 7 * DAY);
+  assert.equal(t.ok('state', 'mo').me.voted, false, 'la ronda 2 parte de cero');
+});

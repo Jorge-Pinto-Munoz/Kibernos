@@ -601,6 +601,12 @@ var RK = (function () {
     store.setConfig({ stage: 'cerrado', winners: prop.winners, decided: false });
   }
 
+  /** Reabre una votación ya cerrada (antes de revelar): conserva los votos y borra la propuesta. */
+  function adminReopen(store, deadline, now) {
+    requireStage(store.getConfig(), 'cerrado');
+    store.setConfig({ stage: 'votacion', deadline: validDeadline(deadline, now), winners: null, decided: false });
+  }
+
   /** El admin confirma (o cambia) a los ganadores propuestos antes de revelar. */
   function adminSetWinners(store, choice) {
     var cfg = store.getConfig();
@@ -670,6 +676,7 @@ var RK = (function () {
         case 'adminOpen': admin(); adminOpen(store, args[1], args[2], now); data = adminState(store, now); break;
         case 'adminClose': admin(); adminClose(store); data = adminState(store, now); break;
         case 'adminReveal': admin(); adminReveal(store); data = adminState(store, now); break;
+        case 'adminReopen': admin(); adminReopen(store, args[1], now); data = adminState(store, now); break;
         case 'adminSetWinners': admin(); adminSetWinners(store, args[1]); data = adminState(store, now); break;
         case 'adminExtend': admin(); adminExtend(store, args[1], now); data = adminState(store, now); break;
         case 'adminArchive': admin(); adminArchive(store); data = adminState(store, now); break;
@@ -812,6 +819,8 @@ function first(n){return n.split(' ')[0]}
 function ini(n){var w=n.split(' ').filter(function(x){return x&&x[0]===x[0].toUpperCase()});if(!w.length)w=[n];return (w[0][0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()}
 /* Nombre del mes legible aunque llegue como fecha (Google Sheets a veces lo convierte): día 1 del mes en Chile */
 function monthLabel(m){var t=String(m||'');if(/^\d{4}-\d{2}-\d{2}T/.test(t)){var d=new Date(new Date(t).getTime()+12*3600e3);if(!isNaN(d))return MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear()}return t}
+function roundOf(m){var r=String(m||'').match(/Ronda\s*(\d+)/i);return r?r[1]:''}
+function cycleShort(){var r=roundOf(G&&G.cycle.month);return monthWord().toLowerCase()+(r?' · ronda '+r:'')}
 function monthWord(){return G&&G.cycle.month?G.cycle.month.split(' ')[0]:''}
 
 function hasServer(){try{return !!(window.google&&google.script&&google.script.run)}catch(e){return false}}
@@ -887,8 +896,8 @@ function partBlock(){var n=G.votedCount,a=G.activeCount,pct=Math.round(n/Math.ma
   '<p class="small">'+(n===a?'¡Todo el equipo ya votó!':n===0?'Nadie ha votado todavía. ¡Sé la primera persona!':(a-n)+(a-n===1?' persona falta por votar':' personas faltan por votar'))+'</p>'+
   '<div class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+(faces?'<div class="faces" aria-hidden="true">'+faces+'</div>':'')+'</div>'}
 function voteHero(){var c=G.cycle,st=c.stage,m=monthWord();
- if(st==='votacion')return '<section class="hero-card" aria-label="Votación abierta"><div class="topline"><span class="kicker">Votación de '+esc(m.toLowerCase())+'</span><span class="live"><i></i>Abierta</span></div>'+countdown(c,'Cierra en')+partBlock()+'</section>';
- if(st==='cerrado')return '<section class="hero-card party">'+confettiArt()+'<span class="kicker">La votación de '+esc(m.toLowerCase())+' cerró</span><b class="party-title">Muy pronto conocerás a los ganadores de '+esc(m.toLowerCase())+'</b><p class="small">Votaron '+G.votedCount+' de '+G.activeCount+'. Los Kiber Champions se revelan en la reunión de equipo.</p></section>';
+ if(st==='votacion')return '<section class="hero-card" aria-label="Votación abierta"><div class="topline"><span class="kicker">Votación de '+esc(cycleShort())+'</span><span class="live"><i></i>Abierta</span></div>'+countdown(c,'Cierra en')+partBlock()+'</section>';
+ if(st==='cerrado')return '<section class="hero-card party">'+confettiArt()+'<span class="kicker">La votación de '+esc(cycleShort())+' cerró</span><b class="party-title">Muy pronto conocerás a los ganadores de '+esc(m.toLowerCase())+'</b><p class="small">Votaron '+G.votedCount+' de '+G.activeCount+'. Los Kiber Champions se revelan en la reunión de equipo.</p></section>';
  if(st==='revelado')return '<section class="hero-card party">'+confettiArt()+'<span class="kicker">Kiber Champions · '+esc(G.cycle.month)+'</span><b class="party-title">Conoce a los ganadores de '+esc(m.toLowerCase())+'</b><p class="small">Cuatro pilares, cuatro pines y todo lo que el equipo escribió.</p><button class="btn" data-a="startReveal">Ver a los ganadores</button></section>';
  return '<section class="hero-card"><span class="kicker">Kiber Champions</span><b class="h2">No hay una votación abierta</b><p class="small">Cuando se abra, aquí verás cuánto tiempo queda y cuántos han votado.</p></section>'}
 
@@ -936,14 +945,14 @@ function whyCard(){return '<button class="card" data-a="tab" data-s="pillars"><s
 
 V.home=function(){var st=stage(),me=P(S.who),m=monthWord(),c=G.cycle;
  if(st==='votacion'){
-  if(G.me.voted)return '<div class="pad">'+homeTop()+head('Votación de '+m.toLowerCase(),'Gracias, '+esc(first(me.name))+'. Tu voto quedó registrado.','Los Kiber Champions se revelan cuando cierre la votación.')+whyCard()+'</div>';
+  if(G.me.voted)return '<div class="pad">'+homeTop()+head('Votación de '+esc(cycleShort()),'Gracias, '+esc(first(me.name))+'. Tu voto quedó registrado.','Los Kiber Champions se revelan cuando cierre la votación.')+whyCard()+'</div>';
   var done=PILLARS.filter(function(p){return S.draft[p.id]}).length,closed=expired();
-  return '<div class="pad">'+homeTop()+head('Votación de '+m.toLowerCase(),'¿A quién reconoces en '+m.toLowerCase()+'?','Elige a una persona por pilar y cuenta por qué. Al final envías todo junto.')+
+  return '<div class="pad">'+homeTop()+head('Votación de '+esc(cycleShort()),'¿A quién reconoces en '+m.toLowerCase()+'?','Elige a una persona por pilar y cuenta por qué. Al final envías todo junto.')+
    (closed?'<div class="notice"><b>El plazo terminó.</b><span>Ya no se reciben votos. Pronto revelamos a los Kiber Champions.</span></div>':'')+
    '<div class="list">'+PILLARS.map(function(p){var n=S.draft[p.id];var sub=n?(n.skip?'Sin voto este mes':'Elegiste a '+esc(P(n.nominee).name)):p.tag;
     return '<button class="prow" data-a="nominate" data-p="'+p.id+'" '+(closed?'disabled':'')+'>'+medal(p.id,48,n?'done':'')+'<span class="t"><b>'+p.name+'</b><span>'+sub+'</span></span>'+(n?'<span class="st">'+(n.skip?'Omitido':'Listo')+'</span>':'<span class="st pend">Pendiente</span>')+'</button>'}).join('')+'</div>'+
    '<button class="btn" data-a="review" '+(done<4||closed?'disabled':'')+'>'+(done<4?'Completa los 4 pilares ('+done+'/4)':'Revisar y enviar')+'</button>'+whyCard()+'</div>'}
- if(st==='cerrado')return '<div class="pad">'+homeTop()+head('Votación de '+m.toLowerCase(),'Ya tenemos a los Kiber Champions de '+m.toLowerCase()+'.','Se revelan en la reunión de equipo. Mantente atento.')+
+ if(st==='cerrado')return '<div class="pad">'+homeTop()+head('Votación de '+esc(cycleShort()),'Ya tenemos a los Kiber Champions de '+m.toLowerCase()+'.','Se revelan en la reunión de equipo. Mantente atento.')+
    '<div class="pins2">'+PILLARS.map(function(p){return '<div>'+medal(p.id,46)+'<small>'+p.name+'</small></div>'}).join('')+'</div>'+
    '<div class="notice"><b>Resultados guardados.</b><span>Nadie del equipo los conoce todavía.</span></div></div>';
  if(st==='revelado')return '<div class="pad">'+homeTop()+head(m+' · Ganadores','Los Kiber Champions de '+m.toLowerCase()+' ya están aquí.','Mira la revelación pilar por pilar, con lo que el equipo escribió.')+
@@ -1082,13 +1091,13 @@ function aCount(){return A.participation.filter(function(x){return x.ts}).length
 V.admin=function(){var c=A.cycle,st=c.stage;var idx=-1;STAGES.forEach(function(s,k){if(s[0]===st)idx=k});var n=aCount(),tot=A.participation.length;
  var step=STAGES.map(function(s,k){return '<div class="'+(k<idx?'done':k===idx?'now':'')+'"><i></i><span>'+s[1]+'</span></div>'}).join('');
  var action='';
- if(st==='idle')action='<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Abrir la votación del mes</b><span class="small">Eliges el mes que se evalúa y la fecha límite para votar. El contador aparece en la pantalla de inicio de todos.</span><button class="btn" data-a="sheet" data-s="open">Abrir votación</button></div>';
+ if(st==='idle')action='<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Abrir una ronda de votación</b><span class="small">Eliges el mes y la ronda (1 o 2) y la fecha límite para votar. El contador aparece en la pantalla de inicio de todos.</span><button class="btn" data-a="sheet" data-s="open">Abrir votación</button></div>';
  if(st==='votacion')action='<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Cerrar la votación</b><span class="small">Se arma una propuesta de ganadores (un pin por persona). Tú la revisas, defines los empates y confirmas antes de mostrarla.</span><button class="btn" data-a="sheet" data-s="toClose">Cerrar votación</button><button class="btn sec sm" data-a="sheet" data-s="extend">Cambiar fecha límite</button></div>';
  if(st==='cerrado'){var nTies=Object.keys(A.ties||{}).length;
-  action=!A.decided?'<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Define a los ganadores</b><span class="small">Revisa la propuesta (un pin por persona)'+(nTies?' y decide '+(nTies===1?'el empate':'los '+nTies+' empates'):'')+'. Nadie del equipo los ve todavía.</span>'+(nTies?'<span class="st lil" style="justify-self:start">'+nTies+' '+(nTies===1?'pilar con empate':'pilares con empate')+'</span>':'')+'<button class="btn" data-a="openWinners">Revisar y definir ganadores</button></div>':
+  action=!A.decided?'<div class="card"><span class="kicker">Siguiente paso</span><b class="h2">Define a los ganadores</b><span class="small">Revisa la propuesta (un pin por persona)'+(nTies?' y decide '+(nTies===1?'el empate':'los '+nTies+' empates'):'')+'. Nadie del equipo los ve todavía.</span>'+(nTies?'<span class="st lil" style="justify-self:start">'+nTies+' '+(nTies===1?'pilar con empate':'pilares con empate')+'</span>':'')+'<button class="btn" data-a="openWinners">Revisar y definir ganadores</button><button class="btn sec sm" data-a="sheet" data-s="reopen">Reabrir votación</button></div>':
    '<div class="card"><span class="kicker">Ganadores definidos</span><div class="wgrid">'+PILLARS.map(function(p){var id=(A.winners[p.id]||[])[0];return '<div class="wrow">'+medal(p.id,36,'done')+'<span class="t"><span>'+p.name+'</span><b>'+(id?esc(P(id).name):'Sin ganador')+'</b></span>'+(id?av(P(id),30):'')+'</div>'}).join('')+'</div>'+
-   '<button class="btn" data-a="sheet" data-s="toReveal">Mostrar ganadores a todos</button><button class="btn sec sm" data-a="openWinners">Cambiar ganadores</button></div>'}
- if(st==='revelado')action='<div class="card"><span class="kicker">Mes terminado</span><b class="h2">Ganadores publicados</b><span class="small">Proyecta la revelación en la reunión. Cuando termines, cierra el mes para abrir el siguiente.</span><button class="btn" data-a="adminReveal">Proyectar revelación</button><button class="btn sec sm" data-a="sheet" data-s="archive">Cerrar mes y preparar el siguiente</button></div>';
+   '<button class="btn" data-a="sheet" data-s="toReveal">Mostrar ganadores a todos</button><button class="btn sec sm" data-a="openWinners">Cambiar ganadores</button><button class="btn sec sm" data-a="sheet" data-s="reopen">Reabrir votación</button></div>'}
+ if(st==='revelado')action='<div class="card"><span class="kicker">Ronda terminada</span><b class="h2">Ganadores publicados</b><span class="small">Proyecta la revelación en la reunión. Cuando termines, cierra la ronda para abrir la siguiente.</span><button class="btn" data-a="adminReveal">Proyectar revelación</button><button class="btn sec sm" data-a="sheet" data-s="archive">Cerrar ronda y preparar la siguiente</button></div>';
  var open=st==='votacion';
  return '<div class="pad"><div class="topline"><span class="wm">KIBERNUM</span><span class="st lil">Administrador</span></div>'+flash()+
   head(st==='idle'?'Sin mes abierto':esc(c.month),'Panel de Kiber Champions','')+
@@ -1144,11 +1153,11 @@ V.adminVotes=function(){var st=A.cycle.stage;
 function pad2(n){return String(n).padStart(2,'0')}
 function toLocalInput(ts){var d=new Date(ts);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())}
 function at18(days){var d=new Date(now());d.setDate(d.getDate()+days);d.setHours(18,0,0,0);return d.getTime()}
-function monthOptions(){var d=new Date(now());var out=[];for(var k=-2;k<=1;k++){var x=new Date(d.getFullYear(),d.getMonth()+k,1);out.push(MONTHS[x.getMonth()]+' '+x.getFullYear())}return out}
-function currentMonthName(){var d=new Date(now());return MONTHS[d.getMonth()]+' '+d.getFullYear()}
+function monthOptions(){var d=new Date(now());var out=[];for(var k=-1;k<=1;k++){var x=new Date(d.getFullYear(),d.getMonth()+k,1);[1,2].forEach(function(r){out.push(MONTHS[x.getMonth()]+' '+x.getFullYear()+' · Ronda '+r)})}return out}
+function currentMonthName(){var d=new Date(now());return MONTHS[d.getMonth()]+' '+d.getFullYear()+' · Ronda '+(d.getDate()<=15?1:2)}
 var SHEETS={
- open:function(){return {title:'Abrir votación',body:'<div class="field"><label for="fMonth">Mes que se evalúa</label><select id="fMonth">'+monthOptions().map(function(m){return '<option'+(m===currentMonthName()?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div>'+
-   '<div class="field"><label for="fDate">Fecha límite para votar</label><input id="fDate" type="datetime-local" value="'+toLocalInput(at18(5))+'"></div><p class="small">El contador aparecerá en la pantalla de inicio de todos.</p>',ok:'Abrir votación'}},
+ open:function(){return {title:'Abrir votación',body:'<div class="field"><label for="fMonth">Ronda que se abre</label><select id="fMonth">'+monthOptions().map(function(m){return '<option'+(m===currentMonthName()?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div>'+
+   '<div class="field"><label for="fDate">Fecha límite para votar</label><input id="fDate" type="datetime-local" value="'+toLocalInput(at18(7))+'"></div><p class="small">Cada mes tiene dos rondas. El contador aparecerá en la pantalla de inicio de todos, y puedes cerrar la votación antes o extenderla cuando quieras.</p>',ok:'Abrir votación'}},
  toClose:function(){var l=A.leaders||{};var empty=PILLARS.filter(function(p){return !(l[p.id]||[]).length});
    return {title:'Cerrar votación',body:'<p class="lead">Votaron '+aCount()+' de '+A.participation.length+'. Al cerrar se arma una propuesta de ganadores, un pin por persona. Después la revisas, defines los empates y confirmas; el equipo no ve nada hasta que reveles.</p>'+
    (empty.length?'<p class="small">'+empty.map(function(p){return p.name}).join(', ')+' no tiene votos; ese pilar quedará sin ganador.</p>':''),ok:'Cerrar votación'}},
@@ -1158,7 +1167,9 @@ var SHEETS={
    '<div class="field"><label for="fConfirm">Escribe REINICIAR para confirmar</label><input id="fConfirm" type="text" autocomplete="off" autocapitalize="characters" placeholder="REINICIAR"></div>',ok:'Borrar votos'}},
  resetAll:function(){return {title:'Empezar de cero',body:'<p class="lead">Se borran todos los votos guardados (de todos los meses) y el Salón de Champions. La app queda sin mes abierto, lista para abrir una votación nueva.</p>'+
    '<div class="field"><label for="fConfirm">Escribe REINICIAR para confirmar</label><input id="fConfirm" type="text" autocomplete="off" autocapitalize="characters" placeholder="REINICIAR"></div>',ok:'Borrar todo'}},
- archive:function(){return {title:'Cerrar el mes',body:'<p class="lead">'+esc(A.cycle.month)+' pasa al Salón de Champions y el panel queda listo para abrir la próxima votación.</p>',ok:'Cerrar mes'}}
+ archive:function(){return {title:'Cerrar la ronda',body:'<p class="lead">'+esc(A.cycle.month)+' pasa al Salón de Champions y el panel queda listo para abrir la próxima ronda.</p>',ok:'Cerrar ronda'}},
+ reopen:function(){return {title:'Reabrir votación',body:'<p class="lead">La votación de '+esc(A.cycle.month)+' vuelve a abrirse. Los votos ya enviados se mantienen y la propuesta de ganadores se borra.</p>'+
+   '<div class="field"><label for="fDate">Nueva fecha límite</label><input id="fDate" type="datetime-local" value="'+toLocalInput(at18(2))+'"></div>',ok:'Reabrir votación'}}
 };
 function renderSheet(){var o=document.getElementById('overlay');if(!S.sheet){o.innerHTML='';return}var sh=SHEETS[S.sheet]();
  var keep={};['fMonth','fDate','fConfirm'].forEach(function(id){var el=document.getElementById(id);if(el)keep[id]=el.value});
@@ -1174,7 +1185,8 @@ function confirmSheet(){var k=S.sheet;var dEl=document.getElementById('fDate');v
  if(k==='extend'){p=api('adminExtend',t,when);msg='Nueva fecha límite: '+fmtDate(when)+'.'}
  if(k==='resetVotes'||k==='resetAll'){var cv=(document.getElementById('fConfirm').value||'').trim().toUpperCase();if(cv!=='REINICIAR'){S.sheetErr='Escribe REINICIAR para confirmar.';renderSheet();return}
   p=api('adminReset',t,k==='resetVotes'?'votes':'all',cv);msg=k==='resetVotes'?'Votos borrados. La votación sigue abierta.':'Todo reiniciado. Ya puedes abrir una votación nueva.';clearLocalVotes()}
- if(k==='archive'){p=api('adminArchive',t);msg='Mes cerrado. Ya puedes abrir la próxima votación.'}
+ if(k==='archive'){p=api('adminArchive',t);msg='Ronda cerrada. Ya puedes abrir la próxima.'}
+ if(k==='reopen'){p=api('adminReopen',t,when);msg='Votación reabierta hasta el '+fmtDate(when)+'.'}
  renderSheet();
  run(p,function(a){setA(a);S.sheet=null;S.flash={msg:msg};S.stack=['admin'];render()});
 }

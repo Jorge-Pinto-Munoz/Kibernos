@@ -66,6 +66,7 @@ const SCREENS = [
   ['admin-hoja-borrar-votos', 'nom|admin', click('[data-s="resetVotes"]')],
   ['admin-hoja-empezar-de-cero', 'nom|admin', seq(click('[data-s="resetAll"]'), async p => { await p.fill('#fConfirm', 'otra'); }, click('[data-a="confirmSheet"]'))],
   ['admin-cerrado', 'cerrado|admin', null],
+  ['admin-hoja-reabrir', 'cerrado|admin', click('[data-s="reopen"]')],
   ['admin-definir-ganadores', 'cerrado|admin', click('[data-a="openWinners"]')],
   ['admin-definir-repetido', 'cerrado|admin', seq(click('[data-a="openWinners"]'), async p => { const ids = await p.$$eval('[data-a="pickWin"][aria-checked="true"]', b => b.map(x => x.dataset.id)); if (ids[0]) await p.click(`[data-a="pickWin"][data-p="respeto"][data-id="${ids[0]}"]`).catch(() => {}); })],
   ['admin-ganadores-definidos', 'decidido|admin', null],

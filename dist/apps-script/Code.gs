@@ -262,6 +262,12 @@ var RK = (function () {
     store.setConfig({ stage: 'cerrado', winners: prop.winners, decided: false });
   }
 
+  /** Reabre una votación ya cerrada (antes de revelar): conserva los votos y borra la propuesta. */
+  function adminReopen(store, deadline, now) {
+    requireStage(store.getConfig(), 'cerrado');
+    store.setConfig({ stage: 'votacion', deadline: validDeadline(deadline, now), winners: null, decided: false });
+  }
+
   /** El admin confirma (o cambia) a los ganadores propuestos antes de revelar. */
   function adminSetWinners(store, choice) {
     var cfg = store.getConfig();
@@ -331,6 +337,7 @@ var RK = (function () {
         case 'adminOpen': admin(); adminOpen(store, args[1], args[2], now); data = adminState(store, now); break;
         case 'adminClose': admin(); adminClose(store); data = adminState(store, now); break;
         case 'adminReveal': admin(); adminReveal(store); data = adminState(store, now); break;
+        case 'adminReopen': admin(); adminReopen(store, args[1], now); data = adminState(store, now); break;
         case 'adminSetWinners': admin(); adminSetWinners(store, args[1]); data = adminState(store, now); break;
         case 'adminExtend': admin(); adminExtend(store, args[1], now); data = adminState(store, now); break;
         case 'adminArchive': admin(); adminArchive(store); data = adminState(store, now); break;
@@ -423,7 +430,7 @@ function doPost(e) {
 
 
 /** Endpoint único. Devuelve un string JSON: {ok, data} o {ok:false, error}. */
-var WRITES_ = ['vote', 'adminOpen', 'adminClose', 'adminReveal', 'adminExtend', 'adminArchive', 'adminReset'];
+var WRITES_ = ['vote', 'adminOpen', 'adminClose', 'adminReveal', 'adminExtend', 'adminArchive', 'adminReset', 'adminReopen'];
 function rkApi(name, args) {
   args = args || [];
   // Lectura pública rápida: el estado es igual para todos; «me» se calcula aparte

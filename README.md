@@ -8,11 +8,11 @@ Web app mobile first para que el equipo se reconozca cada mes en los cuatro pila
 
 | Etapa | Quién | Qué pasa |
 |---|---|---|
-| Abrir votación | Admin | Elige el mes que se evalúa y programa la fecha y hora límite. Desde ese momento todos ven el contador. |
+| Abrir ronda | Admin | Cada mes tiene dos rondas (por ejemplo «Diciembre 2026 · Ronda 1»). El admin elige la ronda y programa la fecha límite; puede cerrar antes, extender o reabrir una votación cerrada (antes de revelar) sin perder votos. |
 | Votación | Equipo | En «¿Quién eres?» se ve el contador, cuántos han votado de cuántos y un ✓ junto a quien ya votó. Cada persona elige su nombre, lee el aviso de anonimato y vota por 1 persona por pilar con un motivo (mín. 40 caracteres). Puede omitir un pilar. Envía todo junto y ya no se puede cambiar. |
 | Cerrar votación | Admin | Se arma una propuesta de ganadores con **un pin por persona**: quien queda primero en varios pilares gana en el primero (Colaboración → Responsabilidad → Respeto → Comunicación) y los otros pasan a quien sigue. El admin revisa, define los empates según los argumentos y confirma en «Define a los ganadores». Nada se muestra hasta revelar. |
 | Mostrar ganadores | Admin | Todos ven la revelación animada de cada pilar: el Champion con lo que le escribieron y debajo el 2º, 3º y más lugares (o «Champion de …» si ganó otro pilar). **Al equipo nunca se le muestran cantidades de votos**; solo el panel de administrador las ve. Cada persona reconocida se puede tocar para leer sus mensajes (nunca quién los escribió). |
-| Cerrar mes | Admin | El mes pasa al Salón de Champions y se puede abrir la votación del siguiente. |
+| Cerrar ronda | Admin | El mes pasa al Salón de Champions y se puede abrir la votación del siguiente. |
 
 **Panel de administrador** (PIN `5591`): etapa actual, contador, cuántos votaron, lista de quién falta (con botón para copiar los nombres), cuántos votos recibió cada persona y quién va ganando. Puede cambiar la fecha límite mientras la votación está abierta.
 

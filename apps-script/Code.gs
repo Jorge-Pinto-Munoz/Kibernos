@@ -70,7 +70,7 @@ function doPost(e) {
 
 
 /** Endpoint único. Devuelve un string JSON: {ok, data} o {ok:false, error}. */
-var WRITES_ = ['vote', 'adminOpen', 'adminClose', 'adminReveal', 'adminExtend', 'adminArchive', 'adminReset'];
+var WRITES_ = ['vote', 'adminOpen', 'adminClose', 'adminReveal', 'adminExtend', 'adminArchive', 'adminReset', 'adminReopen'];
 function rkApi(name, args) {
   args = args || [];
   // Lectura pública rápida: el estado es igual para todos; «me» se calcula aparte
