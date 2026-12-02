@@ -55,7 +55,7 @@ export const Empty = ({ title, children, action }: { title: string; children?: R
 export const DemoTag = ({ children = 'Demostración' }: { children?: ReactNode }) => <span className="demo-tag">{children}</span>;
 export const NotImplemented = ({ children }: { children: ReactNode }) => <div className="alert lilac"><Info size={18} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><div>{children}</div></div>;
 export function PageHead({ eyebrow, title, children, actions }: { eyebrow?: string; title: string; children?: ReactNode; actions?: ReactNode }) {
-  return <div className="row between" style={{ alignItems: 'flex-end', marginBottom: 24, gap: 16 }}><div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 className="h1">{title}</h1>{children && <p className="lead" style={{ fontSize: 16 }}>{children}</p>}</div>{actions}</div>;
+  return <div className="row between page-head" style={{ alignItems: 'flex-end', gap: 16 }}><div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 className="h1">{title}</h1>{children && <p className="lead" style={{ fontSize: 16 }}>{children}</p>}</div>{actions}</div>;
 }
 export function LevelBar({ level, secondary }: { level: SkillLevel; secondary?: boolean }) {
   const k = SKILL_LEVELS.indexOf(level) + 1;
