@@ -18,11 +18,11 @@ b{font-weight:600}
 .h1{font-weight:600;font-size:112px;line-height:1.02;letter-spacing:-3px}
 .mask{overflow:hidden;display:block;height:1.12em;line-height:1.12}
 .mask>span{display:block}
-#cap{position:absolute;left:60px;right:60px;top:1420px;min-height:250px;background:#fff;border:2px solid var(--line);border-radius:6px;padding:34px 40px;display:flex;flex-wrap:wrap;gap:6px 16px;align-content:center;z-index:8;opacity:0}
-#cap span{font-size:56px;font-weight:600;line-height:1.25;color:#c2c2c2;padding:0 8px;border-radius:6px;letter-spacing:-.5px}
+#cap{position:absolute;left:60px;right:60px;top:1530px;min-height:200px;background:rgba(255,255,255,.96);border:2px solid var(--line);border-radius:6px;padding:26px 34px;display:flex;flex-wrap:wrap;gap:6px 16px;align-content:center;z-index:8;opacity:0}
+#cap span{font-size:48px;font-weight:600;line-height:1.25;color:#c2c2c2;padding:0 8px;border-radius:6px;letter-spacing:-.5px}
 #cap span.on{color:var(--ink)}
 #cap span.cur{background:var(--green);color:var(--ink)}
-#foot{position:absolute;left:60px;right:60px;top:1740px;font-size:27px;color:var(--ink3);z-index:8;opacity:0;line-height:1.35}
+#foot{position:absolute;left:60px;right:60px;top:1805px;font-size:24px;color:var(--ink3);z-index:8;opacity:0;line-height:1.35}
 .tick{width:46px;height:46px;border-radius:50%;background:var(--green);display:inline-flex;align-items:center;justify-content:center}
 .tick svg{width:26px;height:26px}
 </style></head><body><div id="root">
@@ -37,17 +37,23 @@ b{font-weight:600}
   <span class="mask h1"><span class="hw">comprobado</span></span>
   <div id="h_min" class="abs" style="position:relative;display:inline-block;margin-top:24px"><div id="h_minbg" style="position:absolute;left:-14px;right:-14px;top:6px;bottom:6px;background:var(--green);border-radius:6px;transform-origin:left"></div><span class="h1" style="position:relative;font-size:112px">en minutos</span></div>
  </div>
- <div class="abs" style="left:60px;top:1000px;width:960px">
-  <div style="display:flex;align-items:center;gap:24px;margin-bottom:34px"><div style="width:190px;font-size:34px;color:var(--ink3)">Semanas</div><div style="flex:1;height:34px;background:var(--soft);border-radius:6px;overflow:hidden"><div id="h_bar1" style="height:100%;width:100%;background:var(--silver,#c2c2c2);transform-origin:left"></div></div></div>
-  <div style="display:flex;align-items:center;gap:24px"><div style="width:190px;font-size:34px;font-weight:600">Minutos</div><div style="flex:1;height:34px;background:var(--soft);border-radius:6px;overflow:hidden"><div id="h_bar2" style="height:100%;width:100%;background:var(--green);transform-origin:left"></div></div></div>
+ <div class="abs" id="h_weeks" style="left:60px;top:860px;width:960px;display:flex;gap:14px"></div>
+ <div class="abs" id="h_ring" style="left:330px;top:960px;width:420px;height:420px">
+  <svg width="420" height="420" viewBox="0 0 420 420"><circle cx="210" cy="210" r="180" fill="#fff" stroke="#e6e5e3" stroke-width="22"/><circle id="h_arc" cx="210" cy="210" r="180" fill="none" stroke="#b9d4b0" stroke-width="22" stroke-linecap="round" stroke-dasharray="1131" stroke-dashoffset="1131" transform="rotate(-90 210 210)"/></svg>
+  <div id="h_ringtxt" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div id="h_num" style="font-size:112px;font-weight:600;letter-spacing:-4px">0:00</div><div style="font-size:34px;color:var(--ink3)">minutos</div></div>
  </div>
  <div id="h_chips"></div>
 </div>
 
 <!-- EXPLORAR -->
 <div class="sc" id="expl"><div class="bg" style="background:var(--soft)"></div>
- <div class="abs" style="left:60px;top:170px;width:960px"><div class="chip g" id="e_badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>Validado por Talent Acquisition</div></div>
- <div id="e_cards"></div>
+ <div class="abs" id="e_bl1" style="left:-160px;top:420px;width:520px;height:520px;border-radius:50%;background:var(--lw)"></div>
+ <div class="abs" id="e_bl2" style="left:760px;top:1040px;width:420px;height:420px;border-radius:50%;background:var(--wash)"></div>
+ <div class="abs" style="left:60px;top:150px;width:960px;text-align:center"><div class="chip g" id="e_badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>Validado por Talent Acquisition</div></div>
+ <div class="abs" id="e_phone" style="left:250px;top:260px;width:580px;height:1030px;border:12px solid #2c2c2b;border-radius:52px;overflow:hidden;background:#fff"><img id="e_img" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block"></div>
+ <div class="abs chip" id="e_c1" style="left:30px;top:560px;background:#fff;font-size:34px;padding:16px 28px"><span class="tick" style="width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>Perfiles validados</div>
+ <div class="abs chip" id="e_c2" style="left:520px;top:900px;background:#fff;font-size:34px;padding:16px 28px"><span class="tick" style="width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>Proyectos terminados</div>
+ <div class="abs chip l" id="e_c3" style="left:60px;top:1130px;font-size:32px;background:#ece8f4">Sin nombres · solo código</div>
 </div>
 
 <!-- SELECCION -->
@@ -65,10 +71,13 @@ b{font-weight:600}
 
 <!-- AGENDA -->
 <div class="sc" id="age"><div class="bg" style="background:#fff"></div>
- <div class="abs" style="left:60px;top:170px;width:960px;font-weight:600;font-size:76px;line-height:1.08;letter-spacing:-2px" id="a_title">Agenda tu entrevista</div>
- <div class="abs" id="a_days" style="left:60px;top:370px;width:960px;display:flex;gap:14px"></div>
- <div class="abs" id="a_slots" style="left:60px;top:560px;width:960px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px"></div>
- <div class="abs card" id="a_conf" style="left:60px;top:1050px;width:960px;background:var(--lw);border-color:var(--lw)"></div>
+ <div class="abs" id="a_bl1" style="left:700px;top:300px;width:600px;height:600px;border-radius:50%;background:var(--lw)"></div>
+ <div class="abs" id="a_bl2" style="left:-220px;top:1000px;width:500px;height:500px;border-radius:50%;background:var(--wash)"></div>
+ <div class="abs" id="a_phone" style="left:250px;top:150px;width:580px;height:1150px;border:12px solid #2c2c2b;border-radius:52px;overflow:hidden;background:#fff"><img id="a_img" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block"></div>
+ <div class="abs" id="a_c30" style="left:20px;top:330px;width:250px;height:250px;border-radius:50%;background:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #2c2c2b"><div style="font-size:92px;font-weight:600;letter-spacing:-3px;line-height:1">30</div><div style="font-size:32px;font-weight:600">minutos</div></div>
+ <div class="abs chip" id="a_c2" style="left:640px;top:520px;font-size:34px;padding:16px 28px;background:#fff">2 bloques a elegir</div>
+ <div class="abs chip l" id="a_c3" style="left:600px;top:800px;font-size:34px;padding:16px 28px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4b3f72" stroke-width="2.4"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Microsoft Teams</div>
+ <div class="abs chip g" id="a_c4" style="left:90px;top:1060px;font-size:34px;padding:16px 28px;background:#dde8d7"><span class="tick" style="width:40px;height:40px;background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>Solicitud enviada</div>
 </div>
 
 <!-- DESCUENTO -->
@@ -96,24 +105,15 @@ const eo=x=>1-Math.pow(1-x,3), eb=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-
 const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const $=id=>document.getElementById(id);
 function S(el,o){const t=[];if(o.x||o.y)t.push(`translate(${o.x||0}px,${o.y||0}px)`);if(o.s!=null)t.push(`scale(${o.s})`);if(o.r)t.push(`rotate(${o.r}deg)`);el.style.transform=t.join(' ')||'none';if(o.o!=null)el.style.opacity=o.o}
-let TL=null;
+let TL=null;const FR={c02:{n:84,fps:15},c04:{n:114,fps:15}};let pend=[];
+function setFrame(id,c,ct){const f=FR[c];const i=Math.min(f.n,Math.max(1,Math.floor(ct*f.fps)+1));const u=`../_tmp/fr15/${c}/${String(i).padStart(4,'0')}.jpg`;const el=$(id);if(el.dataset.u!=u){el.dataset.u=u;el.src=u;pend.push(el)}}
 // ---- construcción estática
 const techs=['Java','Python','AWS','React','SQL','.NET','Docker'];
-techs.forEach((t,i)=>{const d=document.createElement('div');d.className='abs chip '+(i%2?'l':'g');d.textContent=t;d.style.left=(70+(i%4)*235)+'px';d.style.top=(1200+Math.floor(i/4)*100)+'px';$('h_chips').appendChild(d)});
-const cards=[['KN-101','Backend Java','Senior',['Java','Spring','AWS'],3,'Inmediata'],['KN-114','Data Engineer','Lead',['Python','Spark','SQL'],4,'En 2 semanas'],['KN-127','Frontend React','Semi Senior',['React','TypeScript','CSS'],2,'Inmediata']];
-cards.forEach((c,i)=>{const d=document.createElement('div');d.className='abs card';d.style.cssText=`left:60px;top:${290+i*370}px;width:960px;height:340px;padding:30px 36px`;
- d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:60px;font-weight:600;letter-spacing:-1.5px">${c[0]}</div><span class="chip l" style="font-size:28px;padding:8px 20px">${c[2]}</span></div>
- <div style="font-size:34px;margin:2px 0 16px">${c[1]}</div>
- <div style="display:flex;gap:12px;margin-bottom:18px">${c[3].map(x=>`<span class="chip g" style="font-size:27px;padding:6px 18px">${x}</span>`).join('')}</div>
- <div style="display:flex;align-items:center;gap:14px;font-size:30px"><span class="tick ck"><svg viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><b>${c[4]} proyectos terminados</b><span style="color:var(--grey);margin-left:auto">${c[5]}</span></div>`;
- $('e_cards').appendChild(d)});
+techs.forEach((t,i)=>{const d=document.createElement('div');d.className='abs chip '+(i%2?'l':'g');d.textContent=t;d.style.left=(i<4?[40,810,60,770][i]:[200,640,420][i-4])+'px';d.style.top=(i<4?[1010,1010,1260,1260][i]:[1130,1130,1360][i-4])+'px';$('h_chips').appendChild(d)});
+['Sem 1','Sem 2','Sem 3','Sem 4'].forEach(t=>{const d=document.createElement('div');d.className='chip wk';d.style.cssText='flex:1;justify-content:center;font-size:30px;border-radius:6px;color:#7c7a75';d.textContent=t;$('h_weeks').appendChild(d)});
 // tabla comparar
 const rows=[['','KN-101','KN-114','KN-127'],['Java','✓','—','—'],['Python','—','✓','—'],['AWS','✓','✓','—'],['Proyectos','3','4','2'],['Disponible','Ya','2 sem.','Ya']];
 $('s_tbl').innerHTML=rows.map((r,i)=>`<div class="trow" style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;padding:22px 20px;border-bottom:2px solid var(--line);font-size:36px;${i==0?'font-weight:600;font-size:34px':''}">${r.map((c,j)=>`<span style="${j>0?'text-align:center;':'color:var(--ink3);'}${c=='✓'?'background:var(--wash);border-radius:6px;font-weight:600':''}">${c}</span>`).join('')}</div>`).join('');
-// agenda
-['Lun 9','Mar 10','Mié 11','Jue 12','Vie 13'].forEach((d,i)=>{const e=document.createElement('div');e.className='chip';e.style.cssText='flex:1;justify-content:center;font-size:30px;padding:16px 4px;border-radius:6px';e.textContent=d;e.dataset.i=i;$('a_days').appendChild(e)});
-['09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30'].forEach((t,i)=>{const e=document.createElement('div');e.className='abs chip';e.style.cssText='position:relative;justify-content:center;font-size:40px;padding:26px 0;border-radius:6px';e.textContent=t;e.dataset.t=t;$('a_slots').appendChild(e)});
-$('a_conf').innerHTML=`<div style="display:flex;align-items:center;gap:22px"><span class="tick" style="width:84px;height:84px"><svg viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="3" style="width:46px;height:46px"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-size:46px;font-weight:600;letter-spacing:-1px">Entrevista agendada</div><div style="font-size:32px;color:var(--li)">30 minutos · Microsoft Teams</div></div></div><div style="display:flex;gap:14px;margin-top:26px"><span class="chip" style="font-size:30px">Opción 1 · Mar 10:00</span><span class="chip" style="font-size:30px">Opción 2 · Mié 15:30</span></div>`;
 // descuento
 [['1 talento',50,'#c2c2c2'],['2 talentos',60,'#aec3a7'],['3 o más',70,'#b9d4b0']].forEach((c,i)=>{const d=document.createElement('div');d.className='abs';d.style.cssText=`left:60px;top:${470+i*250}px;width:960px;height:210px;border:2px solid #474747;border-radius:6px;padding:28px 36px`;
  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;color:#fff"><span style="font-size:44px;font-weight:600">${c[0]}</span><span class="pct" style="font-size:96px;font-weight:600;letter-spacing:-3px;color:${i==2?'#b9d4b0':'#fff'}">0%</span></div><div style="height:28px;background:#474747;border-radius:6px;margin-top:10px;overflow:hidden"><div class="fill" style="height:100%;width:${c[1]/70*100}%;background:${c[2]};transform-origin:left;transform:scaleX(0)"></div></div>`;d.dataset.p=c[1];$('d_tiers').appendChild(d)});
@@ -122,16 +122,23 @@ const SC={};
 SC.hero=lt=>{
  document.querySelectorAll('.hw').forEach((e,i)=>S(e,{y:(1-eo(pr(lt,.1+i*.14,.7+i*.14)))*130}));
  S($('h_blob'),{s:.6+.4*eo(pr(lt,0,1.6)),o:eo(pr(lt,0,1))});
- const w=eio(pr(lt,1.5,2.1));$('h_minbg').style.transform=`scaleX(${w})`;S($('h_min'),{y:(1-eo(pr(lt,1.4,2)))*40,o:pr(lt,1.4,1.8)});
- $('h_bar1').style.transform=`scaleX(${1-eio(pr(lt,2.6,3.6))*.9})`;$('h_bar1').style.opacity=1-.5*pr(lt,2.6,3.6);
- $('h_bar2').style.transform=`scaleX(${.08+.0})`;
- // barra minutos pequeña (siempre corta) con pulso
- const ch=document.querySelectorAll('#h_chips .chip');ch.forEach((e,i)=>S(e,{y:(1-eb(pr(lt,.6+i*.1,1.2+i*.1)))*120+Math.sin(lt*2.2+i)*10,o:pr(lt,.6+i*.1,.9+i*.1)}));
+ $('h_minbg').style.transform=`scaleX(${eio(pr(lt,1.5,2.1))})`;S($('h_min'),{y:(1-eo(pr(lt,1.4,2)))*40,o:pr(lt,1.4,1.8)});
+ // semanas que se tachan
+ document.querySelectorAll('.wk').forEach((e,i)=>{const a=.7+i*.18;const x=pr(lt,2.5+i*.1,2.9+i*.1);S(e,{y:(1-eo(pr(lt,a,a+.4)))*60,o:pr(lt,a,a+.3)*(1-.75*x),s:1-.08*x});e.style.textDecoration=x>.5?'line-through':'none'});
+ // cronómetro que se llena rápido
+ const p=eio(pr(lt,2.7,3.7));$('h_arc').setAttribute('stroke-dashoffset',1131*(1-p));
+ const sec=Math.round(p*5*60);$('h_num').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+ S($('h_ring'),{s:.6+.4*eb(pr(lt,2.4,3.1)),o:pr(lt,2.4,2.7)});
+ const ch=document.querySelectorAll('#h_chips .chip');ch.forEach((e,i)=>S(e,{y:(1-eb(pr(lt,3.0+i*.08,3.6+i*.08)))*90+Math.sin(lt*2.2+i)*8,o:pr(lt,3.0+i*.08,3.3+i*.08)}));
 };
 SC.expl=lt=>{
- S($('e_badge'),{s:eb(pr(lt,1.2,1.8)),o:pr(lt,1.2,1.4)});
- document.querySelectorAll('#e_cards .card').forEach((c,i)=>{const a=.1+i*.35;S(c,{x:(1-eo(pr(lt,a,a+.6)))*1100,o:pr(lt,a,a+.2)});
-  const k=c.querySelector('.ck');S(k,{s:eb(pr(lt,a+.9,a+1.3))})});
+ S($('e_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30,s:.8+.2*eo(pr(lt,0,1))});S($('e_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
+ S($('e_badge'),{s:eb(pr(lt,.2,.8)),o:pr(lt,.2,.4)});
+ S($('e_phone'),{y:(1-eo(pr(lt,0,.7)))*1200,r:(1-eo(pr(lt,0,.7)))*6});
+ S($('e_c1'),{x:(1-eb(pr(lt,1.0,1.5)))*-500,o:pr(lt,1.0,1.2)});
+ S($('e_c2'),{x:(1-eb(pr(lt,2.0,2.5)))*600,o:pr(lt,2.0,2.2)});
+ S($('e_c3'),{x:(1-eb(pr(lt,3.0,3.5)))*-500,o:pr(lt,3.0,3.2)});
+ setFrame('e_img','c02',lt/1.0);
 };
 SC.sel=lt=>{
  S($('s_title'),{y:(1-eo(pr(lt,0,.5)))*60,o:pr(lt,0,.4)});
@@ -148,12 +155,13 @@ SC.sel=lt=>{
  rws.forEach((r,i)=>S(r,{y:(1-eo(pr(lt,2.4+i*.12,2.9+i*.12)))*50,o:pr(lt,2.4+i*.12,2.7+i*.12)}));
 };
 SC.age=lt=>{
- S($('a_title'),{y:(1-eo(pr(lt,0,.5)))*60,o:pr(lt,0,.4)});
- document.querySelectorAll('#a_days .chip').forEach((e,i)=>{const sel=i==1&&lt>1.0||i==2&&lt>2.0;e.style.background=sel?'#b9d4b0':'#fff';e.style.borderColor=sel?'#b9d4b0':'#e6e5e3';S(e,{y:(1-eo(pr(lt,.15+i*.07,.6+i*.07)))*50,o:pr(lt,.15+i*.07,.4+i*.07)})});
- document.querySelectorAll('#a_slots .chip').forEach((e,i)=>{const a=.5+i*.04;const s1=e.dataset.t=='10:00'&&lt>1.3, s2=e.dataset.t=='15:30'&&lt>2.3;const hit=s1||s2;e.style.background=hit?'#b9d4b0':'#fff';e.style.borderColor=hit?'#b9d4b0':'#e6e5e3';
-  const pulse=(e.dataset.t=='10:00'&&lt>1.3&&lt<1.6)||(e.dataset.t=='15:30'&&lt>2.3&&lt<2.6)?1+.08*Math.sin(Math.PI*pr(lt,e.dataset.t=='10:00'?1.3:2.3,(e.dataset.t=='10:00'?1.6:2.6))):1;
-  S(e,{y:(1-eo(pr(lt,a,a+.4)))*40,o:pr(lt,a,a+.3),s:pulse})});
- const c=$('a_conf');S(c,{y:(1-eo(pr(lt,3.0,3.6)))*120,o:pr(lt,3.0,3.3)});
+ S($('a_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30,s:.8+.2*eo(pr(lt,0,1))});S($('a_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
+ S($('a_phone'),{y:(1-eo(pr(lt,0,.7)))*1300,r:-(1-eo(pr(lt,0,.7)))*6});
+ S($('a_c30'),{s:eb(pr(lt,.6,1.2)),o:pr(lt,.6,.8),r:Math.sin(lt*3)*2});
+ S($('a_c2'),{x:(1-eb(pr(lt,1.6,2.1)))*600,o:pr(lt,1.6,1.8)});
+ S($('a_c3'),{x:(1-eb(pr(lt,2.4,2.9)))*600,o:pr(lt,2.4,2.6)});
+ S($('a_c4'),{s:eb(pr(lt,3.6,4.1)),o:pr(lt,3.6,3.8)});
+ setFrame('a_img','c04',lt*1.38);
 };
 SC.dis=lt=>{
  S($('d_title'),{y:(1-eo(pr(lt,0,.5)))*60,o:pr(lt,0,.4)});S($('d_sub'),{o:pr(lt,.3,.7)});
@@ -171,12 +179,12 @@ SC.end=lt=>{
  S($('n_tag'),{y:(1-eo(pr(lt,3.0,3.6)))*40,o:pr(lt,3.0,3.4)});
 };
 // ---- cabecera y subtítulos
-function setT(t){
- if(!TL)return;
+async function setT(t){
+ if(!TL)return;pend=[];
  const order=['hero','expl','sel','age','dis','end'];
  TL.scenes.forEach(s=>{const el=$(s.id);const lt=t-s.start;const fin=pr(t,s.start-.15,s.start+.25),fout=1-pr(t,s.end-.05,s.end+.25);
   const vis=t>=s.start-.15&&t<s.end+.3;el.style.display=vis?'block':'none';
-  if(vis){el.style.opacity=Math.min(fin,fout<1&&s.id!='end'?fout:1);el.style.zIndex=t<s.end?2:1;SC[s.id](Math.max(0,lt))}});
+  if(vis){el.style.opacity=Math.min(fin,fout<1&&s.id!='end'?fout:1);el.style.zIndex=t<s.end?2:1;SC[s.id](Math.max(0,lt*(s.id=='sel'?1.3:1)))}});
  // subtítulos
  const cap=$('cap');let cur=null;TL.caps.forEach(c=>{if(t>=c.start&&t<c.end+.1)cur=c});
  if(!cur){cap.style.opacity=0}else{
@@ -186,6 +194,7 @@ function setT(t){
   [...cap.children].forEach((e,i)=>{const w=cur.words[i];e.className=t>=w.t1?'on':(t>=w.t0?'cur':'')});}
  // letra pequeña del descuento
  const dsc=TL.scenes.find(s=>s.id=='dis');$('foot').style.opacity=(dsc&&t>=dsc.start+.4&&t<dsc.end)?1:0;
+ await Promise.all(pend.map(e=>e.decode().catch(()=>0)));
 }
 window.setTimeline=x=>{TL=x};window.setT=setT;
 </script></body></html>

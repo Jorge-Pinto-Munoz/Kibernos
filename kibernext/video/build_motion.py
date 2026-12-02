@@ -40,10 +40,15 @@ for it in M['items']:
         cur=st+0.1+D+M['gap']
     else: cur=st+it['beat']
     scenes.append({'id':it['scene'],'start':st,'end':cur})
-cur+=M['hold_final']; scenes[-1]['end']=cur
+cur=max(cur+0.3,M.get('target_total',30.0)); scenes[-1]['end']=cur
 TL={'scenes':scenes,'caps':caps,'total':cur,'audio':audio}
 json.dump(TL,open('_tmp/timeline.json','w'),ensure_ascii=False,indent=1)
 print('duración total',round(cur,2))
+# --- fotogramas de las grabaciones de pantalla
+for c,f in (('c02','c02_explorar'),('c04','c04_agenda')):
+    d=f'_tmp/fr15/{c}'
+    if not os.path.isdir(d):
+        os.makedirs(d); subprocess.check_call(['ffmpeg','-y','-v','error','-i',f'clips/{f}.mp4','-vf','fps=15,scale=560:-2','-q:v','4',f'{d}/%04d.jpg'])
 # --- frames
 from playwright.sync_api import sync_playwright
 N=int(cur*FPS)
@@ -61,12 +66,19 @@ with sync_playwright() as pw:
     for i in range(N):
         pg.evaluate('t=>setT(t)',i/FPS); ff.stdin.write(pg.screenshot(type='jpeg',quality=92))
     ff.stdin.close(); ff.wait(); b.close()
-# --- audio
+# --- audio: voz + música de fondo con ducking
+MUS=M.get('musica')
 ins=[];fl=[]
 for i,a in enumerate(audio):
     ins+=['-i',a['file']]; ms=int(a['start']*1000); fl.append(f'[{i}:a]adelay={ms}|{ms},apad[a{i}]')
-mix=''.join(f'[a{i}]' for i in range(len(audio)))
-fl.append(f'{mix}amix=inputs={len(audio)}:duration=longest:normalize=0,atrim=0:{cur:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[aout]')
-subprocess.check_call(['ffmpeg','-y','-v','error']+ins+['-filter_complex',';'.join(fl),'-map','[aout]','-c:a','aac','-b:a','160k','_tmp/mix.m4a'])
-subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-30s_vertical_v2.mp4'])
-print('OK',dur('Kibernum-30s_vertical_v2.mp4'))
+n=len(audio); mix=''.join(f'[a{i}]' for i in range(n))
+fl.append(f'{mix}amix=inputs={n}:duration=longest:normalize=0,atrim=0:{cur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,asplit=2[vo][vsc]')
+if MUS:
+    ins+=['-i',MUS]
+    fl.append(f'[{n}:a]atrim=0:{cur:.3f},asetpts=PTS-STARTPTS,volume={M.get("musica_db",-9)}dB,afade=t=in:d=0.6,afade=t=out:st={cur-1.8:.2f}:d=1.8[m]')
+    fl.append('[m][vsc]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=450:makeup=1[md]')
+    fl.append(f'[vo][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89,apad,atrim=0:{cur:.3f}[aout]')
+else: fl.append('[vo]anull[aout]')
+subprocess.check_call(['ffmpeg','-y','-v','error']+ins+['-filter_complex',';'.join(fl),'-map','[aout]','-c:a','aac','-b:a','192k','_tmp/mix.m4a'])
+subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-30s_vertical_v3.mp4'])
+print('OK',dur('Kibernum-30s_vertical_v3.mp4'))
