@@ -1,0 +1,12 @@
+{
+  "_nota": "Asignación audio -> escena. Cambia 'audio' si el orden real es otro y vuelve a ejecutar: python3 build_video.py",
+  "pad": 0.45,
+  "scenes": [
+    {"n":1,"audio":"audio/audio_1_creado_11-54-09.mp3","clip":"clips/c01_hero.mp4","title":"Talento tecnológico comprobado, en minutos","sub":""},
+    {"n":2,"audio":"audio/audio_2_creado_11-54-22.mp3","clip":"clips/c02_explorar.mp4","title":"Perfiles validados · Proyectos terminados","sub":"Tecnologías validadas por Talent Acquisition"},
+    {"n":3,"audio":"audio/audio_3_creado_11-54-38.mp3","clip":"clips/c03_seleccion_comparar.mp4","title":"Toca la etiqueta · Compara lado a lado","sub":"Guarda tus favoritos en «Talento seleccionado»"},
+    {"n":4,"audio":"audio/audio_4_creado_11-54-51.mp3","clip":"clips/c04_agenda.mp4","title":"Así de fácil","sub":"Entrevistas de 30 minutos · Dos bloques a tu elección · Microsoft Teams"},
+    {"n":5,"audio":"audio/audio_5_creado_11-55-05.mp3","clip":"clips/c05_descuento.mp4","title":"Hasta 70 % el primer mes*","sub":"*Con 3 o más talentos y permanencia mínima de 6 meses. Condiciones referenciales."},
+    {"n":6,"audio":null,"still":"pantallas/vertical_1080x1920/06_cierre.png","dur":2.2,"title":"","sub":""}
+  ]
+}
