@@ -5,7 +5,7 @@ import { Modal, Field, attempt } from './ui';
 import { useAppState } from '../services/store';
 import { useVisitor, saveContact } from '../services/visitor';
 import { listTalent, requestInterview, validateInterview, type InterviewInput } from '../services/api';
-import { BUSINESS_END, BUSINESS_START, SLOT_TIMES, BLOCK_MIN, blockLabel, tomorrowIso, fmtSlot } from '../domain/scheduling';
+import { BUSINESS_END, BUSINESS_START, SLOT_TIMES, BLOCK_MIN, MEETING_CHANNEL, blockLabel, tomorrowIso, fmtSlot } from '../domain/scheduling';
 import { roleTitle } from './TalentCard';
 import type { InterviewRequest } from '../domain/types';
 
@@ -25,12 +25,12 @@ export function ScheduleModal({ onClose, preselect }: { onClose: () => void; pre
   };
   const min = tomorrowIso();
   if (done) return <Modal title="¡Solicitud enviada!" onClose={onClose}><div className="stack" style={{ '--gap': '20px' } as React.CSSProperties}>
-    <div className="card soft flat stack" style={{ '--gap': '6px' } as React.CSSProperties}><div className="eyebrow">Tu código</div><div style={{ fontSize: 28, fontWeight: 600, letterSpacing: '.06em' }}>{done.code}</div><div className="small muted">{done.professionalIds.length} perfil{done.professionalIds.length > 1 ? 'es' : ''} · {done.durationMin} minutos</div></div>
+    <div className="card soft flat stack" style={{ '--gap': '6px' } as React.CSSProperties}><div className="eyebrow">Tu código</div><div style={{ fontSize: 28, fontWeight: 600, letterSpacing: '.06em' }}>{done.code}</div><div className="small muted">{done.professionalIds.length} perfil{done.professionalIds.length > 1 ? 'es' : ''} · {done.durationMin} minutos · {MEETING_CHANNEL}</div></div>
     <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><b>Tus dos opciones</b><div className="small">1. {fmtSlot(done.slots[0])}</div><div className="small">2. {fmtSlot(done.slots[1])}</div></div>
-    <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}><b>Qué sigue</b>{['Kibernum recibe tu solicitud ahora mismo.', 'Consultamos el interés y la disponibilidad de cada profesional.', `Te confirmamos uno de tus horarios${done.contact.email ? ` por correo (${done.contact.email})` : ' por teléfono'}.`].map((t, i) => <div className="row" style={{ gap: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }} key={t}><span className="tag green" style={{ flex: 'none' }}>{i + 1}</span><span className="small">{t}</span></div>)}</div>
+    <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}><b>Qué sigue</b>{['Kibernum recibe tu solicitud ahora mismo.', 'Consultamos el interés y la disponibilidad de cada profesional.', `Te confirmamos uno de tus horarios y te enviamos la invitación de ${MEETING_CHANNEL} a ${done.contact.email}.`].map((t, i) => <div className="row" style={{ gap: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }} key={t}><span className="tag green" style={{ flex: 'none' }}>{i + 1}</span><span className="small">{t}</span></div>)}</div>
     <div className="btns cols"><button className="btn primary" onClick={onClose}>Listo</button></div></div></Modal>;
   return <Modal title="Agenda tu cita" onClose={onClose}><form className="stack" style={{ '--gap': '24px' } as React.CSSProperties} onSubmit={submit} noValidate>
-    <p className="small muted">Elige a quién quieres entrevistar y propón <b>dos bloques de 30 minutos</b>. Kibernum consulta a los profesionales y te confirma uno. Sin esperas ni intermediarios.</p>
+    <p className="small muted">Elige a quién quieres entrevistar y propón <b>dos bloques de 30 minutos</b>. Kibernum consulta a los profesionales, te confirma uno y te envía la invitación de {MEETING_CHANNEL}.</p>
     {Object.keys(errs).length > 0 && <div id="sched-err" className="alert danger" role="alert"><div>{Object.values(errs)[0]}</div></div>}
 
     <fieldset className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><legend className="eyebrow" style={{ marginBottom: 12 }}>1 · ¿A quién quieres entrevistar?</legend>
@@ -42,14 +42,13 @@ export function ScheduleModal({ onClose, preselect }: { onClose: () => void; pre
       {([['Opción 1', a, setA, errs.slot1], ['Opción 2', b, setB, errs.slot2]] as const).map(([l, v, set, er], i) => <div className="card flat stack" style={{ '--gap': '12px' } as React.CSSProperties} key={l}><b className="small">{l}</b>
         <div className="grid c2" style={{ '--gap': '12px' } as React.CSSProperties}><Field id={`d${i}`} label="Fecha" error={undefined}><input id={`d${i}`} type="date" className="input" min={min} value={v.date} onChange={e => set({ ...v, date: e.target.value })} aria-invalid={!!er} /></Field><Field id={`t${i}`} label="Bloque de 30 minutos" error={undefined}><select id={`t${i}`} className="select" value={v.time} onChange={e => set({ ...v, time: e.target.value })} aria-invalid={!!er}><option value="">Elige un bloque</option>{SLOT_TIMES.map(t => <option key={t} value={t}>{blockLabel(t)}</option>)}</select></Field></div>
         {er && <span className="err" role="alert">{er}</span>}</div>)}
-      <p className="tiny muted">Entrevistas de {BLOCK_MIN} minutos, de lunes a viernes, entre {BUSINESS_START} y {BUSINESS_END}.</p></fieldset>
+      <p className="tiny muted">Entrevistas de {BLOCK_MIN} minutos por {MEETING_CHANNEL}, de lunes a viernes, entre {BUSINESS_START} y {BUSINESS_END}.</p></fieldset>
 
     <fieldset className="stack" style={{ '--gap': '16px' } as React.CSSProperties}><legend className="eyebrow" style={{ marginBottom: 12 }}>3 · ¿Cómo te confirmamos?</legend>
       <Field id="cn" label="Tu nombre" error={errs.contactName}><input id="cn" className="input" autoComplete="name" value={c.name} onChange={e => setC({ ...c, name: e.target.value })} aria-invalid={!!errs.contactName} /></Field>
       <Field id="co" label="Organización" error={errs.contactOrg}><input id="co" className="input" autoComplete="organization" value={c.organization} onChange={e => setC({ ...c, organization: e.target.value })} aria-invalid={!!errs.contactOrg} /></Field>
-      <Field id="ce" label="Correo" error={errs.contactEmail}><input id="ce" type="email" className="input" autoComplete="email" inputMode="email" value={c.email} onChange={e => setC({ ...c, email: e.target.value })} aria-invalid={!!errs.contactEmail} /></Field>
-      <Field id="cp" label="Teléfono (opcional si dejas correo)" error={errs.contactPhone} hint={errs.contactChannel ? undefined : 'Basta con uno de los dos.'}><input id="cp" type="tel" className="input" autoComplete="tel" inputMode="tel" value={c.phone} onChange={e => setC({ ...c, phone: e.target.value })} aria-invalid={!!errs.contactPhone} /></Field>
-      {errs.contactChannel && <span className="err" role="alert">{errs.contactChannel}</span>}
+      <Field id="ce" label="Correo (te enviaremos la invitación de Teams)" error={errs.contactEmail}><input id="ce" type="email" className="input" autoComplete="email" inputMode="email" value={c.email} onChange={e => setC({ ...c, email: e.target.value })} aria-invalid={!!errs.contactEmail} /></Field>
+      <Field id="cp" label="Teléfono (opcional)" error={errs.contactPhone}><input id="cp" type="tel" className="input" autoComplete="tel" inputMode="tel" value={c.phone} onChange={e => setC({ ...c, phone: e.target.value })} aria-invalid={!!errs.contactPhone} /></Field>
       <Field id="nt" label="Comentarios (opcional)" error={errs.notes}><textarea id="nt" className="textarea" style={{ minHeight: 80 }} value={notes} onChange={e => setNotes(e.target.value)} /></Field>
       <p className="tiny muted">Usamos estos datos solo para confirmarte la entrevista. Los datos de contacto de los profesionales los gestiona Kibernum.</p></fieldset>
 

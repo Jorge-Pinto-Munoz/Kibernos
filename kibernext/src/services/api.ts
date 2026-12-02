@@ -168,7 +168,8 @@ export function validateInterview(i: InterviewInput): Record<string, string> {
   if (!DURATIONS.includes(i.durationMin)) e.durationMin = 'Elige una duración válida.';
   if (i.contact.name.trim().length < 3) e.contactName = 'Ingresa tu nombre.'; if (i.contact.organization.trim().length < 2) e.contactOrg = 'Ingresa tu organización.';
   const em = i.contact.email?.trim() ?? ''; const ph = i.contact.phone?.replace(/[\s()-]/g, '') ?? '';
-  if (!em && !ph) e.contactChannel = 'Déjanos un correo o un teléfono para confirmarte el horario.'; else { if (em && !EMAIL_RE.test(em)) e.contactEmail = 'Ingresa un correo válido.'; if (ph && !/^\+?\d{8,15}$/.test(ph)) e.contactPhone = 'Ingresa un teléfono válido (8 a 15 dígitos).'; }
+  if (!em) e.contactEmail = 'Ingresa tu correo: ahí te enviaremos la invitación de Microsoft Teams.'; else if (!EMAIL_RE.test(em)) e.contactEmail = 'Ingresa un correo válido.';
+  if (ph && !/^\+?\d{8,15}$/.test(ph)) e.contactPhone = 'Ingresa un teléfono válido (8 a 15 dígitos).';
   if ((i.notes ?? '').length > 600) e.notes = 'Máximo 600 caracteres.';
   return e;
 }

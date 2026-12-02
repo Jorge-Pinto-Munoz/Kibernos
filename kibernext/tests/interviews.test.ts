@@ -25,13 +25,13 @@ describe('Agenda tu cita', () => {
     const ids = api.listTalent().slice(0, 2).map(t => t.id);
     throws(() => api.requestInterview(input([])), api.ValidationError); throws(() => api.requestInterview(input(ids, { contact: { name: 'Camila', organization: 'X' } as never })), api.ValidationError);
     expect(api.validateInterview(input(ids, { contact: { name: 'Camila', organization: 'Empresa', email: 'mal' } })).contactEmail).toBeTruthy(); expect(api.validateInterview(input(ids, { contact: { name: 'Camila', organization: 'Empresa', phone: '12' } })).contactPhone).toBeTruthy();
-    expect(api.validateInterview(input(ids, { contact: { name: 'Camila', organization: 'Empresa', phone: '+56 9 1234 5678' } }))).toEqual({}); expect(api.validateInterview(input(ids, { durationMin: 45 })).durationMin).toBeTruthy(); expect(api.validateInterview(input(ids, { durationMin: 30 }))).toEqual({});
+    expect(api.validateInterview(input(ids, { contact: { name: 'Camila', organization: 'Empresa', phone: '+56 9 1234 5678' } })).contactEmail).toMatch(/Teams/); expect(api.validateInterview(input(ids, { contact: { name: 'Camila', organization: 'Empresa', email: 'c@empresa.cl', phone: '+56 9 1234 5678' } }))).toEqual({}); expect(api.validateInterview(input(ids, { durationMin: 45 })).durationMin).toBeTruthy(); expect(api.validateInterview(input(ids, { durationMin: 30 }))).toEqual({});
     const paused = getState().professionals.find(p => p.status === 'Pausado')!; throws(() => api.requestInterview(input([paused.id])), api.ValidationError);
   });
   it('registra la solicitud, notifica y genera el correo SIMULADO con códigos, horarios y contacto, sin nombres', () => {
     const ts = api.listTalent().slice(0, 2); const r = api.requestInterview(input(ts.map(t => t.id))); expect(r.code).toMatch(/^CIT-[A-Z2-9]{5}$/); expect(r.status).toBe('Nueva');
     const s = getState(); const m = s.outbox[0]; expect(m.simulated).toBe(true); expect(m.to).toBe(s.settings.notifyEmail); expect(m.subject).toContain(r.code);
-    ts.forEach(t => expect(m.body).toContain(t.code)); expect(m.body).toContain('Opción 1'); expect(m.body).toContain('Opción 2'); expect(m.body).toContain('camila@empresanueva.cl');
+    ts.forEach(t => expect(m.body).toContain(t.code)); expect(m.body).toContain('Opción 1'); expect(m.body).toContain('Opción 2'); expect(m.body).toContain('Microsoft Teams'); expect(m.body).toContain('camila@empresanueva.cl');
     s.professionals.forEach(p => expect(m.body).not.toContain(p.name)); expect(s.notifications.some(n => n.text.includes(r.code))).toBe(true); expect(s.audit.some(a => a.action === 'interview.request')).toBe(true);
   });
   it('flujo completo: aceptar → profesional interesado → confirmar horario → correo al cliente', () => {
@@ -45,7 +45,7 @@ describe('Agenda tu cita', () => {
     api.login('profesional', apps[0].professionalId); api.respondInterest(apps[0].id, true);
     api.login('talent_acquisition', 'u-ta1'); const done = api.confirmInterview(r.id, 1); expect(done.status).toBe('Confirmada'); expect(done.confirmedSlot).toBe(1);
     const after = getState().applications; expect(after.find(a => a.id === apps[0].id)!.stage).toBe('Entrevista agendada'); expect(after.find(a => a.id === apps[1].id)!.stage).toBe('Pendiente de interés profesional'); // el otro aún no responde
-    const mail = getState().outbox[0]; expect(mail.to).toBe('camila@empresanueva.cl'); expect(mail.subject).toContain('confirmada'); expect(mail.body).toContain(ts[0].code); getState().professionals.forEach(p => expect(mail.body).not.toContain(p.name));
+    const mail = getState().outbox[0]; expect(mail.to).toBe('camila@empresanueva.cl'); expect(mail.subject).toContain('confirmada'); expect(mail.body).toContain('Microsoft Teams'); expect(mail.body).toContain(ts[0].code); getState().professionals.forEach(p => expect(mail.body).not.toContain(p.name));
   });
   it('se puede cerrar con motivo; el buzón se valida', () => {
     const r = api.requestInterview(input(api.listTalent().slice(0, 1).map(t => t.id))); api.login('talent_acquisition', 'u-ta1'); throws(() => api.closeInterview(r.id, ''), api.ValidationError); api.closeInterview(r.id, 'El cliente cambió de prioridades'); expect(getState().interviews[0].status).toBe('Cerrada');

@@ -4,6 +4,8 @@ import type { ClientTalent } from './clientView';
 
 /** Entrevistas de 30 minutos en bloques fijos, de lunes a viernes, entre 09:00 y 17:30 (el último bloque empieza a las 17:00). */
 export const DURATIONS = [30]; export const BLOCK_MIN = 30;
+/** Las entrevistas son siempre por Microsoft Teams: la invitación llega al correo del cliente. */
+export const MEETING_CHANNEL = 'Microsoft Teams';
 export const BUSINESS_START = '09:00'; export const BUSINESS_END = '17:30';
 const pad = (n: number) => String(n).padStart(2, '0');
 export const SLOT_TIMES: string[] = (() => { const out: string[] = []; for (let m = 9 * 60; m + BLOCK_MIN <= 17 * 60 + 30; m += BLOCK_MIN) out.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`); return out; })();
@@ -32,12 +34,12 @@ export function interviewEmail(r: InterviewRequest, ts: ClientTalent[]): { subje
   return {
     subject: `Solicitud de entrevista ${r.code} · ${ts.length} perfil${ts.length === 1 ? '' : 'es'} · ${c.organization}`,
     body: [`Nueva solicitud de entrevista ${r.code}`, '', `Perfiles a entrevistar (${ts.length}):`, ...ts.map(t => `  • ${describeProfile(t)}`), '',
-      'Horarios propuestos por el cliente:', `  Opción 1: ${fmtSlot(r.slots[0])}`, `  Opción 2: ${fmtSlot(r.slots[1])}`, `  Duración estimada: ${r.durationMin} minutos`, '',
+      'Horarios propuestos por el cliente:', `  Opción 1: ${fmtSlot(r.slots[0])}`, `  Opción 2: ${fmtSlot(r.slots[1])}`, `  Duración: ${r.durationMin} minutos · Modalidad: ${MEETING_CHANNEL}`, '',
       `Contacto del cliente: ${c.name} · ${c.organization}`, `  ${c.email ? `Correo: ${c.email}` : ''}${c.email && c.phone ? ' · ' : ''}${c.phone ? `Teléfono: ${c.phone}` : ''}`, ...(r.notes ? ['', `Comentarios: ${r.notes}`] : []), '',
-      'Siguiente paso: consultar interés y disponibilidad de cada profesional y confirmar uno de los dos horarios.'].join('\n'),
+      'Siguiente paso: consultar interés y disponibilidad de cada profesional, confirmar uno de los dos horarios y enviar la invitación de Microsoft Teams al correo del cliente.'].join('\n'),
   };
 }
 export function confirmationEmail(r: InterviewRequest, ts: ClientTalent[]): { subject: string; body: string } {
   const slot = r.slots[r.confirmedSlot ?? 0];
-  return { subject: `Entrevista confirmada ${r.code}`, body: [`Hola ${r.contact.name},`, '', `Confirmamos tu entrevista para el ${fmtSlot(slot)} (${r.durationMin} minutos).`, '', 'Perfiles:', ...ts.map(t => `  • ${t.code} · ${t.seniority} ${t.specialty}`), '', 'Tu ejecutivo de Kibernum coordinará el enlace o lugar de la reunión.', '', 'Kibernum · El talento sigue avanzando.'].join('\n') };
+  return { subject: `Entrevista confirmada ${r.code}`, body: [`Hola ${r.contact.name},`, '', `Confirmamos tu entrevista para el ${fmtSlot(slot)} (${r.durationMin} minutos, por ${MEETING_CHANNEL}).`, '', 'Perfiles:', ...ts.map(t => `  • ${t.code} · ${t.seniority} ${t.specialty}`), '', `Recibirás la invitación de ${MEETING_CHANNEL} en este correo.`, '', 'Kibernum · El talento sigue avanzando.'].join('\n') };
 }
