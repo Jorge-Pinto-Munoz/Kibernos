@@ -1,0 +1,106 @@
+import { useState, type ReactNode } from 'react';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, LogOut, LayoutDashboard, Users, Radar, Building2, KanbanSquare, Inbox, Upload, CalendarDays, ShieldCheck, Bell, X, ArrowLeftRight } from 'lucide-react';
+import { useAppState } from '../services/store';
+import { can, type Perm } from '../domain/permissions';
+import { ROLE_LABEL } from '../domain/types';
+import { logout, markNotificationsRead } from '../services/api';
+import { Toaster, NotImplemented } from './ui';
+
+export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
+  const s = useAppState(); const loc = useLocation();
+  if (!s.session) return <Navigate to="/acceso" state={{ from: loc.pathname + loc.search }} replace />;
+  if (!can(s.session.role, perm)) return <div className="container section"><div className="empty"><h2 className="h2" style={{ marginBottom: 8 }}>Acceso restringido</h2><p className="muted">Tu rol («{ROLE_LABEL[s.session.role]}») no tiene permiso para ver esta sección.</p><p style={{ marginTop: 16 }}><Link className="btn" to="/acceso">Cambiar de acceso</Link></p></div></div>;
+  return <>{children}</>;
+}
+
+const DemoBanner = () => <div className="demo-banner" role="note">Prototipo con <b>datos sintéticos</b> · Autenticación simulada: no apto para datos reales hasta contar con backend, RLS y revisión jurídica y de seguridad.</div>;
+
+function SessionMenu() {
+  const s = useAppState(); const nav = useNavigate();
+  if (!s.session) return <Link className="btn sm primary" to="/acceso">Acceso privado</Link>;
+  const home = s.session.role === 'cliente' ? '/explorar' : s.session.role === 'profesional' ? '/profesional' : '/control';
+  return <div className="row" style={{ gap: 8 }}>
+    <Link className="btn sm" to={home}>{s.session.role === 'cliente' ? s.session.name.replace(' (demo)', '') : ROLE_LABEL[s.session.role]}</Link>
+    <Link className="btn sm ghost" to="/acceso" aria-label="Cambiar de acceso"><ArrowLeftRight size={15} /></Link>
+    <button className="btn sm ghost" onClick={() => { logout(); nav('/'); }} aria-label="Cerrar sesión"><LogOut size={15} /></button>
+  </div>;
+}
+
+export function ClientLayout() {
+  const [open, setOpen] = useState(false);
+  const s = useAppState();
+  const nSel = s.session?.companyId ? s.collections.filter(c => c.companyId === s.session!.companyId).reduce((n, c) => n + c.professionalIds.length, 0) : 0;
+  const links: [string, string][] = [['/explorar', 'Explorar talento'], ['/capacidades', 'Explorar capacidades'], ['/equipo', 'Construir un equipo'], ['/selecciones', 'Mis selecciones']];
+  return <>
+    <a className="skip" href="#main">Saltar al contenido</a><DemoBanner />
+    <header className="hdr"><div className="container hdr-in">
+      <Link to="/" className="brand" aria-label="KiberNext, inicio"><span>Kibernum</span><span aria-hidden style={{ color: 'var(--line-strong)' }}>/</span><span>Kiber<span className="dot">Next</span></span></Link>
+      <nav className={`nav${open ? ' open' : ''}`} aria-label="Principal" onClick={() => setOpen(false)}>
+        {links.map(([to, l]) => <NavLink key={to} to={to}>{l}{to === '/selecciones' && nSel > 0 && <span className="badge-count">{nSel}</span>}</NavLink>)}
+        <NavLink to="/concierge">Concierge</NavLink>
+        <NavLink className="only-mobile" to="/acceso">Acceso privado</NavLink>
+      </nav>
+      <div className="hdr-actions" style={{ marginLeft: 'auto' }}><SessionMenu /></div>
+      <button className="btn ghost icon-btn burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
+    </div></header>
+    <main id="main" tabIndex={-1}><Outlet /></main>
+    <footer className="footer"><div className="container row between"><div>KiberNext · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · todos los perfiles, empresas y cifras son ficticios.</div><div className="small">Cumplimiento de la Ley 19.628 / 21.719 sujeto a revisión jurídica y de seguridad corporativa.</div></div></footer>
+    <Toaster />
+  </>;
+}
+
+export function ProLayout() {
+  const s = useAppState(); const nav = useNavigate();
+  const unread = s.notifications.filter(n => n.to === s.session?.userId && !n.read).length;
+  const links: [string, string][] = [['/profesional', 'Mi próximo desafío'], ['/profesional/perfil', 'Mi perfil'], ['/profesional/privacidad', 'Privacidad y consentimiento'], ['/profesional/aprendizaje', 'Mi evolución']];
+  return <>
+    <a className="skip" href="#main">Saltar al contenido</a><DemoBanner />
+    <header className="hdr"><div className="container hdr-in">
+      <Link to="/profesional" className="brand"><span>My Next Challenge</span><small>KiberNext</small></Link>
+      <nav className="nav" aria-label="Portal del profesional">{links.map(([to, l]) => <NavLink end={to === '/profesional'} key={to} to={to}>{l}</NavLink>)}</nav>
+      <div className="row" style={{ marginLeft: 'auto', gap: 8 }}>
+        {unread > 0 && <button className="btn sm ghost" onClick={() => markNotificationsRead(s.session!.userId)} aria-label={`${unread} notificaciones sin leer. Marcar como leídas`}><Bell size={15} /><span className="badge-count">{unread}</span></button>}
+        <button className="btn sm ghost" onClick={() => { logout(); nav('/'); }} aria-label="Cerrar sesión"><LogOut size={15} /></button>
+      </div>
+    </div></header>
+    <main id="main" tabIndex={-1}><Outlet /></main><Toaster />
+  </>;
+}
+
+export function AdminLayout() {
+  const s = useAppState(); const nav = useNavigate(); const [open, setOpen] = useState(false); const role = s.session!.role;
+  const items: { to: string; label: string; icon: ReactNode; perm: Perm; grp: string }[] = [
+    { to: '/control', label: 'Dashboard', icon: <LayoutDashboard size={16} />, perm: 'dashboard.view', grp: 'Operación' },
+    { to: '/control/pipeline', label: 'Pipeline de reubicación', icon: <KanbanSquare size={16} />, perm: 'pipeline.read', grp: 'Operación' },
+    { to: '/control/solicitudes', label: 'Solicitudes', icon: <Inbox size={16} />, perm: 'requests.triage', grp: 'Operación' },
+    { to: '/control/radar', label: 'Talent Radar', icon: <Radar size={16} />, perm: 'radar.use', grp: 'Operación' },
+    { to: '/control/profesionales', label: 'Profesionales', icon: <Users size={16} />, perm: 'professionals.read', grp: 'Gestión' },
+    { to: '/control/importar', label: 'Importar Excel / CSV', icon: <Upload size={16} />, perm: 'import.run', grp: 'Gestión' },
+    { to: '/control/clientes', label: 'Clientes', icon: <Building2 size={16} />, perm: 'clients.read', grp: 'Gestión' },
+    { to: '/control/opportunity-day', label: 'Talent Opportunity Day', icon: <CalendarDays size={16} />, perm: 'clients.read', grp: 'Gestión' },
+    { to: '/control/auditoria', label: 'Auditoría y seguridad', icon: <ShieldCheck size={16} />, perm: 'audit.view', grp: 'Administración' },
+  ];
+  const visible = items.filter(i => can(role, i.perm)); const groups = [...new Set(visible.map(i => i.grp))];
+  const unread = s.notifications.filter(n => n.to === s.session!.userId && !n.read).length;
+  return <>
+    <a className="skip" href="#main">Saltar al contenido</a>
+    <div className="shell">
+      <aside className={`side${open ? ' open' : ''}`} aria-label="Navegación del Control Center" onClick={() => setOpen(false)}>
+        <Link to="/control" className="brand" style={{ padding: '4px 12px 8px' }}><span>Kiber<span className="dot">Next</span></span><small>Control Center</small></Link>
+        <div className="row" style={{ padding: '0 12px 6px' }}><span className="tag lilac">{ROLE_LABEL[role]}</span></div>
+        {groups.map(g => <div key={g}><div className="grp">{g}</div>{visible.filter(i => i.grp === g).map(i => <NavLink end={i.to === '/control'} key={i.to} to={i.to}>{i.icon}{i.label}</NavLink>)}</div>)}
+        <div className="grp">Sesión</div>
+        <Link to="/acceso"><ArrowLeftRight size={16} />Cambiar de acceso</Link>
+        <Link to="/explorar">Vista de cliente (previsualizar)</Link>
+        <a href="#salir" onClick={e => { e.preventDefault(); logout(); nav('/'); }}><LogOut size={16} />Cerrar sesión</a>
+      </aside>
+      <div>
+        <div className="topbar-mob"><button className="btn ghost icon-btn" onClick={() => setOpen(true)} aria-label="Abrir menú"><Menu size={20} /></button><b>KiberNext Control Center</b></div>
+        <div className="demo-banner" role="note">Prototipo con datos sintéticos · {s.session!.name} · Los permisos del prototipo se aplican en la capa de servicios del navegador; en producción se aplican en backend y base de datos (RLS).{unread > 0 && <> · <b>{unread} notificación(es)</b> <button className="btn sm ghost" onClick={() => markNotificationsRead(s.session!.userId)}>marcar leídas</button></>}</div>
+        <main id="main" tabIndex={-1} className="main"><Outlet /></main>
+      </div>
+    </div><Toaster />
+  </>;
+}
+export { NotImplemented };
