@@ -47,12 +47,12 @@ print('duración total',round(cur,2))
 # --- fotogramas de las grabaciones de pantalla
 for c,f in (('c02','c02_explorar'),('c04','c04_agenda')):
     d=f'_tmp/fr15/{c}'
-    if not os.path.isdir(d):
-        os.makedirs(d); subprocess.check_call(['ffmpeg','-y','-v','error','-i',f'clips/{f}.mp4','-vf','fps=15,scale=560:-2','-q:v','4',f'{d}/%04d.jpg'])
+    if not os.path.isdir(d) or os.path.getsize(d+'/0001.jpg')<60000:
+        os.makedirs(d,exist_ok=True); subprocess.check_call(['ffmpeg','-y','-v','error','-i',f'clips/{f}.mp4','-vf','fps=15,scale=720:-2','-q:v','3',f'{d}/%04d.jpg'])
 # --- frames
 from playwright.sync_api import sync_playwright
 N=int(cur*FPS)
-if PREVIEW: pts=[0.8,3,6,8,10,13,15,19,22,26,28.5]
+if PREVIEW: pts=[7.5,8.5,9.7,14.5,15.6,16.8,18.2,22]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=next(iter(__import__('glob').glob('/opt/pw-browsers/chromium*/chrome-linux*/chrome')+['/opt/pw-browsers/chromium']))); pg=b.new_page(viewport={'width':1080,'height':1920})
     pg.goto('file://'+H+'/motion/index.html'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(400)
@@ -80,5 +80,5 @@ if MUS:
     fl.append(f'[vo][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89,apad,atrim=0:{cur:.3f}[aout]')
 else: fl.append('[vo]anull[aout]')
 subprocess.check_call(['ffmpeg','-y','-v','error']+ins+['-filter_complex',';'.join(fl),'-map','[aout]','-c:a','aac','-b:a','192k','_tmp/mix.m4a'])
-subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-30s_vertical_v3.mp4'])
-print('OK',dur('Kibernum-30s_vertical_v3.mp4'))
+subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-30s_vertical_v4.mp4'])
+print('OK',dur('Kibernum-30s_vertical_v4.mp4'))
