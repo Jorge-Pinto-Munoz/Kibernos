@@ -18,4 +18,5 @@ Formulario/Excel → revisión de Delivery Support (calidad) → Talent Acquisit
 
 ## Estado de la importación en el prototipo
 - ✅ Hoy: se importa **una hoja CSV** (Profesionales) desde «Control Center → Importar», con mapeo de columnas, validación y vista previa; y los **costos por CSV** desde «Costos».
-- ⏳ Siguiente etapa: leer el `.xlsx` completo (las 6 hojas a la vez), cruzar CVs por nombre de archivo y subirlos a almacenamiento privado. Requiere el backend (ver PROXIMOS_PASOS).
+- ✅ **Validador de Excel completo + CVs** (Control Center → Importar, «Modo revisión»): lee las 6 hojas, cruza los CVs por nombre de archivo (solo nombres; no lee ni sube el contenido), detecta columnas sensibles (RUT, sueldo, fecha de nacimiento…) y las ignora, y entrega un informe descargable (CSV). Prueba con `plantillas/EJEMPLO_con_errores_FICTICIO.xlsx`.
+- ⏳ Siguiente etapa: subir los CVs a almacenamiento privado y aplicar consentimiento con evidencia. Requiere el backend (ver PROXIMOS_PASOS).

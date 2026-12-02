@@ -6,7 +6,7 @@ Prototipo funcional de la plataforma de movilidad y reubicación de talento de K
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 34 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
+npm test           # 41 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
 npm run build
 ```
 
@@ -18,6 +18,7 @@ Cliente (Banco Andino) → explora → busca Java + Spring Boot + Oracle → abr
 ## Novedades
 - **Costos y rentabilidad** (`#/control/costos`, solo Service Manager): costo empresa, días sin asignación, costo acumulado y costo evitado. Aislado de la vista de cliente y del matching; consultas auditadas.
 - **Sistema de diseño** (`#/diseno`): tokens, componentes reales y pantallas a escritorio/tablet/móvil.
+- **Validador de Excel (6 hojas) y CVs** en Importar, con informe de calidad.
 - **Plantillas de carga** en `plantillas/` y guía en `docs/CARGA_DE_DATOS.md`; ruta en `docs/PROXIMOS_PASOS.md`.
 
 ## Qué incluye

@@ -3,6 +3,7 @@ import { Upload, FileDown, CheckCircle2 } from 'lucide-react';
 import { parseCSV, autoMap, buildCandidates, IMPORT_FIELDS, FIELD_LABEL, SAMPLE_CSV, type ImportField } from '../../domain/csv';
 import { importProfessionals } from '../../services/api';
 import { PageHead, NotImplemented, attempt, Empty } from '../../components/ui';
+import WorkbookValidator from './WorkbookValidator';
 
 export default function Import() {
   const [text, setText] = useState(''); const [map, setMap] = useState<Record<number, ImportField | ''>>({}); const [done, setDone] = useState<number | null>(null); const fileRef = useRef<HTMLInputElement>(null); const [err, setErr] = useState('');
@@ -17,7 +18,9 @@ export default function Import() {
   const download = () => { const url = URL.createObjectURL(new Blob([SAMPLE_CSV], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = 'kibernext-plantilla.csv'; a.click(); URL.revokeObjectURL(url); };
   return <div className="stack" style={{ '--gap': '20px' } as React.CSSProperties}>
     <PageHead eyebrow="Gestión de profesionales" title="Importar desde Excel o CSV">Carga las respuestas del formulario. Los perfiles entran como «Pendiente de caracterización», sin consentimiento y sin visibilidad para clientes.</PageHead>
-    <NotImplemented><b>Alcance del prototipo:</b> CSV/TSV y celdas pegadas desde Excel. La lectura directa de .xlsx, OneDrive, Microsoft Forms y Microsoft Graph son integraciones futuras (no simuladas). Los currículums no se importan: se asociarán en almacenamiento privado.</NotImplemented>
+    <NotImplemented><b>Alcance del prototipo:</b> el validador lee el .xlsx de 6 hojas y cruza nombres de CV, pero no sube los CVs (irán a almacenamiento privado en el backend). OneDrive, Microsoft Forms y Microsoft Graph son integraciones futuras (no simuladas).</NotImplemented>
+    <WorkbookValidator />
+    <h2 className="h2">Importación rápida de una hoja (CSV)</h2>
     {done !== null && <div className="alert ok"><CheckCircle2 size={18} aria-hidden /><div>Importación completada: <b>{done}</b> perfil(es) creados. Revísalos en «Profesionales».</div></div>}
     {err && <div className="alert danger" role="alert">{err}</div>}
     <section className="card stack"><div className="row"><button className="btn" onClick={() => fileRef.current?.click()}><Upload size={15} />Elegir archivo CSV</button><input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={e => onFile(e.target.files?.[0])} aria-label="Archivo CSV" /><button className="btn" onClick={download}><FileDown size={15} />Descargar plantilla</button><button className="btn ghost" onClick={() => load(SAMPLE_CSV)}>Cargar ejemplo (con errores a propósito)</button></div>
