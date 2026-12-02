@@ -1,55 +1,78 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from '../../components/nav';
-import { ArrowRight, Search, Compass, MessageSquareText, Users2, ShieldCheck, Handshake, Sparkles } from 'lucide-react';
+import { ArrowRight, Search, ShieldCheck, Handshake, Layers, GitCompareArrows, FileSpreadsheet, MessageCircle } from 'lucide-react';
 import { useAppState } from '../../services/store';
 import { publicIndicators } from '../../domain/metrics';
+import { exploreTalent } from '../../services/api';
+import { EMPTY_FILTERS } from '../../domain/search';
+import { TalentCard } from '../../components/TalentCard';
+import { useVisitor, toggleShortlist } from '../../services/visitor';
+import { summarizePlan } from '../../domain/commercial';
+import { toast } from '../../components/ui';
+import { RequestModal } from '../../components/RequestModal';
 
 const PLACEHOLDERS = ['Necesito modernizar una plataforma bancaria.', 'Busco especialistas en Java y Spring Boot.', 'Quiero automatizar mis procesos de QA.', 'Necesito fortalecer mi equipo de datos.', 'Quiero construir un equipo de desarrollo.'];
 
 export default function Home() {
-  const s = useAppState(); const nav = useNavigate(); const [q, setQ] = useState(''); const [i, setI] = useState(0);
+  const s = useAppState(); const vis = useVisitor(); const nav = useNavigate(); const [q, setQ] = useState(''); const [i, setI] = useState(0); const [fam, setFam] = useState<string>(''); const [months, setMonths] = useState(vis.months); const [talk, setTalk] = useState(false);
   useEffect(() => { const t = setInterval(() => setI(x => (x + 1) % PLACEHOLDERS.length), 3200); return () => clearInterval(t); }, []);
-  const ind = publicIndicators(s);
+  const ind = publicIndicators(s); const plan = s.settings.plan; const ps = summarizePlan(plan, months);
+  const all = useMemo(() => exploreTalent(EMPTY_FILTERS), [s.professionals]); // eslint-disable-line
+  const families = useMemo(() => { const m = new Map<string, number>(); all.forEach(h => m.set(h.talent.family, (m.get(h.talent.family) ?? 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7); }, [all]);
+  const preview = useMemo(() => (fam ? exploreTalent({ ...EMPTY_FILTERS, families: [fam] }) : all).slice(0, 6), [fam, all]); // eslint-disable-line
   const go = (e: React.FormEvent) => { e.preventDefault(); nav(q.trim() ? `/concierge?q=${encodeURIComponent(q.trim())}` : '/explorar'); };
-  const stats: [string, number | null, string][] = [['Profesionales participantes', ind.professionals, 'con perfil autorizado'], ['Capacidades tecnológicas', ind.capabilities, 'tecnologías y especialidades'], ['Familias de especialización', ind.families, 'del ecosistema'], ['Industrias con experiencia', ind.industries, 'con al menos 3 perfiles'], ['Oportunidades conectadas', ind.opportunities, 'abiertas o en curso']];
+  const save = (id: string) => { const r = toggleShortlist(id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Agregado a tu selección' : 'Quitado de tu selección', r.full ? 'err' : 'ok'); };
+  const maxPct = Math.max(50, ...plan.discounts.map(d => d.pct));
   return <>
-    <div className="hero-wrap"><section className="container hero stack" style={{ '--gap': '24px' } as React.CSSProperties}>
-      <div className="eyebrow">Kibernum · Talent & Opportunity Platform</div>
+    <div className="hero-wrap"><section className="container hero stack" style={{ '--gap': '22px' } as React.CSSProperties}>
+      <div className="eyebrow">Kibernum · Talento tecnológico</div>
       <h1 className="display">El talento<br />sigue avanzando.</h1>
-      <p className="lead">Conectamos experiencia tecnológica con los próximos grandes desafíos de tu organización.</p>
-      <form onSubmit={go} className="stack" style={{ '--gap': '10px' } as React.CSSProperties} role="search">
+      <p className="lead">Perfiles tecnológicos con experiencia real y validada, listos para tu próximo desafío. Explóralos, compáralos y arma tu equipo en minutos, sin crear una cuenta.</p>
+      <div className="row" style={{ gap: 10 }}><Link to="/explorar" className="btn lg primary">Explorar perfiles disponibles <ArrowRight size={18} /></Link><button className="btn lg" onClick={() => setTalk(true)}><MessageCircle size={18} />Hablemos</button></div>
+      <form onSubmit={go} className="stack" style={{ '--gap': '8px', marginTop: 6 } as React.CSSProperties} role="search">
         <label htmlFor="hero-q" className="label">¿Qué quieres construir hoy?</label>
         <div className="searchbar"><Search size={20} aria-hidden style={{ alignSelf: 'center', marginLeft: 8, color: 'var(--ink-3)' }} /><input id="hero-q" value={q} onChange={e => setQ(e.target.value)} placeholder={PLACEHOLDERS[i]} autoComplete="off" /><button className="btn primary" type="submit">Descubrir <ArrowRight size={16} /></button></div>
-        <div className="row" style={{ gap: 8 }}><span className="small muted">Prueba con:</span>{['Java, Spring Boot y Oracle', 'automatizar QA', 'equipo de datos'].map(x => <button key={x} type="button" className="chip" onClick={() => nav(`/concierge?q=${encodeURIComponent(x)}`)}>{x}</button>)}</div>
       </form>
+      <div className="row" style={{ gap: '10px 28px', marginTop: 8 }}>{[[ind.professionals, 'profesionales con perfil autorizado'], [ind.families, 'familias de especialización'], [ind.capabilities, 'capacidades tecnológicas']].map(([n, l]) => <div key={String(l)}><b style={{ fontSize: 26, letterSpacing: '-0.03em' }}>{n ?? '—'}</b> <span className="small muted">{l}</span></div>)}</div>
     </section></div>
 
-    <section className="container section" aria-labelledby="doors"><h2 id="doors" className="sr-only">Tres puertas de acceso</h2>
-      <div className="grid c3 doors">
-        <Link to="/capacidades" className="card hover door"><span className="num">01</span><Compass size={22} aria-hidden /><h3 className="h3">Explorar capacidades</h3><p className="muted">Para organizaciones que conocen las tecnologías o especialidades que necesitan.</p><span className="go">Explorar <ArrowRight size={16} /></span></Link>
-        <Link to="/concierge" className="card hover door"><span className="num">02</span><MessageSquareText size={22} aria-hidden /><h3 className="h3">Cuéntanos tu desafío</h3><p className="muted">Para organizaciones que conocen su problema de negocio y necesitan orientación para identificar las capacidades adecuadas.</p><span className="go">Conversar con el Concierge <ArrowRight size={16} /></span></Link>
-        <Link to="/equipo" className="card hover door"><span className="num">03</span><Users2 size={22} aria-hidden /><h3 className="h3">Construye tu equipo</h3><p className="muted">Para organizaciones que necesitan un conjunto complementario de especialistas.</p><span className="go">Configurar un squad <ArrowRight size={16} /></span></Link>
-      </div>
+    <section className="container section" aria-labelledby="pf" style={{ paddingTop: 0 }}>
+      <div className="row between" style={{ marginBottom: 14 }}><div><div className="eyebrow">Disponibles para ti</div><h2 id="pf" className="h1" style={{ marginTop: 4 }}>Conoce a quienes pueden sumarse a tu equipo</h2></div><Link to="/explorar" className="btn">Ver todos los perfiles <ArrowRight size={16} /></Link></div>
+      <div className="row" style={{ gap: 8, marginBottom: 16 }} role="group" aria-label="Filtrar vista previa por familia"><button className="chip" aria-pressed={!fam} onClick={() => setFam('')}>Todas</button>{families.map(([f, n]) => <button key={f} className="chip" aria-pressed={fam === f} onClick={() => setFam(fam === f ? '' : f)}>{f} <span style={{ opacity: .78 }}>{n}</span></button>)}</div>
+      <div className="grid auto fade-in" key={fam} style={{ '--gap': '14px' } as React.CSSProperties}>{preview.map(h => <TalentCard key={h.talent.id} t={h.talent} saved={vis.shortlist.includes(h.talent.id)} onSave={() => save(h.talent.id)} />)}</div>
+      <p className="tiny muted" style={{ marginTop: 10 }}>Perfiles ficticios de demostración. El orden rota entre coincidencias equivalentes: no hay rankings ni puntajes.</p>
     </section>
 
-    <section className="container section" aria-labelledby="ind" style={{ paddingTop: 0 }}>
-      <div className="row between" style={{ marginBottom: 8 }}><h2 id="ind" className="eyebrow">El ecosistema hoy</h2><span className="tiny muted">Datos agregados de perfiles autorizados · demostración</span></div>
-      <div className="grid c4" style={{ '--gap': '28px' } as React.CSSProperties}>
-        {stats.slice(0, 4).map(([l, n, d]) => <div className="stat" key={l}><div className="n">{n ?? '—'}</div><div className="l"><b style={{ color: 'var(--ink)', fontWeight: 600 }}>{l}</b><br />{n === null ? 'Se publica al superar el mínimo de privacidad' : d}</div></div>)}
-      </div>
-      <div className="stat" style={{ marginTop: 28 }}><div className="n">{ind.opportunities}</div><div className="l"><b style={{ color: 'var(--ink)', fontWeight: 600 }}>Oportunidades conectadas</b> · abiertas o en curso. No publicamos cifras que permitan identificar a una persona.</div></div>
-    </section>
+    <section className="container section" aria-labelledby="why" style={{ paddingTop: 0 }}>
+      <div className="grid c3 one-m" style={{ '--gap': '14px' } as React.CSSProperties}>
+        <div className="card soft stack" style={{ '--gap': '8px' } as React.CSSProperties}><ShieldCheck size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h2 id="why" className="h3">Experiencia validada</h2><p className="muted">Distinguimos lo autodeclarado de lo validado por Talent Acquisition y respaldado por proyectos o certificaciones.</p></div>
+        <div className="card soft stack" style={{ '--gap': '8px' } as React.CSSProperties}><Layers size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h2 className="h3">Equipos, no solo personas</h2><p className="muted">Arma un squad con capacidades complementarias y detecta brechas antes de conversar.</p></div>
+        <div className="card soft stack" style={{ '--gap': '8px' } as React.CSSProperties}><Handshake size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h2 className="h3">Acompañamiento Kibernum</h2><p className="muted">Validamos la oportunidad, coordinamos entrevistas y te acompañamos en la incorporación.</p></div>
+      </div></section>
 
-    <section className="container section" style={{ paddingTop: 0 }}>
-      <div className="card soft" style={{ padding: 'clamp(24px,4vw,44px)' }}>
-        <div className="grid c3" style={{ '--gap': '28px' } as React.CSSProperties}>
-          <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><Handshake size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h3 className="h3">Conexiones humanas reales</h3><p className="muted">Cada contacto lo valida Talent Acquisition y requiere el interés de ambas partes.</p></div>
-          <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><ShieldCheck size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h3 className="h3">Información autorizada</h3><p className="muted">Cada profesional decide qué se muestra. Distinguimos lo autodeclarado de lo validado.</p></div>
-          <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><Sparkles size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h3 className="h3">Recomendaciones explicables</h3><p className="muted">Mostramos por qué existe una coincidencia, qué falta validar y qué no tenemos información de verificar.</p></div>
+    <section className="container section" aria-labelledby="plan" style={{ paddingTop: 0 }}>
+      <div className="card" style={{ padding: 'clamp(18px,4vw,40px)', background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' }}>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 32, alignItems: 'center' }}>
+          <div className="stack" style={{ '--gap': '12px' } as React.CSSProperties}><div className="eyebrow" style={{ color: '#9fe3c4' }}>Condiciones de lanzamiento</div><h2 id="plan" className="h1" style={{ color: '#fff' }}>Empieza con {plan.discounts[0]?.pct ?? 0}% de descuento el primer mes</h2>
+            <p style={{ color: '#c7cabf' }}>Con una permanencia mínima de {plan.minMonths} meses, los primeros meses tienen descuento sobre la tarifa que acordemos contigo. {plan.note}</p>
+            <div className="field"><label htmlFor="mo" style={{ color: '#c7cabf' }}>Duración que estás considerando: <b style={{ color: '#fff' }}>{months} meses</b></label><input id="mo" type="range" min={3} max={12} value={months} onChange={e => setMonths(Number(e.target.value))} style={{ width: '100%', accentColor: '#3ecf9a', height: 32 }} /></div>
+            {ps.meetsMin ? <div style={{ fontSize: 15 }}>Descuento promedio en {months} meses: <b style={{ color: '#9fe3c4', fontSize: 22 }}>{ps.avgPct}%</b> <span style={{ color: '#c7cabf' }}>· equivale a {ps.freeEquivalent} mes(es) sin costo</span></div> : <div style={{ color: '#f3c98b' }}>Las condiciones aplican desde {plan.minMonths} meses de permanencia.</div>}
+          </div>
+          <div role="img" aria-label={`Descuento por mes: ${plan.discounts.map(d => `mes ${d.month} ${d.pct}%`).join(', ')}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-end', height: 180 }}>
+            {ps.schedule.slice(0, 8).map(m => <div key={m.month} style={{ flex: 1, textAlign: 'center', minWidth: 0 }}><div style={{ fontSize: 12, color: m.pct ? '#9fe3c4' : '#8d9186', marginBottom: 4 }}>{m.pct ? `${m.pct}%` : '—'}</div><div style={{ height: `${Math.max(4, (m.pct / maxPct) * 130)}px`, background: m.pct ? '#3ecf9a' : '#3a3d34', borderRadius: 6, transition: 'height 400ms var(--ease)' }} /><div style={{ fontSize: 11, color: '#c7cabf', marginTop: 6 }}>Mes {m.month}</div></div>)}
+          </div>
         </div>
+        <p className="tiny" style={{ color: '#9a9e92', marginTop: 16 }}>Condiciones referenciales sobre la tarifa acordada; no se muestran tarifas por persona. La propuesta formal la emite el equipo Comercial.</p>
+      </div></section>
+
+    <section className="container section" aria-labelledby="how" style={{ paddingTop: 0 }}>
+      <h2 id="how" className="h1" style={{ marginBottom: 16 }}>Tan simple como 1, 2, 3</h2>
+      <div className="grid c3 one-m" style={{ '--gap': '14px' } as React.CSSProperties}>
+        {[[GitCompareArrows, '1 · Explora y compara', 'Filtra por tecnología, seniority o industria y compara perfiles del mismo estilo lado a lado.'], [FileSpreadsheet, '2 · Arma y exporta tu selección', 'Guarda tus favoritos y descárgalos en un Excel: resumen en una hoja, perfiles en otra.'], [MessageCircle, '3 · Hablemos', 'Cuéntanos tu desafío. Validamos disponibilidad y coordinamos entrevistas.']].map(([Ic, t, d]) => { const I = Ic as typeof Search; return <div className="card flat stack" style={{ '--gap': '8px' } as React.CSSProperties} key={String(t)}><I size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h3 className="h3">{String(t)}</h3><p className="muted">{String(d)}</p></div>; })}
       </div>
-      <p className="center" style={{ marginTop: 28, textAlign: 'center' }}><Link className="btn lg primary" to="/explorar">Explorar talento <ArrowRight size={18} /></Link></p>
+      <p style={{ textAlign: 'center', marginTop: 28 }}><Link className="btn lg primary" to="/explorar">Ver perfiles disponibles <ArrowRight size={18} /></Link></p>
     </section>
+    {talk && <RequestModal kind="conversacion" onClose={() => setTalk(false)} />}
   </>;
 }

@@ -8,7 +8,8 @@ import { toSubject } from '../../domain/concierge';
 import type { SquadRoleDef } from '../../domain/types';
 import { Avatar, MatchBadge, roleTitle } from '../../components/TalentCard';
 import { RequestModal } from '../../components/RequestModal';
-import { PageHead, Modal, Empty } from '../../components/ui';
+import { PageHead, Modal, Empty, toast } from '../../components/ui';
+import { addManyToShortlist } from '../../services/visitor';
 
 export default function Squad() {
   const s = useAppState(); const pool = useMemo(() => listTalent(), [s.professionals]);
@@ -47,7 +48,8 @@ export default function Squad() {
         <div className="progress" role="img" aria-label={`${team.length} de ${roles.length} roles cubiertos`}><i style={{ width: `${roles.length ? (team.length / roles.length) * 100 : 0}%` }} /></div>
         <div><b className="small">Complementariedad</b><div className="small muted">{[...new Set(team.map(t => t.family))].join(' · ') || '—'}</div></div>
         <div><b className="small">Brechas pendientes</b>{gaps.length || target.some(t => !covered.has(t)) ? <ul className="small" style={{ paddingLeft: 18, margin: '4px 0 0' }}>{gaps.map(g => <li key={g.id}>Rol sin cobertura: {g.title}</li>)}{target.filter(t => !covered.has(t)).map(t => <li key={t}>Capacidad sin cobertura: {t}</li>)}</ul> : <div className="small muted">Ninguna identificada.</div>}</div>
-        <button className="btn accent" disabled={!team.length} onClick={() => setReq(true)}>Solicitar reunión para evaluar el equipo</button>
+        <button className="btn" disabled={!team.length} onClick={() => { const k = addManyToShortlist(team.map(t => t.id)); toast(`${k} perfil(es) agregados a tu selección`); }}>Agregar este equipo a mi selección</button>
+        <button className="btn accent" disabled={!team.length} onClick={() => setReq(true)}>Hablemos de este equipo</button>
         <p className="tiny muted">Configuración sugerida, sujeta a validación y disponibilidad. Los perfiles rotan entre coincidencias equivalentes.</p>
       </aside>
     </section>

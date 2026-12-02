@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Link } from '../../components/nav';
 import { ArrowLeft, Bookmark, BookmarkCheck, FileText, Play, ShieldCheck, Lock } from 'lucide-react';
-import { getTalent, isSaved, toggleSaved, listCollections, addToCollection } from '../../services/api';
+import { getTalent } from '../../services/api';
+import { useVisitor, toggleShortlist } from '../../services/visitor';
 import { useAppState } from '../../services/store';
 import { Avatar, roleTitle } from '../../components/TalentCard';
 import { RequestModal } from '../../components/RequestModal';
@@ -10,14 +11,14 @@ import { LevelBar, Empty, attempt, toast, Modal } from '../../components/ui';
 import { EVIDENCE_LABEL } from '../../domain/types';
 
 export default function Passport() {
-  const { id } = useParams(); const s = useAppState(); const [req, setReq] = useState(false); const [cv, setCv] = useState(false); const [vid, setVid] = useState(false); const [addTo, setAddTo] = useState(false);
+  const { id } = useParams(); const s = useAppState(); const [req, setReq] = useState(false); const [cv, setCv] = useState(false); const [vid, setVid] = useState(false); const vis = useVisitor(); const nav = useNavigate();
   const t = useMemo(() => (id ? getTalent(id) : undefined), [id]); // eslint-disable-line
   if (!t) return <div className="container section"><Empty title="Este perfil no está disponible" action={<Link className="btn primary" to="/explorar">Volver al explorador</Link>}>El perfil puede haber cambiado de estado o retirado su autorización de visibilidad.</Empty></div>;
-  const saved = isSaved(t.id); void s.collections;
+  const saved = vis.shortlist.includes(t.id); void s.collections;
   const principal = t.skills.filter(x => x.kind === 'principal'); const secondary = t.skills.filter(x => x.kind === 'secundaria');
   const SkillRow = ({ x, sec }: { x: typeof t.skills[number]; sec?: boolean }) => <div className="dna-row"><div><b>{x.tech}</b></div><div><LevelBar level={x.level} secondary={sec} /><div className="tiny muted" style={{ marginTop: 4 }}>{x.level}{x.years ? ` · ~${x.years} años` : ''}{x.lastUsed ? ` · último uso ${x.lastUsed}` : ''}</div></div><div className="row" style={{ gap: 4, justifyContent: 'flex-end' }}>{x.evidence.map(e => <span key={e} className={`tag ${e === 'self' ? '' : 'green'}`} title={EVIDENCE_LABEL[e]}>{e === 'self' ? 'Autodeclarado' : e === 'ta' ? 'Validado TA' : e === 'project' ? 'Proyectos' : 'Certificación'}</span>)}</div></div>;
   return <div className="container section">
-    <Link to="/explorar" className="btn sm ghost" style={{ marginBottom: 16 }}><ArrowLeft size={14} />Volver al explorador</Link>
+    <Link to="/explorar" className="btn sm ghost" style={{ marginBottom: 16 }}><ArrowLeft size={14} />Volver a los perfiles</Link>
     <div className="passport-grid">
       <article aria-label={`Talent Passport de ${t.displayName}`}>
         <header className="stack" style={{ '--gap': '14px', paddingBottom: 28 } as React.CSSProperties}>
@@ -76,14 +77,13 @@ export default function Passport() {
         <div className="card stack" style={{ '--gap': '12px' } as React.CSSProperties}>
           <h2 className="h3">¿Hay un desafío en común?</h2><p className="small muted">Talent Acquisition validará la oportunidad y la compartirá con {t.displayName}, que decide si quiere conocerla.</p>
           <button className="btn accent lg" onClick={() => setReq(true)}>Exploremos una oportunidad juntos</button>
-          <button className="btn" onClick={() => { const r = attempt(() => toggleSaved(t.id)); if (r.ok) toast(r.value ? 'Perfil guardado' : 'Perfil quitado de guardados'); }}>{saved ? <><BookmarkCheck size={16} />Guardado</> : <><Bookmark size={16} />Guardar perfil</>}</button>
-          <button className="btn ghost" onClick={() => setAddTo(true)}>Agregar a una selección…</button>
+          <button className="btn" onClick={() => { const r = toggleShortlist(t.id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Agregado a tu selección' : 'Quitado de tu selección', r.full ? 'err' : 'ok'); }}>{saved ? <><BookmarkCheck size={16} />En mi selección</> : <><Bookmark size={16} />Agregar a mi selección</>}</button>
+          <button className="btn ghost" onClick={() => { if (!saved) toggleShortlist(t.id); nav(`/comparar?ids=${[t.id, ...vis.shortlist.filter(x => x !== t.id)].slice(0, 4).join(',')}`); }}>Comparar con otros perfiles</button>
         </div>
       </aside>
     </div>
     {req && <RequestModal kind="interes" talents={[t]} techs={principal.map(x => x.tech)} onClose={() => setReq(false)} />}
     {cv && <Modal title="Solicitar currículum" onClose={() => setCv(false)}><div className="stack"><p>La solicitud se envía a Talent Acquisition, quien consulta a la persona. Si lo autoriza, recibirás un enlace temporal y personal. <span className="demo-tag">En el prototipo no hay documentos reales</span></p><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn" onClick={() => setCv(false)}>Cancelar</button><button className="btn primary" onClick={() => { toast('Solicitud de CV registrada (demostración)'); setCv(false); }}>Enviar solicitud</button></div></div></Modal>}
     {vid && <Modal title={t.video?.title ?? 'Video'} onClose={() => setVid(false)}><div className="empty"><FileText size={22} aria-hidden /><p className="muted">El prototipo no incluye videos reales. En producción, el video se aloja en almacenamiento privado y se muestra con una URL temporal.</p></div></Modal>}
-    {addTo && <Modal title="Agregar a una selección" onClose={() => setAddTo(false)}><div className="stack">{listCollections().length === 0 && <p className="muted">Aún no tienes selecciones. Créalas en «Mis selecciones».</p>}{listCollections().map(c => <button key={c.id} className="btn" style={{ justifyContent: 'space-between' }} onClick={() => { const r = attempt(() => addToCollection(c.id, t.id), `Agregado a «${c.name}»`); if (r.ok) setAddTo(false); }}>{c.name}<span className="muted small">{c.professionalIds.length} perfiles</span></button>)}</div></Modal>}
   </div>;
 }

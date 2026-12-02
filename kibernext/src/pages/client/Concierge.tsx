@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Link } from '../../components/nav';
 import { Check, HelpCircle, X as XIcon, Sparkles, BookmarkPlus } from 'lucide-react';
-import { concierge, createCollection, addToCollection, ValidationError } from '../../services/api';
+import { concierge, ValidationError } from '../../services/api';
+import { addManyToShortlist } from '../../services/visitor';
 import { useAppState } from '../../services/store';
 import { Avatar, MatchBadge, roleTitle } from '../../components/TalentCard';
 import { RequestModal } from '../../components/RequestModal';
@@ -17,11 +18,7 @@ export default function Concierge() {
   useEffect(() => { if (sp.get('q')) run(sp.get('q')!); /* eslint-disable-next-line */ }, []);
   const refine = (w: string) => { const t = `${text.trim()} ${w}`.trim(); setText(t); run(t); };
   const topTalents = useMemo(() => res ? [...new Map(res.groups.flatMap(g => g.matches.slice(0, 2)).map(m => [m.talent.id, m.talent])).values()] : [], [res]);
-  const saveAll = () => {
-    if (!topTalents.length) return;
-    const r = attempt(() => { const c = createCollection(`Concierge: ${text.slice(0, 40)}`, text); topTalents.forEach(t => addToCollection(c.id, t.id)); return c; }, 'Recomendaciones guardadas en «Mis selecciones»');
-    void r;
-  };
+  const saveAll = () => { if (!topTalents.length) return; const k = addManyToShortlist(topTalents.map(t => t.id)); toast(`${k} perfil(es) agregados a tu selección`); };
   void s; void ValidationError;
   return <div className="container section stack" style={{ '--gap': '24px' } as React.CSSProperties}>
     <PageHead eyebrow="AI Talent Concierge" title="Cuéntanos tu desafío" actions={<DemoTag>Demostración · motor por reglas, sin IA</DemoTag>}>Describe lo que necesitas con tus palabras. Interpretamos el desafío, identificamos capacidades complementarias y te mostramos por qué existe cada coincidencia.</PageHead>
@@ -43,7 +40,7 @@ export default function Concierge() {
       </section>
 
       {res.groups.length === 0 ? <Empty title="Aún no identificamos capacidades específicas" action={<Link className="btn" to="/capacidades">Explorar el mapa de capacidades</Link>}>Menciona tecnologías (Java, Python, AWS…), tipos de trabajo (pruebas automatizadas, datos, seguridad) o el problema que quieres resolver.</Empty> : <>
-        <div className="row between"><h2 className="h2">Capacidades complementarias</h2><div className="row"><button className="btn" onClick={saveAll}><BookmarkPlus size={15} />Guardar recomendaciones</button><button className="btn accent" onClick={() => setReq(true)}>Solicitar conversación con Talent Acquisition</button></div></div>
+        <div className="row between"><h2 className="h2">Capacidades complementarias</h2><div className="row"><button className="btn" onClick={saveAll}><BookmarkPlus size={15} />Agregar a mi selección</button><button className="btn accent" onClick={() => setReq(true)}>Hablemos</button></div></div>
         {res.groups.map(g => <section key={g.group.id} className="stack" style={{ '--gap': '12px' } as React.CSSProperties} aria-label={g.group.title}>
           <div><h3 className="h3">{g.group.title}</h3><div className="row" style={{ gap: 6, marginTop: 6 }}>{g.requirements.mandatory.map(t => <span key={t} className={`tag ${g.uncovered.includes(t) ? 'warn' : 'green'}`}>{t}</span>)}</div></div>
           {g.matches.length === 0 ? <div className="card soft small">No encontramos perfiles autorizados con estas capacidades registradas. Esto no implica que no exista talento: Talent Acquisition puede explorarlo con las personas del programa.</div> :

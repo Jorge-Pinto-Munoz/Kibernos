@@ -12,6 +12,7 @@ import { matchMany, type MatchResult, type MatchSubject } from '../domain/matchi
 import { searchTalent, type Filters } from '../domain/search';
 import { interpret, toSubject, type ConciergeResult } from '../domain/concierge';
 import { getState, mutate, setState } from './store';
+import { validatePlan } from '../domain/commercial';
 import { USERS } from '../data/seed';
 
 export class ValidationError extends Error { constructor(public fields: Record<string, string>, msg?: string) { super(msg ?? Object.values(fields)[0] ?? 'Datos inválidos'); this.name = 'ValidationError'; } }
@@ -20,7 +21,7 @@ const nowIso = () => new Date().toISOString();
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const sess = () => getState().session;
 const actorName = (s: AppState) => (s.session ? s.session.name : 'sistema');
-function need(perm: Perm) { assertCan(sess()?.role, perm); }
+function need(perm: Perm) { assertCan(sess()?.role, perm); } // sin sesión = visitante (solo explorar)
 function log(d: AppState, action: string, entity: string, detail?: string) {
   d.audit.unshift({ id: uid('au'), at: nowIso(), actor: d.session?.name ?? 'sistema', role: d.session?.role ?? 'sistema', action, entity, detail });
   if (d.audit.length > 500) d.audit.length = 500;
@@ -56,7 +57,7 @@ export function logout() { mutate(d => { log(d, 'logout', 'sesión'); d.session 
 
 // ---------- Experiencia cliente ----------
 export function listTalent(): ClientTalent[] { need('talent.explore'); return getState().professionals.filter(isVisibleToClients).map(toClientView); }
-export function exploreTalent(f: Filters): ReturnType<typeof searchTalent> { return searchTalent(listTalent(), f, dailySeed(sess()?.companyId ?? 'staff')); }
+export function exploreTalent(f: Filters): ReturnType<typeof searchTalent> { return searchTalent(listTalent(), f, dailySeed(sess()?.companyId ?? 'web')); }
 export function getTalent(id: string): ClientTalent | undefined {
   need('talent.explore'); const p = getState().professionals.find(x => x.id === id);
   if (!p || !isVisibleToClients(p)) return undefined;
@@ -64,10 +65,10 @@ export function getTalent(id: string): ClientTalent | undefined {
   if (s?.role === 'cliente' && s.companyId) mutate(d => { d.accessLog.push({ at: nowIso(), companyId: s.companyId!, professionalId: id, kind: 'passport' }); });
   return toClientView(p);
 }
-export const concierge = (text: string): ConciergeResult => { need('talent.explore'); return interpret(text, listTalent(), dailySeed(sess()?.companyId ?? 'staff')); };
+export const concierge = (text: string): ConciergeResult => { need('talent.explore'); return interpret(text, listTalent(), dailySeed(sess()?.companyId ?? 'web')); };
 export function matchChallenge(req: Requirements): { talent: ClientTalent; match: MatchResult }[] {
   const pool = listTalent(); const byId = new Map(pool.map(t => [t.id, t]));
-  return matchMany(pool.map(toSubject), req, dailySeed(sess()?.companyId ?? 'staff')).map(m => ({ talent: byId.get(m.id)!, match: m }));
+  return matchMany(pool.map(toSubject), req, dailySeed(sess()?.companyId ?? 'web')).map(m => ({ talent: byId.get(m.id)!, match: m }));
 }
 
 function ownCompany(): string { const s = sess(); if (s?.role !== 'cliente' || !s.companyId) throw new ValidationError({ sesion: 'Esta acción requiere una sesión de cliente.' }); return s.companyId; }
@@ -112,8 +113,17 @@ export function toggleSaved(proId: string): boolean {
 export const isSaved = (proId: string) => { const s = sess(); return !!s?.companyId && getState().collections.some(c => c.companyId === s.companyId && c.professionalIds.includes(proId)); };
 
 export interface RequestInput { type: ClientRequest['type']; title: string; challenge: string; professionalIds: string[]; techs: string[]; details?: ClientRequest['details'] }
-export function createRequest(input: RequestInput): ClientRequest {
-  need('requests.create'); const company = ownCompany(); const errors: Record<string, string> = {};
+const FREE_MAIL = /^(gmail|hotmail|outlook|yahoo|live|icloud|me|proton|protonmail)\./i;
+function upsertProspect(d: AppState, lead: { name: string; company: string; email: string }): Company {
+  const domain = lead.email.split('@')[1].toLowerCase(); const free = FREE_MAIL.test(domain);
+  let c = d.companies.find(x => (!free && x.domain === domain) || (free && x.name.toLowerCase().startsWith(lead.company.trim().toLowerCase())));
+  if (!c) { c = { id: uid('c'), name: `${lead.company.trim()} (web)`, sector: 'Por definir', kind: 'prospecto', commercialOwner: 'u-com1', invited: false, active: false, domain, contacts: [{ id: uid('ct'), name: lead.name.trim(), email: lead.email.trim(), title: 'Contacto web' }], interactions: [], synthetic: true }; d.companies.push(c); act(d, `Nuevo prospecto desde la web: ${c.name}`, c.id); }
+  else if (!c.contacts.some(k => k.email.toLowerCase() === lead.email.trim().toLowerCase())) c.contacts.push({ id: uid('ct'), name: lead.name.trim(), email: lead.email.trim(), title: 'Contacto web' });
+  return c;
+}
+export function createRequest(input: RequestInput, lead?: { name: string; company: string; email: string }): ClientRequest {
+  need('requests.create' as Perm); const s = sess(); const asClient = s?.role === 'cliente' && !!s.companyId; const errors: Record<string, string> = {};
+  if (!asClient) { if (!lead || lead.name.trim().length < 3) errors.leadName = 'Ingresa tu nombre.'; if (!lead || lead.company.trim().length < 2) errors.leadCompany = 'Ingresa tu organización.'; if (!lead || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email.trim())) errors.leadEmail = 'Ingresa un correo válido.'; }
   if (input.title.trim().length < 5) errors.title = 'Describe el proyecto en al menos 5 caracteres.';
   if (input.challenge.trim().length < 20) errors.challenge = 'Cuéntanos un poco más del desafío (mínimo 20 caracteres).';
   if (input.type === 'interes') {
@@ -126,17 +136,28 @@ export function createRequest(input: RequestInput): ClientRequest {
     if (!input.professionalIds.length) errors.professionalIds = 'Selecciona al menos un perfil de interés.';
   }
   if (Object.keys(errors).length) throw new ValidationError(errors);
-  const s = sess()!; const req: ClientRequest = { id: uid('r'), companyId: company, contactName: s.name, type: input.type, title: input.title.trim(), challenge: input.challenge.trim(), professionalIds: [...new Set(input.professionalIds)], techs: input.techs, details: input.details, status: 'Nueva', createdAt: nowIso() };
+  let req!: ClientRequest;
   mutate(d => {
     input.professionalIds.forEach(id => assertVisible(d, id));
-    d.requests.unshift(req);
-    const co = d.companies.find(c => c.id === company)!;
-    co.interactions.unshift({ id: uid('i'), at: nowIso(), type: 'Solicitud', note: req.title, by: s.name });
+    const co = asClient ? d.companies.find(c => c.id === s!.companyId)! : upsertProspect(d, lead!);
+    const who = asClient ? s!.name : lead!.name.trim();
+    req = { id: uid('r'), companyId: co.id, contactName: who, type: input.type, title: input.title.trim(), challenge: input.challenge.trim(), professionalIds: [...new Set(input.professionalIds)], techs: input.techs, details: input.details, status: 'Nueva', createdAt: nowIso() };
+    d.requests.unshift(req); co.interactions.unshift({ id: uid('i'), at: nowIso(), type: 'Solicitud', note: req.title, by: who });
     act(d, `Solicitud «${req.title}» recibida de ${co.name}`, req.id);
-    USERS.filter(u => u.role === 'talent_acquisition').forEach(u => notify(d, u.id, `Nueva solicitud de ${co.name}: ${req.title}`, '/control/solicitudes'));
+    USERS.filter(u => u.role === 'talent_acquisition' || u.id === co.commercialOwner).forEach(u => notify(d, u.id, `Nueva solicitud de ${co.name}: ${req.title}`, '/control/solicitudes'));
     log(d, 'request.create', req.id, req.type);
   });
   return req;
+}
+/** Registra que un visitante exportó su selección (genera/actualiza el prospecto para Comercial). */
+export function recordExport(lead: { name: string; company: string; email: string }, professionalIds: string[], months: number) {
+  const e = Object.keys(((): Record<string, string> => { const r: Record<string, string> = {}; if (lead.name.trim().length < 3) r.leadName = 'x'; if (lead.company.trim().length < 2) r.leadCompany = 'x'; if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email.trim())) r.leadEmail = 'x'; return r; })());
+  if (e.length) throw new ValidationError({ lead: 'Completa tu nombre, organización y correo.' });
+  mutate(d => { const co = upsertProspect(d, lead); co.interactions.unshift({ id: uid('i'), at: nowIso(), type: 'Exportó selección', note: `${professionalIds.length} perfiles · plan de ${months} meses`, by: lead.name.trim() }); act(d, `${co.name} exportó una selección de ${professionalIds.length} perfiles`, co.id); log(d, 'selection.export', co.id, `${professionalIds.length} perfiles`); });
+}
+export function updatePlan(plan: AppState['settings']['plan']) {
+  need('clients.write'); const err = validatePlan(plan); if (err) throw new ValidationError({ plan: err });
+  mutate(d => { d.settings.plan = plan; log(d, 'plan.update', 'plataforma', JSON.stringify(plan.discounts)); });
 }
 export const listMyRequests = () => { const s = sess(); return getState().requests.filter(r => r.companyId === s?.companyId); };
 

@@ -12,3 +12,7 @@
 11. Costo empresa = renta bruta × (1 + aportes % + provisiones %). Los porcentajes (7 % y 8 %) son **placeholders** a validar por Finanzas/RR.HH.; no son tasas legales verificadas.
 12. Rentabilidad: sin datos de facturación no hay punto de equilibrio real; se usa un umbral configurable (días y monto acumulado).
 13. Lenguaje de interfaz: «días sin asignación» y «prioridad de reubicación»; se evita «banca» y «finiquito».
+14. Landing sin login: explorar/comparar/exportar es público para quien tenga el enlace; solo se ve lo que cada profesional autorizó (nombre solo si lo permite). **Decisión pendiente:** acceso abierto vs. enlace privado por prospecto (recomendado antes de datos reales) y que el consentimiento mencione explícitamente la exposición web.
+15. Identificación mínima (nombre, organización, correo) al exportar o contactar: crea/actualiza un prospecto «(web)». Sin verificación de correo en el prototipo.
+16. Condiciones comerciales: 50/25/10 % con mínimo 6 meses son ejemplos editables; solo porcentajes, sin tarifas por persona ni orden por precio. El descuento promedio = suma de descuentos / meses; «equivale a X meses sin costo» = suma/100.
+17. Excel exportado: hoja «Resumen» + «Perfiles». El CV solo figura como «autorizado/no autorizado»: el paquete de CV (ZIP) requiere almacenamiento privado y backend.

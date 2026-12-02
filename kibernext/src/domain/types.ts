@@ -174,7 +174,9 @@ export interface PlatformSettings {
   amberDays: number;       // días sin asignación para pasar a prioridad media
   redDays: number;         // días sin asignación para pasar a prioridad alta
   costThresholdClp: number;// costo acumulado sin asignación que dispara alerta
+  plan: CommercialPlan;    // condiciones de lanzamiento mostradas en la landing (solo porcentajes; nunca tarifas por persona)
 }
+export interface CommercialPlan { minMonths: number; discounts: { month: number; pct: number }[]; note: string }
 // CONFIDENCIAL: se guarda aparte de Professional y NUNCA entra a la vista de cliente ni al matching.
 export interface ProfessionalCost { professionalId: string; baseSalary: number; gratification: number; bonuses: number; otherMonthly: number; updatedAt: string; updatedBy: string; synthetic: true }
 

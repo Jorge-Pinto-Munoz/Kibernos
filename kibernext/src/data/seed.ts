@@ -6,7 +6,7 @@ import type {
 import { SKILL_LEVELS, STAGES } from '../domain/types';
 import { ARCHS, type Arch } from './archetypes';
 
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 const DAY = 86400000;
 function rng(seed: number) { let a = seed; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -316,7 +316,7 @@ export function buildSeed(now = Date.now()): AppState {
   return {
     version: SEED_VERSION, professionals, internals, companies, opportunities, applications, requests, collections, squads, activities, notifications,
     audit: [{ id: 'au-0', at: iso(now, 0), actor: 'sistema', role: 'sistema', action: 'seed', entity: 'plataforma', detail: 'Datos sintéticos de demostración cargados' }],
-    settings: { baselineGapDays: 60, rotationSalt: 7, minCellSize: 3, staleDays: 7, employerPct: 7, provisionsPct: 8, amberDays: 30, redDays: 60, costThresholdClp: 6000000 },
+    settings: { baselineGapDays: 60, rotationSalt: 7, minCellSize: 3, staleDays: 7, employerPct: 7, provisionsPct: 8, amberDays: 30, redDays: 60, costThresholdClp: 6000000, plan: { minMonths: 6, discounts: [{ month: 1, pct: 50 }, { month: 2, pct: 25 }, { month: 3, pct: 10 }], note: 'Condiciones de lanzamiento referenciales; la propuesta formal la entrega el equipo Comercial.' } },
     costs,
     accessLog: [], session: null,
   };

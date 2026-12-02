@@ -20,7 +20,7 @@ export function TalentCard({ t, saved, selected, onSave, onSelect, onInterest, w
       <div><h3 className="h3" style={{ fontSize: 16 }}>{roleTitle(t)}</h3><div className="muted small">{t.displayName} · {t.years} años de experiencia</div></div>
       <div className="small muted">{t.industries.join(' · ')}</div>
       <div className="row" style={{ gap: 6 }}>{principal.map(s => <span className="tag" key={s.tech}>{s.tech}</span>)}{match && <MatchBadge m={match} />}</div>
-      <div className="row" style={{ gap: 6 }}><Link className="btn sm" to={`/talento/${t.id}`}>Conocer trayectoria</Link>{onSave && <button className="btn sm ghost icon-btn" style={{ width: 32, height: 32 }} onClick={onSave} aria-label={saved ? 'Quitar de guardados' : 'Guardar perfil'}>{saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}</button>}</div>
+      <div className="row" style={{ gap: 6 }}><Link className="btn sm" to={`/talento/${t.id}`}>Conocer trayectoria</Link>{onSave && <button className="btn sm ghost icon-btn" style={{ width: 32, height: 32 }} onClick={onSave} aria-label={saved ? 'Quitar de mi selección' : 'Agregar a mi selección'}>{saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}</button>}</div>
     </article>
   );
   return (
@@ -37,8 +37,8 @@ export function TalentCard({ t, saved, selected, onSave, onSelect, onInterest, w
       {why && why.length > 0 && <div className="tiny muted">{why.join(' · ')}</div>}
       <div className="actions">
         <Link className="btn sm primary" to={`/talento/${t.id}`}>Conocer trayectoria</Link>
-        {onSave && <button className="btn sm" onClick={onSave} aria-pressed={saved}>{saved ? <><Check size={14} />Guardado</> : <><Bookmark size={14} />Guardar perfil</>}</button>}
-        {onInterest && <button className="btn sm" onClick={onInterest}><Handshake size={14} />Explorar una oportunidad</button>}
+        {onSave && <button className="btn sm" onClick={onSave} aria-pressed={saved}>{saved ? <><Check size={14} />En mi selección</> : <><Bookmark size={14} />Agregar a mi selección</>}</button>}
+        {onInterest && <button className="btn sm" onClick={onInterest}><Handshake size={14} />Hablemos de este perfil</button>}
       </div>
     </article>
   );

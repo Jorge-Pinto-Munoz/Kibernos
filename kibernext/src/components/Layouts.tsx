@@ -7,6 +7,8 @@ import { can, type Perm } from '../domain/permissions';
 import { ROLE_LABEL } from '../domain/types';
 import { logout, markNotificationsRead } from '../services/api';
 import { Toaster, NotImplemented } from './ui';
+import { useVisitor } from '../services/visitor';
+import { RequestModal } from './RequestModal';
 
 export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
   const s = useAppState(); const loc = useLocation();
@@ -32,25 +34,24 @@ function SessionMenu() {
 }
 
 export function ClientLayout() {
-  const [open, setOpen] = useState(false);
-  const s = useAppState();
-  const nSel = s.session?.companyId ? s.collections.filter(c => c.companyId === s.session!.companyId).reduce((n, c) => n + c.professionalIds.length, 0) : 0;
-  const links: [string, string][] = [['/explorar', 'Explorar talento'], ['/capacidades', 'Explorar capacidades'], ['/equipo', 'Construir un equipo'], ['/selecciones', 'Mis selecciones']];
+  const [open, setOpen] = useState(false); const [talk, setTalk] = useState(false);
+  const s = useAppState(); const vis = useVisitor(); const nSel = vis.shortlist.length;
+  const links: [string, string][] = [['/explorar', 'Perfiles'], ['/capacidades', 'Mapa de capacidades'], ['/equipo', 'Armar un equipo'], ['/mi-seleccion', 'Mi selección']];
   return <>
-    <a className="skip" href="#main">Saltar al contenido</a><DemoBanner />
+    <a className="skip" href="#main">Saltar al contenido</a>
     <header className="hdr"><div className="container hdr-in">
       <Link to="/" className="brand" aria-label="Kibernum, inicio"><span>Kibernum</span></Link>
       <nav className={`nav${open ? ' open' : ''}`} aria-label="Principal" onClick={() => setOpen(false)}>
-        {links.map(([to, l]) => <NavLink key={to} to={to}>{l}{to === '/selecciones' && nSel > 0 && <span className="badge-count">{nSel}</span>}</NavLink>)}
-        <NavLink to="/concierge">Concierge</NavLink>
-        <NavLink className="only-mobile" to="/acceso">Acceso privado</NavLink>
+        {links.map(([to, l]) => <NavLink key={to} to={to}>{l}{to === '/mi-seleccion' && nSel > 0 && <span className="badge-count">{nSel}</span>}</NavLink>)}
+        <NavLink to="/concierge">Cuéntanos tu desafío</NavLink>
       </nav>
-      <div className="hdr-actions" style={{ marginLeft: 'auto' }}><SessionMenu /></div>
+      <div className="hdr-actions row" style={{ marginLeft: 'auto', gap: 8 }}>{s.session && <SessionMenu />}<button className="btn sm primary" onClick={() => setTalk(true)}>Hablemos</button></div>
       <button className="btn ghost icon-btn burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
     </div></header>
     <main id="main" tabIndex={-1}><Outlet /></main>
-    <BottomNav label="Navegación principal" items={[{ to: '/explorar', label: 'Talento', icon: <Compass size={22} aria-hidden /> }, { to: '/capacidades', label: 'Mapa', icon: <Network size={22} aria-hidden /> }, { to: '/concierge', label: 'Concierge', icon: <Sparkles size={22} aria-hidden /> }, { to: '/equipo', label: 'Equipo', icon: <Users2 size={22} aria-hidden /> }, { to: '/selecciones', label: 'Selección', icon: <Bookmark size={22} aria-hidden />, badge: nSel }]} />
-    <footer className="footer"><div className="container row between"><div>Kibernum · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · todos los perfiles, empresas y cifras son ficticios.</div><div className="small">Cumplimiento de la Ley 19.628 / 21.719 sujeto a revisión jurídica y de seguridad corporativa.</div></div></footer>
+    <BottomNav label="Navegación principal" items={[{ to: '/explorar', label: 'Perfiles', icon: <Compass size={22} aria-hidden /> }, { to: '/concierge', label: 'Mi desafío', icon: <Sparkles size={22} aria-hidden /> }, { to: '/equipo', label: 'Equipo', icon: <Users2 size={22} aria-hidden /> }, { to: '/mi-seleccion', label: 'Selección', icon: <Bookmark size={22} aria-hidden />, badge: nSel }]} />
+    <footer className="footer"><div className="container row between"><div>Kibernum · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · perfiles, empresas y cifras ficticios.</div><div className="small row" style={{ gap: 14 }}><Link to="/acceso" className="tlink">Acceso equipo Kibernum</Link><Link to="/diseno" className="tlink">Sistema de diseño</Link></div></div></footer>
+    {talk && <RequestModal kind="conversacion" onClose={() => setTalk(false)} />}
     <Toaster />
   </>;
 }
@@ -84,6 +85,7 @@ export function AdminLayout() {
     { to: '/control/profesionales', label: 'Profesionales', icon: <Users size={16} />, perm: 'professionals.read', grp: 'Gestión' },
     { to: '/control/importar', label: 'Importar Excel / CSV', icon: <Upload size={16} />, perm: 'import.run', grp: 'Gestión' },
     { to: '/control/clientes', label: 'Clientes', icon: <Building2 size={16} />, perm: 'clients.read', grp: 'Gestión' },
+    { to: '/control/comercial', label: 'Condiciones comerciales', icon: <Building2 size={16} />, perm: 'clients.read', grp: 'Gestión' },
     { to: '/control/opportunity-day', label: 'Talent Opportunity Day', icon: <CalendarDays size={16} />, perm: 'clients.read', grp: 'Gestión' },
     { to: '/control/costos', label: 'Costos y rentabilidad', icon: <ShieldCheck size={16} />, perm: 'costs.view', grp: 'Administración' },
     { to: '/control/auditoria', label: 'Auditoría y seguridad', icon: <ShieldCheck size={16} />, perm: 'audit.view', grp: 'Administración' },

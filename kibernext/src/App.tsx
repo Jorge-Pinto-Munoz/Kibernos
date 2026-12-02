@@ -8,7 +8,9 @@ import Passport from './pages/client/Passport';
 import Capabilities from './pages/client/Capabilities';
 import Concierge from './pages/client/Concierge';
 import Squad from './pages/client/Squad';
-import Selections from './pages/client/Selections';
+import Shortlist from './pages/client/Shortlist';
+import Compare from './pages/client/Compare';
+import Commercial from './pages/admin/Commercial';
 import ProHome from './pages/pro/ProHome';
 import { ProProfile, ProPrivacy, ProLearning } from './pages/pro/ProPages';
 import Dashboard from './pages/admin/Dashboard';
@@ -32,12 +34,14 @@ export default function App() {
       <Route element={<ClientLayout />}>
         <Route index element={<Home />} />
         <Route path="acceso" element={<Access />} />
-        <Route path="explorar" element={<Guard perm="talent.explore"><Explorer /></Guard>} />
-        <Route path="talento/:id" element={<Guard perm="talent.explore"><Passport /></Guard>} />
-        <Route path="capacidades" element={<Guard perm="talent.explore"><Capabilities /></Guard>} />
-        <Route path="concierge" element={<Guard perm="talent.explore"><Concierge /></Guard>} />
-        <Route path="equipo" element={<Guard perm="talent.explore"><Squad /></Guard>} />
-        <Route path="selecciones" element={<Guard perm="collections.manage"><Selections /></Guard>} />
+        <Route path="explorar" element={<Explorer />} />
+        <Route path="talento/:id" element={<Passport />} />
+        <Route path="capacidades" element={<Capabilities />} />
+        <Route path="concierge" element={<Concierge />} />
+        <Route path="equipo" element={<Squad />} />
+        <Route path="mi-seleccion" element={<Shortlist />} />
+        <Route path="comparar" element={<Compare />} />
+        <Route path="selecciones" element={<Navigate to="/mi-seleccion" replace />} />
       </Route>
       <Route path="diseno" element={<DesignSystem />} />
       <Route path="profesional" element={<Guard perm="own.profile"><ProLayout /></Guard>}>
@@ -52,6 +56,7 @@ export default function App() {
         <Route path="importar" element={<Guard perm="import.run"><Import /></Guard>} />
         <Route path="clientes" element={<Guard perm="clients.read"><Clients /></Guard>} />
         <Route path="opportunity-day" element={<Guard perm="clients.read"><OppDay /></Guard>} />
+        <Route path="comercial" element={<Guard perm="clients.read"><Commercial /></Guard>} />
         <Route path="costos" element={<Guard perm="costs.view"><Costs /></Guard>} />
         <Route path="auditoria" element={<Guard perm="audit.view"><Audit /></Guard>} />
       </Route>
