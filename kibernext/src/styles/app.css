@@ -97,9 +97,9 @@ button.chip[aria-pressed="true"], .chip.on { background: var(--ink); color: #fff
   .nav.open { transform: none; opacity: 1; pointer-events: auto; }
   .nav a { padding: 12px 10px; font-size: 16px; }
   .hdr-actions { display: none; }
-  .nav .only-mobile { display: block; }
+  .nav a.only-mobile { display: block !important; }
 }
-.nav .only-mobile { display: none; }
+.nav a.only-mobile { display: none; }
 .badge-count { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 6px; margin-left: 4px; font-weight: 650; }
 .demo-banner { background: var(--lilac-soft); color: #3d2a85; font-size: 12.5px; padding: 6px var(--gutter); text-align: center; border-bottom: 1px solid var(--lilac-line); }
 .footer { border-top: 1px solid var(--line); padding: 40px 0; margin-top: 80px; color: var(--ink-3); font-size: 13px; }
