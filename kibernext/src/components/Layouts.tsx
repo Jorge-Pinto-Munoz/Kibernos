@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from './nav';
 import { Compass, Network, Users2, Bookmark, Sparkles, Heart, UserRound, Lock, GraduationCap, Menu, LogOut, LayoutDashboard, Users, Radar, Building2, KanbanSquare, Inbox, Upload, CalendarDays, ShieldCheck, Bell, X, ArrowLeftRight } from 'lucide-react';
 import { useAppState } from '../services/store';
 import { can, type Perm } from '../domain/permissions';
@@ -38,7 +39,7 @@ export function ClientLayout() {
   return <>
     <a className="skip" href="#main">Saltar al contenido</a><DemoBanner />
     <header className="hdr"><div className="container hdr-in">
-      <Link to="/" className="brand" aria-label="KiberNext, inicio"><span>Kibernum</span><span aria-hidden style={{ color: 'var(--line-strong)' }}>/</span><span>Kiber<span className="dot">Next</span></span></Link>
+      <Link to="/" className="brand" aria-label="Kibernum, inicio"><span>Kibernum</span></Link>
       <nav className={`nav${open ? ' open' : ''}`} aria-label="Principal" onClick={() => setOpen(false)}>
         {links.map(([to, l]) => <NavLink key={to} to={to}>{l}{to === '/selecciones' && nSel > 0 && <span className="badge-count">{nSel}</span>}</NavLink>)}
         <NavLink to="/concierge">Concierge</NavLink>
@@ -49,7 +50,7 @@ export function ClientLayout() {
     </div></header>
     <main id="main" tabIndex={-1}><Outlet /></main>
     <BottomNav label="Navegación principal" items={[{ to: '/explorar', label: 'Talento', icon: <Compass size={22} aria-hidden /> }, { to: '/capacidades', label: 'Mapa', icon: <Network size={22} aria-hidden /> }, { to: '/concierge', label: 'Concierge', icon: <Sparkles size={22} aria-hidden /> }, { to: '/equipo', label: 'Equipo', icon: <Users2 size={22} aria-hidden /> }, { to: '/selecciones', label: 'Selección', icon: <Bookmark size={22} aria-hidden />, badge: nSel }]} />
-    <footer className="footer"><div className="container row between"><div>KiberNext · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · todos los perfiles, empresas y cifras son ficticios.</div><div className="small">Cumplimiento de la Ley 19.628 / 21.719 sujeto a revisión jurídica y de seguridad corporativa.</div></div></footer>
+    <footer className="footer"><div className="container row between"><div>Kibernum · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · todos los perfiles, empresas y cifras son ficticios.</div><div className="small">Cumplimiento de la Ley 19.628 / 21.719 sujeto a revisión jurídica y de seguridad corporativa.</div></div></footer>
     <Toaster />
   </>;
 }
@@ -61,7 +62,7 @@ export function ProLayout() {
   return <>
     <a className="skip" href="#main">Saltar al contenido</a><DemoBanner />
     <header className="hdr"><div className="container hdr-in">
-      <Link to="/profesional" className="brand"><span>My Next Challenge</span><small>KiberNext</small></Link>
+      <Link to="/profesional" className="brand"><span>Kibernum</span><small>My Next Challenge</small></Link>
       <nav className="nav" aria-label="Portal del profesional">{links.map(([to, l]) => <NavLink end={to === '/profesional'} key={to} to={to}>{l}</NavLink>)}</nav>
       <div className="row" style={{ marginLeft: 'auto', gap: 8 }}>
         {unread > 0 && <button className="btn sm ghost" onClick={() => markNotificationsRead(s.session!.userId)} aria-label={`${unread} notificaciones sin leer. Marcar como leídas`}><Bell size={15} /><span className="badge-count">{unread}</span></button>}
@@ -94,16 +95,16 @@ export function AdminLayout() {
     <a className="skip" href="#main">Saltar al contenido</a>
     <div className="shell">
       <aside className={`side${open ? ' open' : ''}`} aria-label="Navegación del Control Center" onClick={() => setOpen(false)}>
-        <Link to="/control" className="brand" style={{ padding: '4px 12px 8px' }}><span>Kiber<span className="dot">Next</span></span><small>Control Center</small></Link>
+        <Link to="/control" className="brand" style={{ padding: '4px 12px 8px' }}><span>Kibernum</span><small>Control Center</small></Link>
         <div className="row" style={{ padding: '0 12px 6px' }}><span className="tag lilac">{ROLE_LABEL[role]}</span></div>
         {groups.map(g => <div key={g}><div className="grp">{g}</div>{visible.filter(i => i.grp === g).map(i => <NavLink end={i.to === '/control'} key={i.to} to={i.to}>{i.icon}{i.label}</NavLink>)}</div>)}
         <div className="grp">Sesión</div>
         <Link to="/acceso"><ArrowLeftRight size={16} />Cambiar de acceso</Link>
         <Link to="/explorar">Vista de cliente (previsualizar)</Link>
-        <a href="#salir" onClick={e => { e.preventDefault(); logout(); nav('/'); }}><LogOut size={16} />Cerrar sesión</a>
+        <button className="sidebtn" onClick={() => { logout(); nav('/'); }}><LogOut size={16} />Cerrar sesión</button>
       </aside>
       <div>
-        <div className="topbar-mob"><button className="btn ghost icon-btn" onClick={() => setOpen(true)} aria-label="Abrir menú"><Menu size={20} /></button><b>KiberNext Control Center</b></div>
+        <div className="topbar-mob"><button className="btn ghost icon-btn" onClick={() => setOpen(true)} aria-label="Abrir menú"><Menu size={20} /></button><b>Kibernum · Control Center</b></div>
         <div className="demo-banner" role="note">Prototipo con datos sintéticos · {s.session!.name} · <span className="long-only"> · Los permisos del prototipo se aplican en la capa de servicios del navegador; en producción, en backend y base de datos (RLS).</span>{unread > 0 && <> · <button className="btn sm ghost" onClick={() => markNotificationsRead(s.session!.userId)} aria-label={`${unread} notificaciones sin leer. Marcar como leídas`}>🔔 {unread} · marcar leídas</button></>}</div>
         <main id="main" tabIndex={-1} className="main"><Outlet /></main>
       </div>

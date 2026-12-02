@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../components/nav';
 import { Search, Plus, Check } from 'lucide-react';
 import { getState } from '../services/store';
 import { toClientView } from '../domain/clientView';
@@ -30,7 +30,7 @@ export default function DesignSystem() {
   const [live, setLive] = useState<string[]>([]);
   return <div style={{ background: '#e9e9e4', minHeight: '100vh' }}>
     <div className="container" style={{ padding: '32px var(--gutter) 64px' }}>
-      <div className="row between"><div><div className="eyebrow">KiberNext · Sistema de diseño v0.1</div><h1 className="h1">Fundamentos, componentes y pantallas</h1><p className="muted" style={{ maxWidth: 70 + 'ch', marginTop: 8 }}>Referencia para construir toda la herramienta. Los tokens están en <code>src/styles/app.css</code> y se pueden ajustar al sistema de marca oficial de Kibernum sin tocar los componentes.</p></div><Link className="btn" to="/">Volver a la app</Link></div>
+      <div className="row between"><div><div className="eyebrow">Kibernum · Sistema de diseño v0.1</div><h1 className="h1">Fundamentos, componentes y pantallas</h1><p className="muted" style={{ maxWidth: 70 + 'ch', marginTop: 8 }}>Referencia para construir toda la herramienta. Los tokens están en <code>src/styles/app.css</code> y se pueden ajustar al sistema de marca oficial de Kibernum sin tocar los componentes.</p></div><Link className="btn" to="/">Volver a la app</Link></div>
 
       <Board title="1 · Principios visuales"><div className="grid c4">{[['Personas primero', 'Lenguaje afirmativo; sin rankings, estrellas ni puntajes.'], ['Editorial y sereno', 'Mucho espacio en blanco, jerarquía clara, bordes finos.'], ['Explicable', 'Siempre mostramos por qué: evidencia, validado vs. autodeclarado.'], ['Accesible', 'WCAG 2.2 AA: contraste, foco visible, objetivos ≥ 32–40 px, reduce movimiento.']].map(([a, b]) => <div className="card flat" key={a}><b>{a}</b><p className="small muted" style={{ marginTop: 6 }}>{b}</p></div>)}</div></Board>
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { Check, HelpCircle, X as XIcon, Sparkles, BookmarkPlus } from 'lucide-react';
 import { concierge, createCollection, addToCollection, ValidationError } from '../../services/api';
 import { useAppState } from '../../services/store';

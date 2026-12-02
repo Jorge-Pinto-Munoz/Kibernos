@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { ArrowRight, Search, Compass, MessageSquareText, Users2, ShieldCheck, Handshake, Sparkles } from 'lucide-react';
 import { useAppState } from '../../services/store';
 import { publicIndicators } from '../../domain/metrics';
@@ -14,7 +15,7 @@ export default function Home() {
   const stats: [string, number | null, string][] = [['Profesionales participantes', ind.professionals, 'con perfil autorizado'], ['Capacidades tecnológicas', ind.capabilities, 'tecnologías y especialidades'], ['Familias de especialización', ind.families, 'del ecosistema'], ['Industrias con experiencia', ind.industries, 'con al menos 3 perfiles'], ['Oportunidades conectadas', ind.opportunities, 'abiertas o en curso']];
   return <>
     <div className="hero-wrap"><section className="container hero stack" style={{ '--gap': '24px' } as React.CSSProperties}>
-      <div className="eyebrow">KiberNext · Talent & Opportunity Platform</div>
+      <div className="eyebrow">Kibernum · Talent & Opportunity Platform</div>
       <h1 className="display">El talento<br />sigue avanzando.</h1>
       <p className="lead">Conectamos experiencia tecnológica con los próximos grandes desafíos de tu organización.</p>
       <form onSubmit={go} className="stack" style={{ '--gap': '10px' } as React.CSSProperties} role="search">

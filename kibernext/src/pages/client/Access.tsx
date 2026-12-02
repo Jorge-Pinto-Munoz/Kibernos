@@ -17,7 +17,7 @@ export default function Access() {
   const p = demoPersonas(); const [pro, setPro] = useState(p.professionals[0]?.id ?? ''); const [reset, setReset] = useState(false);
   const enter = (role: Role, ref?: string, dest?: string) => { const r = attempt(() => login(role, ref)); if (r.ok) nav(from && role === 'cliente' ? from : dest ?? '/'); };
   return <div className="container section stack" style={{ '--gap': '32px' } as React.CSSProperties}>
-    <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}><div className="eyebrow">Acceso privado</div><h1 className="h1">Elige cómo quieres recorrer KiberNext</h1>
+    <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}><div className="eyebrow">Acceso privado</div><h1 className="h1">Elige cómo quieres recorrer Kibernum</h1>
       <div className="alert warn" role="note"><ShieldAlert size={18} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><div><b>Autenticación simulada.</b> Este prototipo permite entrar con cualquier perfil para demostrar la experiencia. En producción el acceso será por invitación con autenticación segura (Supabase Auth / SSO corporativo), permisos por rol aplicados en backend y Row Level Security.</div></div>
       {s.session && <div className="alert info">Sesión activa: <b>{s.session.name}</b> ({ROLE_LABEL[s.session.role]}).</div>}
     </div>
@@ -28,7 +28,7 @@ export default function Access() {
     <section aria-labelledby="a-pro" className="stack"><h2 id="a-pro" className="h2">Experiencia profesional · My Next Challenge</h2>
       <div className="card row"><div className="field grow" style={{ minWidth: 220 }}><label htmlFor="pro-sel">Profesional (ficticio)</label><select id="pro-sel" className="select" value={pro} onChange={e => setPro(e.target.value)}>{p.professionals.map(x => <option key={x.id} value={x.id}>{x.code} · {x.name} · {x.status}</option>)}</select></div><button className="btn accent" onClick={() => enter('profesional', pro, '/profesional')}>Entrar al portal</button></div></section>
 
-    <section aria-labelledby="a-st" className="stack"><h2 id="a-st" className="h2">Centro de operaciones · KiberNext Control Center</h2>
+    <section aria-labelledby="a-st" className="stack"><h2 id="a-st" className="h2">Centro de operaciones · Kibernum Control Center</h2>
       <div className="grid auto">{p.staff.map(u => <button key={u.id} className="card hover" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => enter(u.role, u.id, '/control')}><div className="row between"><b>{ROLE_LABEL[u.role]}</b><span className="tag lilac">{u.name.replace(' (demo)', '')}</span></div><div className="small muted" style={{ marginTop: 6 }}>{STAFF_DESC[u.role]}</div></button>)}</div></section>
 
     <section className="card soft row between"><div><b>Datos de demostración</b><div className="small muted">Los cambios se guardan en este navegador (localStorage). Puedes volver al estado inicial cuando quieras.</div></div><button className="btn danger" onClick={() => setReset(true)}>Restablecer demo</button></section>

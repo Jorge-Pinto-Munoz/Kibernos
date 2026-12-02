@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { Plus, Trash2, Share2, Check, HelpCircle, Users } from 'lucide-react';
 import { listCollections, listTalent, createCollection, deleteCollection, removeFromCollection, setCollectionNote, shareCollection, unshareCollection, renameCollection, listMyRequests } from '../../services/api';
 import { useAppState } from '../../services/store';

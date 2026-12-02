@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { Network, ListTree } from 'lucide-react';
 import { listTalent } from '../../services/api';
 import { useAppState } from '../../services/store';

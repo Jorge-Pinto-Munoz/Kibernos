@@ -291,3 +291,6 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 }
 
 .stack > button.card, nav.stack > button { width: 100%; }
+
+.side .sidebtn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; background: none; border-radius: 10px; font-size: 14px; color: var(--ink-2); font-weight: 520; text-align: left; min-height: 44px; } .side .sidebtn:hover { background: var(--bg-sunk); }
+a[role="link"] { cursor: pointer; }

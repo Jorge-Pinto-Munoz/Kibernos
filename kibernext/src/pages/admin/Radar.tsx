@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { useAppState } from '../../services/store';
 import { computeAlerts, createOpportunity, linkProfessional, matchOpportunityInternal, inverseMatch, validateOpp, setOpportunityStatus, eligibleForMatching } from '../../services/api';
 import { USERS } from '../../data/seed';

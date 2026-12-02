@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { ArrowLeft, Bookmark, BookmarkCheck, FileText, Play, ShieldCheck, Lock } from 'lucide-react';
 import { getTalent, isSaved, toggleSaved, listCollections, addToCollection } from '../../services/api';
 import { useAppState } from '../../services/store';

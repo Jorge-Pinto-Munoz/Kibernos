@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { useAppState } from '../../services/store';
 import { computeMetrics } from '../../domain/metrics';
 import { computeAlerts } from '../../services/api';

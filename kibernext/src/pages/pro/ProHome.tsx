@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { Heart, MessageCircle, Eye } from 'lucide-react';
 import { useAppState } from '../../services/store';
 import { myOpportunities, myProfile, respondInterest, contactTeam } from '../../services/api';

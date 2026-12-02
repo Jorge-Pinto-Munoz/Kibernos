@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { Plus, RefreshCw, Trash2, Users2 } from 'lucide-react';
 import { listTalent } from '../../services/api';
 import { useAppState } from '../../services/store';

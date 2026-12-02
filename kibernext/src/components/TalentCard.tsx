@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from './nav';
 import { Bookmark, BookmarkCheck, Check, Handshake } from 'lucide-react';
 import type { ClientTalent } from '../domain/clientView';
 import type { MatchResult } from '../domain/matching';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../components/nav';
 import { useAppState } from '../../services/store';
 import { convertRequest, setRequestStatus } from '../../services/api';
 import { USERS } from '../../data/seed';
