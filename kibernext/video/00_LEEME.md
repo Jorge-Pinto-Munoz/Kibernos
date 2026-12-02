@@ -39,3 +39,8 @@ video/
 ## v7: celular con proporción iPhone
 - `node tools/grabar_celular.cjs _tmp/cel` graba la app a 390x797 (2x) con screencast de Chromium y marca los toques; `python3 tools/cuadros30.py` los pasa a 30 fps. Requiere la app en http://127.0.0.1:4173 (`npm run build && npx vite preview --port 4173`).
 - `build_motion.py` dibuja el celular (barra de estado, isla, inclinación 3D, flotación, zoom y ondas de toque) y arma `Kibernum-33s_vertical_v7.mp4`.
+
+## v1 minuto (un solo audio)
+1. `python3 tools/alinear_pausas.py audio/guion_completo_60s.mp3 guion_trozos_60.json` → `alineacion_completo.json` (usa las pausas del audio como anclas; debe haber 21 tramos de voz = 21 trozos de guion).
+2. `node tools/grabar_celular.cjs _tmp/cel && python3 tools/cuadros30.py` → grabaciones de la app a formato iPhone (filtro, descarga, equipo, etc.).
+3. `python3 build_motion.py` → `Kibernum-60s_vertical.mp4` (música `mapping_motion.json`). `build_motion_30s.py` es la versión anterior de 30 s.

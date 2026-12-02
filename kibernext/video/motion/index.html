@@ -18,7 +18,7 @@ b{font-weight:600}
 .h1{font-weight:600;font-size:112px;line-height:1.02;letter-spacing:-3px}
 .mask{overflow:hidden;display:block;height:1.12em;line-height:1.12}
 .mask>span{display:block}
-#e_labs,#a_labs{position:absolute;left:0;right:0;top:140px;height:90px;z-index:6}
+#e_labs,#a_labs,#s_labs,#f_labs,#w_labs,#q_labs{position:absolute;left:0;right:0;top:140px;height:90px;z-index:6}
 .lab{position:absolute;left:0;right:0;display:flex;justify-content:center;opacity:0}
 .lab .chip{font-size:40px;padding:16px 34px;background:#fff;border:2px solid #2c2c2b}
 #cam_dummy{}
@@ -60,6 +60,19 @@ b{font-weight:600}
  <div class="abs" id="e_bl1" style="left:-200px;top:520px;width:480px;height:480px;border-radius:50%;background:var(--lw)"></div>
  <div class="abs" id="e_bl2" style="left:820px;top:1100px;width:400px;height:400px;border-radius:50%;background:var(--wash)"></div>
  <div class="phone" data-p="e"></div><div id="e_labs"></div></div>
+<div class="sc" id="filt"><div class="bg" style="background:var(--soft)"></div>
+ <div class="abs" id="f_bl1" style="left:-200px;top:520px;width:480px;height:480px;border-radius:50%;background:var(--lw)"></div>
+ <div class="abs" id="f_bl2" style="left:820px;top:1100px;width:400px;height:400px;border-radius:50%;background:var(--wash)"></div>
+ <div class="phone" data-p="f"></div><div id="f_labs"></div></div>
+<div class="sc" id="dwn"><div class="bg" style="background:#fff"></div>
+ <div class="abs" id="w_bl1" style="left:780px;top:380px;width:480px;height:480px;border-radius:50%;background:var(--wash)"></div>
+ <div class="abs" id="w_bl2" style="left:-220px;top:1100px;width:400px;height:400px;border-radius:50%;background:var(--lw)"></div>
+ <div class="phone" data-p="w"></div><div id="w_labs"></div></div>
+<div class="sc" id="squad"><div class="bg" style="background:var(--soft)"></div>
+ <div class="abs" id="q_bl1" style="left:-200px;top:520px;width:480px;height:480px;border-radius:50%;background:var(--wash)"></div>
+ <div class="abs" id="q_bl2" style="left:820px;top:1100px;width:400px;height:400px;border-radius:50%;background:var(--lw)"></div>
+ <div class="phone" data-p="q"></div><div id="q_labs"></div></div>
+
 <div class="sc" id="sel"><div class="bg" style="background:#fff"></div>
  <div class="abs" id="s_bl1" style="left:780px;top:380px;width:520px;height:520px;border-radius:50%;background:var(--lw)"></div>
  <div class="abs" id="s_bl2" style="left:-220px;top:1100px;width:440px;height:440px;border-radius:50%;background:var(--wash)"></div>
@@ -74,6 +87,7 @@ b{font-weight:600}
  <div class="abs" style="left:60px;top:170px;width:960px;color:#fff;font-weight:600;font-size:76px;line-height:1.08;letter-spacing:-2px" id="d_title">Descuento de lanzamiento</div>
  <div class="abs" style="left:60px;top:370px;width:960px;color:#c2c2c2;font-size:36px" id="d_sub">Primer mes, según talentos que llevas</div>
  <div id="d_tiers"></div>
+ <div class="abs chip g" id="d_chip2" style="left:60px;top:1350px;font-size:34px;padding:16px 30px;background:transparent;border-color:#b9d4b0;color:#fff">Con 3 o más talentos · permanencia mínima de 6 meses</div>
  <div class="abs chip g" id="d_chip" style="left:60px;top:1260px;font-size:40px;padding:18px 34px;background:#b9d4b0;border-color:#b9d4b0;color:#2c2c2b">Primer mes · hasta 70 %</div>
 </div>
 
@@ -137,16 +151,15 @@ techs.forEach((t,i)=>{const d=document.createElement('div');d.className='abs chi
 // ---- escenas
 const SC={};
 SC.hero=lt=>{
- document.querySelectorAll('.hw').forEach((e,i)=>S(e,{y:(1-eo(pr(lt,.1+i*.14,.7+i*.14)))*130}));
+ const mn=CUE.min,sem=CUE.sem,tal=CUE.talento;
+ document.querySelectorAll('.hw').forEach((e,i)=>S(e,{y:(1-eo(pr(lt,tal-.1+i*.45,tal+.5+i*.45)))*130}));
  S($('h_blob'),{s:.6+.4*eo(pr(lt,0,1.6)),o:eo(pr(lt,0,1))});
- $('h_minbg').style.transform=`scaleX(${eio(pr(lt,1.42,2.1))})`;S($('h_min'),{y:(1-eo(pr(lt,1.34,2)))*40,o:pr(lt,1.34,1.8)});
- // semanas que se tachan
- document.querySelectorAll('.wk').forEach((e,i)=>{const a=.7+i*.18;const x=pr(lt,2.5+i*.1,2.9+i*.1);S(e,{y:(1-eo(pr(lt,a,a+.4)))*60,o:pr(lt,a,a+.3)*(1-.75*x),s:1-.08*x});e.style.textDecoration=x>.5?'line-through':'none'});
- // cronómetro que se llena rápido
- const p=eio(pr(lt,2.7,3.7));$('h_arc').setAttribute('stroke-dashoffset',1131*(1-p));
+ $('h_minbg').style.transform=`scaleX(${eio(pr(lt,mn-.4,mn+.2))})`;S($('h_min'),{y:(1-eo(pr(lt,mn-.5,mn+.1)))*40,o:pr(lt,mn-.5,mn-.1)});
+ document.querySelectorAll('.wk').forEach((e,i)=>{const a=tal+1.2+i*.25;const x=pr(lt,sem+i*.08,sem+.4+i*.08);S(e,{y:(1-eo(pr(lt,a,a+.4)))*60,o:pr(lt,a,a+.3)*(1-.75*x),s:1-.08*x});e.style.textDecoration=x>.5?'line-through':'none'});
+ const p=eio(pr(lt,mn,mn+1.4));$('h_arc').setAttribute('stroke-dashoffset',1131*(1-p));
  const sec=Math.round(p*5*60);$('h_num').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
- S($('h_ring'),{s:.6+.4*eb(pr(lt,2.4,3.1)),o:pr(lt,2.4,2.7)});
- const ch=document.querySelectorAll('#h_chips .chip');ch.forEach((e,i)=>S(e,{y:(1-eb(pr(lt,3.0+i*.08,3.6+i*.08)))*90+Math.sin(lt*2.2+i)*8,o:pr(lt,3.0+i*.08,3.3+i*.08)}));
+ S($('h_ring'),{s:.6+.4*eb(pr(lt,mn-.3,mn+.3)),o:pr(lt,mn-.3,mn)});
+ const ch=document.querySelectorAll('#h_chips .chip');ch.forEach((e,i)=>S(e,{y:(1-eb(pr(lt,mn+.9+i*.1,mn+1.5+i*.1)))*90+Math.sin(lt*2.2+i)*8,o:pr(lt,mn+.9+i*.1,mn+1.2+i*.1)*(1-pr(lt,CUE.dur-.5,CUE.dur))}));
 };
 SC.expl=lt=>{
  const val=CUE.val,proy=CUE.proy,d=CUE.dur,m=TL.clips.expl.marks,T=m;
@@ -157,6 +170,34 @@ SC.expl=lt=>{
  rig('e',lt,d,'expl',[[0,T.inicio.t+.15],[.55,T.inicio.t+.15],[1.0,T.tap.t-.25],[val-.35,T.tap.t-.25],[val-.1,T.tap.t+.1],[val+.2,T.perfil.t+.3],[val+.65,T.adn.t+.2],[proy-.3,T.adn.t+.2],[proy+.25,T.proy.t],[d,T.proy.t]],
   [[0,1,195,400],[.6,1,195,400],[1.0,1.25,195,380],[val-.4,1.25,195,380],[val+.15,1.15,195,300],[val+.65,1.42,195,215],[proy-.3,1.42,195,215],[proy+.3,1.32,195,300],[d,1.32,195,300]],
   [[val-.12,T.tap.x,T.tap.y]]);
+};
+SC.filt=lt=>{
+ const T=TL.clips.filt.marks,d=CUE.dur,tec=CUE.tec,tv=CUE.tval,pj=CUE.proy,dp=CUE.disp;
+ mkLabs('f_labs',[{h:'Filtra por tecnología',a:.3,b:tv-.2,c:''},{h:'✓ Tecnologías validadas',a:tv-.2,b:pj-.1,c:'g'},{h:'✓ Proyectos terminados',a:pj-.1,b:dp-.1,c:'g'},{h:'✓ Disponibilidad al día',a:dp-.1,b:99,c:'l'}]);
+ S($('f_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30});S($('f_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
+ labs('f_labs',lt);
+ const a1=tec+.15,a2=tec+.9,a3=tec+1.7;
+ rig('f',lt,d,'filt',[[0,T.inicio.t+.2],[a1-.2,T.inicio.t+.2],[a1,T.tapFiltros.t+.02],[a1+.5,T.panel.t+.2],[a2,T.tapJava.t],[a3-.1,T.tapVer.t],[a3+.5,T.card.t+.35],[d,T.card.t+.35]],
+  [[0,1,195,400],[a1-.3,1,195,400],[a1+.1,1.2,195,T.tapFiltros.y],[a1+.7,1.25,195,520],[a3,1.2,195,520],[a3+.8,1.15,195,330],[tv-.3,1.15,195,330],[tv+.2,1.45,195,T.chips.y],[pj+.2,1.45,195,T.chips.y+60],[dp-.3,1.45,195,T.disp.y],[d,1.45,195,T.disp.y]],
+  [[a1,T.tapFiltros.x,T.tapFiltros.y],[a2,T.tapJava.x,T.tapJava.y],[a3-.05,T.tapVer.x,T.tapVer.y]]);
+};
+SC.dwn=lt=>{
+ const T=TL.clips.dwn.marks,d=CUE.dur,ds=CUE.desc,rs=CUE.res,cv=CUE.cv,cp=CUE.comp;
+ mkLabs('w_labs',[{h:'Descarga su información',a:.3,b:rs-.2,c:''},{h:'✓ Resumen en PDF',a:rs-.2,b:cv-.1,c:'g'},{h:'✓ CVs listos',a:cv-.1,b:cp-.1,c:'g'},{h:'✓ Compártelo con tu equipo',a:cp-.1,b:99,c:'l'}]);
+ S($('w_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30});S($('w_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
+ labs('w_labs',lt);
+ rig('w',lt,d,'dwn',[[0,T.tray.t-.1],[ds+.1,T.tray.t-.1],[ds+.45,T.tapDesc.t],[ds+.9,T.sel.t+.3],[rs-.5,T.panel.t+.2],[d,T.panel.t+.2]],
+  [[0,1,195,400],[.5,1.15,195,620],[ds+.3,1.2,T.tapDesc.x,T.tapDesc.y],[ds+.9,1,195,400],[rs-.4,1.38,195,T.resumen.y],[cv-.2,1.38,195,T.cvs.y+20],[cp-.2,1.38,195,T.share.y-40],[d,1.38,195,T.share.y-40]],
+  [[ds+.4,T.tapDesc.x,T.tapDesc.y],[rs,T.resumen.x,T.resumen.y],[cv,T.cvs.x,T.cvs.y],[cp,T.share.x,T.share.y]]);
+};
+SC.squad=lt=>{
+ const T=TL.clips.squad.marks,d=CUE.dur,ms=CUE.mas,ar=CUE.arma,pf=CUE.perf;
+ mkLabs('q_labs',[{h:'¿Más de una persona?',a:.3,b:ar-.1,c:''},{h:'Arma tu equipo',a:ar-.1,b:99,c:'g'}]);
+ S($('q_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30});S($('q_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
+ labs('q_labs',lt);
+ rig('q',lt,d,'squad',[[0,T.inicio.t+.3],[ar-.3,T.inicio.t+.3],[ar-.05,T.tapSquad.t],[ar+.4,T.abierto.t+.3],[pf+.3,T.roles.t],[d,T.roles.t+.5]],
+  [[0,1,195,400],[ms,1.15,195,500],[ar-.3,1.25,195,T.tapSquad.y],[ar+.5,1.25,195,330],[pf+.2,1.3,195,400],[d,1.3,195,400]],
+  [[ar-.1,T.tapSquad.x,T.tapSquad.y]]);
 };
 SC.sel=lt=>{
  const c1=CUE.tag,c2=CUE.fav,d=CUE.dur,T=TL.clips.sel.marks;
@@ -169,22 +210,23 @@ SC.sel=lt=>{
   [[.75,T.tap1.x,T.tap1.y],[1.85,T.tap2.x,T.tap2.y],[2.5,T.tap3.x,T.tap3.y],[2.8,T.cmp.x,T.cmp.y]]);
 };
 SC.age=lt=>{
- const e=CUE.entrev,mm=CUE.min,f=CUE.facil,d=CUE.dur,T=TL.clips.age.marks;
- mkLabs('a_labs',[{h:'Agenda tu entrevista',a:.35,b:e+.2,c:''},{h:'Bloques de 30 min · 2 opciones',a:e+.2,b:mm,c:'g'},{h:'Así de fácil',a:mm,b:f,c:'g'},{h:'✓ Invitación por Microsoft Teams',a:f,b:99,c:'l'}]);
+ const T=TL.clips.age.marks,d=CUE.dur,ag=CUE.ag,mn=CUE.mn,fa=CUE.fa,sn=CUE.sn,cf=CUE.cf,iv=CUE.iv,tm=CUE.tm;
+ mkLabs('a_labs',[{h:'Agenda tu entrevista',a:.3,b:mn-1.2,c:''},{h:'Bloques de 30 min · 2 opciones',a:mn-1.2,b:mn+.7,c:'g'},{h:'Así de fácil',a:mn+.7,b:fa+.1,c:'g'},{h:'✓ Solicitud enviada',a:fa+.1,b:cf-.05,c:'g'},{h:'Te confirmamos un horario',a:cf,b:iv-.1,c:''},{h:'✓ Invitación por Microsoft Teams',a:iv-.1,b:99,c:'l'}]);
  S($('a_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30});S($('a_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
  labs('a_labs',lt);
- rig('a',lt,d,'age',[[0,T.inicio.t+.05],[.9,T.inicio.t+.05],[1.15,T.tap.t],[1.5,T.modal.t],[e+.9,T.modal.t+.3],[e+1.2,T.opc1.t],[mm-.1,T.opc1.t+.1],[mm+.3,T.opc2.t],[mm+.6,T.opc2.t+.05],[mm+.75,T.submit.t],[f-.1,T.listo.t],[d,T.listo.t+.3]],
-  [[0,1,195,400],[.8,1,195,400],[1.2,1.3,195,T.tap.y],[1.6,1.25,195,260],[e+.9,1.25,195,260],[e+1.3,1.3,195,470],[mm+.6,1.3,195,470],[mm+.8,1.25,195,640],[f-.1,1.3,195,520],[d,1.3,195,520]],
-  [[1.1,T.tap.x,T.tap.y],[mm+.7,T.submit.x,T.submit.y]]);
+ rig('a',lt,d,'age',[[0,T.inicio.t+.05],[ag-.1,T.inicio.t+.05],[ag+.25,T.tap.t],[ag+.7,T.modal.t],[mn-1.5,T.modal.t+.3],[mn-1.1,T.opc1.t],[mn-.75,T.opc1.t+.1],[mn-.3,T.opc2.t],[fa-.95,T.opc2.t+.05],[fa-.7,T.submit.t],[fa-.2,T.listo.t],[d,T.listo.t+.1]],
+  [[0,1,195,400],[ag-.1,1,195,400],[ag+.3,1.25,195,T.tap.y],[ag+.8,1.25,195,260],[mn-1.2,1.3,195,470],[mn,1.3,195,470],[fa-.9,1.25,195,640],[fa-.2,1.3,195,380],[sn+.9,1.3,195,380],[cf+.2,1.4,195,480],[iv,1.4,195,600],[d,1.4,195,600]],
+  [[ag+.25,T.tap.x,T.tap.y],[fa-.75,T.submit.x,T.submit.y]]);
 };
 SC.dis=lt=>{
- const st=[.35,.8,CUE.set-.35], cs=[.35,.8,CUE.set];
+ const st=[CUE.lanz,CUE.lanz+.7,CUE.set-.35], cs=[CUE.lanz,CUE.lanz+.7,CUE.set];
  S($('d_title'),{y:(1-eo(pr(lt,0,.4)))*60,o:pr(lt,0,.3)});S($('d_sub'),{o:pr(lt,.2,.5)});
  document.querySelectorAll('#d_tiers>div').forEach((d,i)=>{const p=eo(pr(lt,cs[i],cs[i]+.7));
   S(d,{y:(1-eo(pr(lt,st[i],st[i]+.4)))*80,o:pr(lt,st[i],st[i]+.25)});
   d.querySelector('.pct').textContent=Math.round(d.dataset.p*p)+'%';d.querySelector('.fill').style.transform=`scaleX(${p})`;
   if(i==2){const on=lt>CUE.set+.6;d.style.borderColor=on?'#b9d4b0':'#474747';d.style.background=on?'rgba(185,212,176,.12)':'transparent';S(d,{y:(1-eo(pr(lt,st[i],st[i]+.4)))*80,o:pr(lt,st[i],st[i]+.25),s:1+.03*Math.sin(Math.PI*pr(lt,CUE.set+.5,CUE.set+1.0))})}});
  S($('d_chip'),{y:(1-eb(pr(lt,CUE.prim,CUE.prim+.4)))*50,o:pr(lt,CUE.prim,CUE.prim+.2)});
+ S($('d_chip2'),{y:(1-eb(pr(lt,CUE.segun,CUE.segun+.4)))*50,o:pr(lt,CUE.segun,CUE.segun+.2)});
 };
 SC.end=lt=>{
  const l1=$('n_l1');if(!l1.children.length){l1.innerHTML=['Talento que','ya demostró','resultados.'].map(x=>`<span class="mask" style="font-weight:600;font-size:104px;letter-spacing:-3px"><span class="ew">${x}</span></span>`).join('')}
@@ -202,7 +244,7 @@ async function setT(t){
  const order=['hero','expl','sel','age','dis','end'];
  TL.scenes.forEach(s=>{const el=$(s.id);const lt=t-s.start;const fin=eio(pr(t,s.start-.4,s.start+.2)),fout=1-eio(pr(t,s.end-.1,s.end+.45));
   const vis=t>=s.start-.4&&t<s.end+.5;el.style.display=vis?'block':'none';
-  if(vis){el.style.opacity=Math.min(fin,fout<1&&s.id!='end'?fout:1);el.style.zIndex=t<s.end?2:1;CUE=(TL.cues&&TL.cues[s.id])||{};SC[s.id](Math.max(0,lt*(s.id=='hero'?1.35:1)))}});
+  if(vis){el.style.opacity=Math.min(fin,fout<1&&s.id!='end'?fout:1);el.style.zIndex=t<s.end?2:1;CUE=(TL.cues&&TL.cues[s.id])||{};SC[s.id](Math.max(0,lt))}});
  // subtítulos
  const cap=$('cap');let cur=null;TL.caps.forEach(c=>{if(t>=c.start&&t<c.end+.1)cur=c});
  if(!cur){cap.style.opacity=0}else{

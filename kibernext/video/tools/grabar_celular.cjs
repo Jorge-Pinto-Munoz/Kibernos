@@ -20,6 +20,21 @@ const scenes = {
     await p.fill('#d0', wd(1)); await sleep(350); await p.selectOption('#t0', '10:00'); await sleep(450); M('opc1'); await p.fill('#d1', wd(2)); await sleep(350); await p.selectOption('#t1', '15:30'); await sleep(450); M('opc2');
     await p.fill('#cn', 'Camila Rojas'); await p.fill('#co', 'Empresa Cliente'); await p.fill('#ce', 'camila@empresacliente.cl'); await sleep(450);
     const s = p.getByRole('button', { name: 'Solicitar entrevista' }); await M('submit', s); await s.click(); await sleep(900); M('listo'); await sleep(1500); },
+  filt: async (p, M) => { await p.goto(B + '/explorar'); await sleep(900); M('inicio');
+    const f = p.locator('main').getByRole('button', { name: /Filtros/ }).first(); await M('tapFiltros', f); await f.click(); await sleep(900); M('panel');
+    await p.getByPlaceholder('Buscar tecnología').fill('Jav'); await sleep(600);
+    const j = p.locator('aside').getByRole('button', { name: /^Java/ }).first(); await M('tapJava', j); await j.click(); await sleep(600);
+    const v = p.locator('aside .btn.primary').first(); await M('tapVer', v); await v.click(); await sleep(900); M('lista');
+    await p.evaluate(() => scrollTo({ top: 330, behavior: 'smooth' })); await sleep(1100); M('card');
+    await M('chips', p.getByText('Spring Boot', { exact: true }).first()); await M('disp', p.getByText(/Disponibilidad inmediata/).first()); await sleep(1300); M('fin'); },
+  dwn: async (p, M) => { await p.goto(B + '/explorar?tech=Java'); await sleep(800); await p.evaluate(() => scrollTo(0, 330)); await sleep(500); M('inicio');
+    const b = p.getByRole('button', { name: /^Seleccionar:/ }).first(); await b.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(300); await M('tapSel', b); await b.click(); await sleep(900); M('tray');
+    const d = p.locator('.tray').getByRole('link', { name: /Descargar/ }); await M('tapDesc', d); await d.click(); await sleep(900); M('sel');
+    await p.getByText('Llévate tu selección').evaluate(e => { const y = e.getBoundingClientRect().top + scrollY - 90; scrollTo({ top: y, behavior: 'smooth' }); }); await sleep(1100); M('panel');
+    await M('resumen', p.getByText('Hoja resumen (PDF)')); await M('cvs', p.getByText(/Descargar CVs/)); await M('share', p.getByText('WhatsApp')); await sleep(1500); M('fin'); },
+  squad: async (p, M) => { await p.goto(B + '/equipo'); await sleep(900); M('inicio');
+    const c = p.locator('main button').first(); await M('tapSquad', c); await c.click(); await sleep(1000); M('abierto');
+    await p.evaluate(() => scrollTo({ top: 760, behavior: 'smooth' })); await sleep(1100); M('roles'); await sleep(1300); await p.evaluate(() => scrollTo({ top: 1250, behavior: 'smooth' })); await sleep(1100); M('fin'); },
   hero: async (p, M) => { await p.goto(B + '/'); await sleep(1200); M('inicio'); await scroll(p, 420, 1400); await sleep(500); M('fin'); },
 };
 (async () => { const br = await chromium.launch();

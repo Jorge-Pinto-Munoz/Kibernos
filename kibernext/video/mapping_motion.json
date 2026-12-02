@@ -4,5 +4,7 @@
  "musica_db": -9,
  "hero_sin_voz": 3.4,
  "gap": 0.05,
- "cierre": 1.6
+ "cierre": 1.6,
+ "audio_offset": 0.3,
+ "total": 60.0
 }
