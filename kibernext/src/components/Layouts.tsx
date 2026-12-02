@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { Link, NavLink } from './nav';
 import { Compass, Network, Users2, Bookmark, Sparkles, Heart, UserRound, Lock, GraduationCap, Menu, LogOut, LayoutDashboard, Users, Radar, Building2, KanbanSquare, Inbox, Upload, CalendarDays, ShieldCheck, Bell, X, ArrowLeftRight } from 'lucide-react';
 import { useAppState } from '../services/store';
@@ -8,8 +8,9 @@ import { ROLE_LABEL } from '../domain/types';
 import { logout, markNotificationsRead } from '../services/api';
 import { Toaster, NotImplemented } from './ui';
 import { useVisitor } from '../services/visitor';
-import { PackageOpen } from 'lucide-react';
+import { PackageOpen, CalendarCheck } from 'lucide-react';
 import { ContactModal } from './ContactModal';
+import { ScheduleModal } from './ScheduleModal';
 
 export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
   const s = useAppState(); const loc = useLocation();
@@ -19,10 +20,10 @@ export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
 }
 
 const DemoBanner = () => <div className="demo-banner" role="note">Prototipo con <b>datos sintéticos</b><span className="long-only"> · Autenticación simulada: no apto para datos reales hasta contar con backend, RLS y revisión jurídica y de seguridad.</span><span className="short-only"> · acceso simulado</span></div>;
-function SelectionBar() {
+function SelectionBar({ onSchedule }: { onSchedule: () => void }) {
   const vis = useVisitor(); const loc = useLocation(); const n = vis.shortlist.length;
   if (!n || ['/mi-seleccion', '/comparar'].includes(loc.pathname)) return null;
-  return <div className="selbar no-print" role="region" aria-label="Selección de talento"><span><b>{n}</b> perfil{n > 1 ? 'es' : ''} seleccionado{n > 1 ? 's' : ''}</span><div className="row" style={{ gap: 8, marginLeft: 'auto' }}>{n > 1 && <Link className="btn sm" to="/comparar">Comparar</Link>}<Link className="btn sm primary" to="/mi-seleccion"><PackageOpen />Descargar información</Link></div></div>;
+  return <div className="selbar no-print" role="region" aria-label="Selección de talento"><span><b>{n}</b> perfil{n > 1 ? 'es' : ''} seleccionado{n > 1 ? 's' : ''}</span><div className="row" style={{ gap: 8, marginLeft: 'auto' }}>{n > 1 && <Link className="btn sm" to="/comparar">Comparar</Link>}<Link className="btn sm" to="/mi-seleccion"><PackageOpen />Descargar</Link><button className="btn sm primary" onClick={onSchedule}><CalendarCheck />Agendar entrevista</button></div></div>;
 }
 function BottomNav({ items, label }: { items: { to: string; label: string; icon: ReactNode; end?: boolean; badge?: number }[]; label: string }) {
   return <nav className="bnav" aria-label={label}>{items.map(i => <NavLink key={i.to} to={i.to} end={i.end}>{i.icon}<span>{i.label}</span>{!!i.badge && <span className="badge-count">{i.badge}</span>}</NavLink>)}</nav>;
@@ -40,7 +41,7 @@ function SessionMenu() {
 }
 
 export function ClientLayout() {
-  const [open, setOpen] = useState(false); const [talk, setTalk] = useState(false);
+  const [open, setOpen] = useState(false); const [talk, setTalk] = useState(false); const [sched, setSched] = useState(false); const viewing = useMatch('/talento/:id')?.params.id;
   const s = useAppState(); const vis = useVisitor(); const nSel = vis.shortlist.length;
   const links: [string, string][] = [['/explorar', 'Perfiles'], ['/capacidades', 'Mapa de capacidades'], ['/equipo', 'Armar un equipo'], ['/mi-seleccion', 'Mi selección']];
   return <>
@@ -50,16 +51,17 @@ export function ClientLayout() {
       <nav className={`nav${open ? ' open' : ''}`} aria-label="Principal" onClick={() => setOpen(false)}>
         {links.map(([to, l]) => <NavLink key={to} to={to}>{l}{to === '/mi-seleccion' && nSel > 0 && <span className="badge-count">{nSel}</span>}</NavLink>)}
         <NavLink to="/concierge">Cuéntanos tu desafío</NavLink>
-        <button className="navbtn" onClick={() => setTalk(true)}>Contactar a Kibernum</button>
+        <button className="navbtn" onClick={() => setSched(true)}>Agendar entrevista</button><button className="navbtn" onClick={() => setTalk(true)}>Contactar a Kibernum</button>
       </nav>
-      <div className="hdr-actions row" style={{ marginLeft: 'auto', gap: 8 }}>{s.session && <SessionMenu />}<button className="btn sm primary" onClick={() => setTalk(true)}>Contactar a Kibernum</button></div>
+      <div className="hdr-actions row" style={{ marginLeft: 'auto', gap: 8 }}>{s.session && <SessionMenu />}<button className="btn sm primary" onClick={() => setSched(true)}>Agendar entrevista</button></div>
       <button className="btn ghost icon-btn burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
     </div></header>
     <main id="main" tabIndex={-1}><Outlet /></main>
-    <SelectionBar />
+    <SelectionBar onSchedule={() => setSched(true)} />
     <BottomNav label="Navegación principal" items={[{ to: '/explorar', label: 'Perfiles', icon: <Compass size={22} aria-hidden /> }, { to: '/concierge', label: 'Mi desafío', icon: <Sparkles size={22} aria-hidden /> }, { to: '/equipo', label: 'Equipo', icon: <Users2 size={22} aria-hidden /> }, { to: '/mi-seleccion', label: 'Selección', icon: <Bookmark size={22} aria-hidden />, badge: nSel }]} />
     <footer className="footer"><div className="container row between"><div>Kibernum · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · perfiles, empresas y cifras ficticios.</div><div className="small row" style={{ gap: 14 }}><Link to="/acceso" className="tlink">Acceso equipo Kibernum</Link><Link to="/diseno" className="tlink">Sistema de diseño</Link></div></div></footer>
     {talk && <ContactModal onClose={() => setTalk(false)} />}
+    {sched && <ScheduleModal preselect={viewing ? [viewing] : undefined} onClose={() => setSched(false)} />}
     <Toaster />
   </>;
 }

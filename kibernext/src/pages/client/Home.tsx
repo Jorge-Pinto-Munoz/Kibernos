@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from '../../components/nav';
-import { ArrowRight, Search, ShieldCheck, Handshake, Layers, GitCompareArrows, FileSpreadsheet, MessageCircle } from 'lucide-react';
+import { CalendarCheck, ArrowRight, Search, ShieldCheck, Handshake, Layers, GitCompareArrows, FileSpreadsheet, MessageCircle } from 'lucide-react';
 import { useAppState } from '../../services/store';
 import { publicIndicators } from '../../domain/metrics';
 import { exploreTalent } from '../../services/api';
@@ -11,11 +11,12 @@ import { useVisitor, toggleShortlist } from '../../services/visitor';
 import { summarizePlan } from '../../domain/commercial';
 import { toast } from '../../components/ui';
 import { ContactModal } from '../../components/ContactModal';
+import { ScheduleModal } from '../../components/ScheduleModal';
 
 const PLACEHOLDERS = ['Necesito modernizar una plataforma bancaria.', 'Busco especialistas en Java y Spring Boot.', 'Quiero automatizar mis procesos de QA.', 'Necesito fortalecer mi equipo de datos.', 'Quiero construir un equipo de desarrollo.'];
 
 export default function Home() {
-  const s = useAppState(); const vis = useVisitor(); const nav = useNavigate(); const [q, setQ] = useState(''); const [i, setI] = useState(0); const [fam, setFam] = useState<string>(''); const [months, setMonths] = useState(vis.months); const [talk, setTalk] = useState(false);
+  const s = useAppState(); const vis = useVisitor(); const nav = useNavigate(); const [q, setQ] = useState(''); const [i, setI] = useState(0); const [fam, setFam] = useState<string>(''); const [months, setMonths] = useState(vis.months); const [talk, setTalk] = useState(false); const [sched, setSched] = useState(false);
   useEffect(() => { const t = setInterval(() => setI(x => (x + 1) % PLACEHOLDERS.length), 3200); return () => clearInterval(t); }, []);
   const ind = publicIndicators(s); const plan = s.settings.plan; const ps = summarizePlan(plan, months);
   const all = useMemo(() => exploreTalent(EMPTY_FILTERS), [s.professionals]); // eslint-disable-line
@@ -29,7 +30,7 @@ export default function Home() {
       <div className="eyebrow">Kibernum · Talento tecnológico</div>
       <h1 className="display">El talento<br />sigue <span className="hl">avanzando.</span></h1>
       <p className="lead">Perfiles tecnológicos con experiencia real y validada, listos para tu próximo desafío. Explóralos, compáralos y arma tu equipo en minutos, sin crear una cuenta ni dejar tus datos.</p>
-      <div className="btns cta"><Link to="/explorar" className="btn lg primary">Explorar perfiles disponibles <ArrowRight size={18} /></Link><button className="btn lg" onClick={() => setTalk(true)}><MessageCircle size={18} />Contactar a Kibernum</button></div>
+      <div className="btns cta"><Link to="/explorar" className="btn lg primary">Explorar perfiles disponibles <ArrowRight size={18} /></Link><button className="btn lg" onClick={() => setSched(true)}><CalendarCheck size={18} />Agendar entrevista</button></div>
       <form onSubmit={go} className="stack" style={{ '--gap': '8px', marginTop: 6 } as React.CSSProperties} role="search">
         <label htmlFor="hero-q" className="label">¿Qué quieres construir hoy?</label>
         <div className="searchbar"><Search size={20} aria-hidden style={{ alignSelf: 'center', marginLeft: 8, color: 'var(--ink-3)' }} /><input id="hero-q" value={q} onChange={e => setQ(e.target.value)} placeholder={PLACEHOLDERS[i]} autoComplete="off" /><button className="btn primary" type="submit">Descubrir <ArrowRight size={16} /></button></div>
@@ -69,10 +70,11 @@ export default function Home() {
     <section className="container section" aria-labelledby="how" style={{ paddingTop: 0 }}>
       <h2 id="how" className="h1" style={{ marginBottom: 16 }}>Tan simple como 1, 2, 3</h2>
       <div className="grid c3 one-m" style={{ '--gap': '14px' } as React.CSSProperties}>
-        {[[GitCompareArrows, '1 · Explora y compara', 'Filtra por tecnología, seniority o industria y compara perfiles del mismo estilo lado a lado.'], [FileSpreadsheet, '2 · Selecciona y descarga', 'Elige los perfiles que te gusten y descarga la hoja resumen y sus CV. Compártelo por WhatsApp o correo.'], [MessageCircle, '3 · Entrega tu código', 'Generas un código de selección y lo compartes con Kibernum. Nosotros validamos disponibilidad y coordinamos todo.']].map(([Ic, t, d]) => { const I = Ic as typeof Search; return <div className="card flat stack" style={{ '--gap': '8px' } as React.CSSProperties} key={String(t)}><I size={22} aria-hidden style={{ color: 'var(--ok)' }} /><h3 className="h3">{String(t)}</h3><p className="muted">{String(d)}</p></div>; })}
+        {[[GitCompareArrows, '1 · Explora y compara', 'Filtra por tecnología, seniority o industria y compara perfiles del mismo estilo lado a lado.'], [FileSpreadsheet, '2 · Selecciona y descarga', 'Elige los perfiles que te gusten y descarga la hoja resumen y sus CV. Compártelo por WhatsApp o correo.'], [CalendarCheck, '3 · Agenda tu cita', 'Elige a quién entrevistar y propón dos horarios. Kibernum consulta a los profesionales y te confirma uno.']].map(([Ic, t, d]) => { const I = Ic as typeof Search; return <div className="card flat stack" style={{ '--gap': '8px' } as React.CSSProperties} key={String(t)}><I size={22} aria-hidden style={{ color: 'var(--ok)' }} /><h3 className="h3">{String(t)}</h3><p className="muted">{String(d)}</p></div>; })}
       </div>
       <p style={{ textAlign: 'center', marginTop: 28 }}><Link className="btn lg primary" to="/explorar">Ver perfiles disponibles <ArrowRight size={18} /></Link></p>
     </section>
     {talk && <ContactModal onClose={() => setTalk(false)} />}
+    {sched && <ScheduleModal onClose={() => setSched(false)} />}
   </>;
 }

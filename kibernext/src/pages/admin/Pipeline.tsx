@@ -15,7 +15,7 @@ export default function Pipeline() {
   const apps = useMemo(() => s.applications.filter(a => (!oppF || a.opportunityId === oppF) && (!ownF || a.owner === ownF)), [s.applications, oppF, ownF]);
   const pro = (id: string) => s.professionals.find(p => p.id === id)!; const opp = (id: string) => s.opportunities.find(o => o.id === id)!; const co = (id: string) => s.companies.find(c => c.id === opp(id).companyId)?.name ?? '';
   const who = (id: string) => USERS.find(u => u.id === id)?.name.replace(' (demo)', '') ?? id;
-  const label = (a: Application) => { const p = pro(a.professionalId); return named ? `${p.code} · ${p.name}` : p.code; };
+  const label = (a: Application) => pro(a.professionalId).code; // sin nombres: solo código
   const move = (a: Application, to: Stage) => {
     if (!canWrite || to === a.stage) return;
     if (to === 'Cerrada sin reubicación' || to === 'Asignación iniciada') { const err = checkTransition(a, to, to === 'Cerrada sin reubicación' ? { reason: 'x' } : { startDate: new Date().toISOString().slice(0, 10) }); if (err) { toast(err, 'err'); return; } setPend({ app: a, to }); setReason(''); setDate(new Date().toISOString().slice(0, 10)); setPerr(''); return; }

@@ -17,7 +17,7 @@ const pctTxt = (v: number | null) => (v === null ? '—' : `${v}%`);
 export default function Dashboard() {
   const s = useAppState(); const m = useMemo(() => computeMetrics(s), [s]); const alerts = useMemo(() => computeAlerts(s), [s]); const [drill, setDrill] = useState<Drill>(null);
   const role = s.session!.role; const named = can(role, 'dashboard.drill');
-  const proLabel = (id: string) => { const p = s.professionals.find(x => x.id === id)!; return named ? `${p.code} · ${p.name} · ${p.specialty} (${p.status})` : `${p.code} · ${p.specialty}`; };
+  const proLabel = (id: string) => { const p = s.professionals.find(x => x.id === id)!; return named ? `${p.code} · ${p.specialty} (${p.status})` : `${p.code} · ${p.specialty}`; };
   const ids = (f: (p: typeof s.professionals[number]) => boolean) => s.professionals.filter(f).map(p => p.id);
   const maxF = Math.max(1, ...m.funnel.map(f => f.ids.length)); const maxStage = Math.max(1, ...Object.values(m.oppsByStage));
   const started = s.applications.filter(a => a.stage === 'Asignación iniciada');

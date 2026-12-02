@@ -3,7 +3,7 @@
 // En producción cada función equivale a un endpoint/RPC con RLS en PostgreSQL (ver supabase/migrations/0001_schema.sql).
 import type {
   AppState, Application, Availability, ClientRequest, Collection, Company, Modality, Opportunity, Professional, ProfileStatus, ProSkill,
-  Requirements, Role, Seniority, SkillLevel, Stage, Session, SelectionCode,
+  Requirements, Role, Seniority, SkillLevel, Stage, Session, SelectionCode, InterviewRequest, InterviewSlot,
 } from '../domain/types';
 import { STAGES, SENIORITIES, SKILL_LEVELS, PROFILE_STATUSES } from '../domain/types';
 import { assertCan, can, type Perm } from '../domain/permissions';
@@ -13,6 +13,7 @@ import { searchTalent, type Filters } from '../domain/search';
 import { interpret, toSubject, type ConciergeResult } from '../domain/concierge';
 import { getState, mutate, setState } from './store';
 import { validatePlan } from '../domain/commercial';
+import { validateSlots, interviewEmail, confirmationEmail, DURATIONS } from '../domain/scheduling';
 import { USERS } from '../data/seed';
 
 export class ValidationError extends Error { constructor(public fields: Record<string, string>, msg?: string) { super(msg ?? Object.values(fields)[0] ?? 'Datos inválidos'); this.name = 'ValidationError'; } }
@@ -156,6 +157,72 @@ export function attendSelection(code: string, companyId: string): ClientRequest 
   });
   return req;
 }
+
+// ---------- Agenda tu cita: solicitud de entrevista del cliente ----------
+export interface InterviewInput { professionalIds: string[]; slots: [InterviewSlot, InterviewSlot]; durationMin: number; notes?: string; contact: { name: string; organization: string; email?: string; phone?: string } }
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export function validateInterview(i: InterviewInput): Record<string, string> {
+  const e: Record<string, string> = {};
+  if (!i.professionalIds.length) e.professionalIds = 'Elige al menos un perfil para entrevistar.'; if (i.professionalIds.length > 6) e.professionalIds = 'Puedes solicitar hasta 6 entrevistas a la vez.';
+  Object.assign(e, validateSlots(i.slots[0], i.slots[1]));
+  if (!DURATIONS.includes(i.durationMin)) e.durationMin = 'Elige una duración válida.';
+  if (i.contact.name.trim().length < 3) e.contactName = 'Ingresa tu nombre.'; if (i.contact.organization.trim().length < 2) e.contactOrg = 'Ingresa tu organización.';
+  const em = i.contact.email?.trim() ?? ''; const ph = i.contact.phone?.replace(/[\s()-]/g, '') ?? '';
+  if (!em && !ph) e.contactChannel = 'Déjanos un correo o un teléfono para confirmarte el horario.'; else { if (em && !EMAIL_RE.test(em)) e.contactEmail = 'Ingresa un correo válido.'; if (ph && !/^\+?\d{8,15}$/.test(ph)) e.contactPhone = 'Ingresa un teléfono válido (8 a 15 dígitos).'; }
+  if ((i.notes ?? '').length > 600) e.notes = 'Máximo 600 caracteres.';
+  return e;
+}
+function pushMail(d: AppState, to: string, m: { subject: string; body: string }) { d.outbox.unshift({ id: uid('em'), at: nowIso(), to, subject: m.subject, body: m.body, simulated: true }); if (d.outbox.length > 200) d.outbox.length = 200; }
+const talentsOf = (d: AppState, ids: string[]) => ids.map(id => d.professionals.find(p => p.id === id)).filter((p): p is Professional => !!p).map(toClientView);
+/** El visitante propone 2 horarios para entrevistar a los perfiles elegidos. Kibernum recibe el correo (simulado) y gestiona el resto. */
+export function requestInterview(input: InterviewInput): InterviewRequest {
+  need('talent.explore'); const e = validateInterview(input); if (Object.keys(e).length) throw new ValidationError(e);
+  let req!: InterviewRequest;
+  mutate(d => {
+    input.professionalIds.forEach(id => assertVisible(d, id));
+    let code = ''; for (let i = 0; i < 50; i++) { const c = 'CIT-' + Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join(''); if (!d.interviews.some(x => x.code === c)) { code = c; break; } }
+    req = { id: uid('iv'), code, createdAt: nowIso(), professionalIds: [...new Set(input.professionalIds)], slots: input.slots, durationMin: input.durationMin, notes: input.notes?.trim() || undefined, contact: { name: input.contact.name.trim(), organization: input.contact.organization.trim(), email: input.contact.email?.trim() || undefined, phone: input.contact.phone?.trim() || undefined }, status: 'Nueva' };
+    d.interviews.unshift(req); pushMail(d, d.settings.notifyEmail, interviewEmail(req, talentsOf(d, req.professionalIds)));
+    USERS.filter(u => u.role === 'comercial' || u.role === 'talent_acquisition').forEach(u => notify(d, u.id, `Nueva solicitud de entrevista ${req.code} (${req.professionalIds.length} perfiles) de ${req.contact.organization}`, '/control/solicitudes'));
+    act(d, `Solicitud de entrevista ${req.code} de ${req.contact.organization}`, req.id); log(d, 'interview.request', req.code, `${req.professionalIds.length} perfiles`);
+  });
+  return req;
+}
+export const listInterviews = () => { need('requests.triage'); return getState().interviews; };
+export const listOutbox = () => { need('requests.triage'); return getState().outbox; };
+/** Kibernum acepta la solicitud: crea (o reutiliza) al prospecto, la oportunidad y vincula a los perfiles para consultarles su interés. */
+export function acceptInterview(id: string, owner: string): InterviewRequest {
+  need('requests.triage'); need('opportunities.write'); need('pipeline.write'); let out!: InterviewRequest;
+  mutate(d => {
+    const r = d.interviews.find(x => x.id === id); if (!r) throw new ValidationError({ id: 'Solicitud no encontrada' }); if (r.status !== 'Nueva') throw new ValidationError({ id: 'Esta solicitud ya fue aceptada.' });
+    const dom = r.contact.email?.split('@')[1]?.toLowerCase() ?? ''; const free = /^(gmail|hotmail|outlook|yahoo|live|icloud|me|proton|protonmail)\./i.test(dom);
+    let co = d.companies.find(c => (dom && !free && c.domain === dom) || c.name.toLowerCase().startsWith(r.contact.organization.toLowerCase()));
+    if (!co) { co = { id: uid('c'), name: `${r.contact.organization} (web)`, sector: 'Por definir', kind: 'prospecto', commercialOwner: 'u-com1', invited: false, active: false, domain: dom || 'sin-dominio', contacts: [{ id: uid('ct'), name: r.contact.name, email: r.contact.email ?? '', title: r.contact.phone ? `Tel. ${r.contact.phone}` : 'Contacto web' }], interactions: [], synthetic: true }; d.companies.push(co); }
+    co.interactions.unshift({ id: uid('i'), at: nowIso(), type: 'Entrevista', note: `Solicitó entrevistar a ${r.professionalIds.length} perfil(es) (${r.code})`, by: r.contact.name });
+    const pros = r.professionalIds.map(pid => d.professionals.find(p => p.id === pid)!).filter(Boolean); const techs = [...new Set(pros.flatMap(p => p.skills.filter(s => s.kind === 'principal').slice(0, 2).map(s => s.tech)))].slice(0, 4);
+    const opp: Opportunity = { id: uid('o'), title: `Entrevista solicitada ${r.code}`, companyId: co.id, source: 'cliente', challenge: `El cliente pidió entrevistar a ${pros.length} perfil(es). Desafío por conversar en la entrevista.`, role: pros[0]?.specialty ?? 'Por definir', project: r.code, requirements: { mandatory: techs.length ? techs : ['Por definir'], desirable: [] }, location: 'Por definir', owner, status: 'En curso', createdAt: nowIso(), synthetic: true, validatedByTA: true, revealCompany: false };
+    d.opportunities.unshift(opp);
+    pros.forEach(p => { if (['Pausado', 'Archivado'].includes(p.status)) return; const t = nowIso(); d.applications.push({ id: uid('a'), opportunityId: opp.id, professionalId: p.id, stage: 'Pendiente de interés profesional', owner, nextAction: 'Esperar interés del profesional y confirmar horario', createdAt: t, updatedAt: t, history: [{ at: t, stage: 'Identificada', by: d.session!.userId }, { at: t, stage: 'Pendiente de validación', by: d.session!.userId }, { at: t, stage: 'Pendiente de interés profesional', by: d.session!.userId, note: `Entrevista solicitada ${r.code}` }] }); notify(d, p.id, `Tienes una oportunidad para conocer: ${opp.title}`, '/profesional'); });
+    r.status = 'En coordinación'; r.companyId = co.id; r.opportunityId = opp.id; out = r; act(d, `Solicitud ${r.code} aceptada: oportunidad creada y perfiles consultados`, r.id); log(d, 'interview.accept', r.code);
+  });
+  return out;
+}
+/** Confirma uno de los dos horarios. Requiere que al menos un profesional haya expresado interés. */
+export function confirmInterview(id: string, slot: 0 | 1): InterviewRequest {
+  need('pipeline.write'); const s0 = getState(); const r0 = s0.interviews.find(x => x.id === id); if (!r0) throw new ValidationError({ id: 'Solicitud no encontrada' });
+  if (r0.status !== 'En coordinación') throw new ValidationError({ estado: 'Primero acepta la solicitud para consultar a los profesionales.' });
+  const apps = s0.applications.filter(a => a.opportunityId === r0.opportunityId && a.history.some(h => h.stage === 'Profesional interesado') && a.stage === 'Profesional interesado');
+  if (!apps.length) throw new ValidationError({ interes: 'Aún ningún profesional confirmó su interés: no se puede confirmar el horario.' });
+  apps.forEach(a => { moveApplication(a.id, 'Presentado al cliente'); moveApplication(a.id, 'Entrevista agendada'); });
+  let out!: InterviewRequest;
+  mutate(d => { const r = d.interviews.find(x => x.id === id)!; r.status = 'Confirmada'; r.confirmedSlot = slot; out = r; if (r.contact.email) pushMail(d, r.contact.email, confirmationEmail(r, talentsOf(d, apps.map(a => a.professionalId)))); act(d, `Entrevista ${r.code} confirmada`, r.id); log(d, 'interview.confirm', r.code, `opción ${slot + 1}`); });
+  return out;
+}
+export function closeInterview(id: string, reason: string) {
+  need('requests.triage'); if (reason.trim().length < 3) throw new ValidationError({ reason: 'Indica el motivo del cierre.' });
+  mutate(d => { const r = d.interviews.find(x => x.id === id); if (!r) throw new ValidationError({ id: 'Solicitud no encontrada' }); r.status = 'Cerrada'; r.closeReason = reason.trim(); log(d, 'interview.close', r.code, reason.trim()); });
+}
+export function updateNotifyEmail(email: string) { need('clients.write'); if (!EMAIL_RE.test(email.trim())) throw new ValidationError({ email: 'Ingresa un correo válido.' }); mutate(d => { d.settings.notifyEmail = email.trim(); log(d, 'notify.update', 'plataforma'); }); }
 export function updateContact(c: AppState['settings']['contact']) {
   need('clients.write'); if (c.label.trim().length < 3) throw new ValidationError({ label: 'Indica el nombre del canal.' }); if (c.href && !/^(https?:\/\/|mailto:|tel:)/i.test(c.href.trim())) throw new ValidationError({ href: 'El enlace debe empezar con https://, mailto: o tel:.' });
   mutate(d => { d.settings.contact = { label: c.label.trim(), detail: c.detail.trim(), href: c.href.trim() }; log(d, 'contact.update', 'plataforma'); });

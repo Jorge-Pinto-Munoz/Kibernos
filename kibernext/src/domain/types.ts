@@ -166,6 +166,14 @@ export interface Activity { id: string; at: string; actor: string; text: string;
 export interface Notification { id: string; at: string; to: string; text: string; read: boolean; link?: string }
 export interface AuditLog { id: string; at: string; actor: string; role: Role | 'sistema'; action: string; entity: string; detail?: string }
 
+export interface InterviewSlot { date: string; time: string } // AAAA-MM-DD, HH:MM
+export interface InterviewRequest {
+  id: string; code: string; createdAt: string; professionalIds: string[]; slots: [InterviewSlot, InterviewSlot]; durationMin: number; notes?: string;
+  contact: { name: string; organization: string; email?: string; phone?: string };
+  status: 'Nueva' | 'En coordinación' | 'Confirmada' | 'Cerrada'; confirmedSlot?: 0 | 1; companyId?: string; opportunityId?: string; closeReason?: string;
+}
+/** Correo SIMULADO: el prototipo no envía correos; guarda el mensaje que enviaría el sistema (se conectará a Power Automate/SMTP). */
+export interface EmailMsg { id: string; at: string; to: string; subject: string; body: string; simulated: true }
 export interface PlatformSettings {
   baselineGapDays: number; rotationSalt: number; minCellSize: number; staleDays: number;
   // Parámetros de costo (REFERENCIALES: deben validarlos Finanzas y RR.HH.)
@@ -175,6 +183,7 @@ export interface PlatformSettings {
   redDays: number;         // días sin asignación para pasar a prioridad alta
   costThresholdClp: number;// costo acumulado sin asignación que dispara alerta
   contact: ContactChannel;
+  notifyEmail: string;     // buzón de Kibernum que recibe las solicitudes de entrevista
   plan: CommercialPlan;    // condiciones de lanzamiento mostradas en la landing (solo porcentajes; nunca tarifas por persona)
 }
 export interface CommercialPlan { minMonths: number; discounts: { month: number; pct: number }[]; note: string }
@@ -203,6 +212,8 @@ export interface AppState {
   settings: PlatformSettings;
   costs: Record<string, ProfessionalCost>;
   selections: SelectionCode[];
+  interviews: InterviewRequest[];
+  outbox: EmailMsg[];
   accessLog: { at: string; companyId: string; professionalId: string; kind: 'passport' | 'cv_request' }[];
   session: Session | null;
 }
