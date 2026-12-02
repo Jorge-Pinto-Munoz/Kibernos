@@ -5,7 +5,7 @@ import { Modal, Field, attempt } from './ui';
 import { useAppState } from '../services/store';
 import { useVisitor, saveContact } from '../services/visitor';
 import { listTalent, requestInterview, validateInterview, type InterviewInput } from '../services/api';
-import { DURATIONS, BUSINESS_END, BUSINESS_START, tomorrowIso, fmtSlot } from '../domain/scheduling';
+import { BUSINESS_END, BUSINESS_START, SLOT_TIMES, BLOCK_MIN, blockLabel, tomorrowIso, fmtSlot } from '../domain/scheduling';
 import { roleTitle } from './TalentCard';
 import type { InterviewRequest } from '../domain/types';
 
@@ -14,10 +14,10 @@ export function ScheduleModal({ onClose, preselect }: { onClose: () => void; pre
   const s = useAppState(); const vis = useVisitor(); const pool = useMemo(() => listTalent(), [s.professionals]); const byId = new Map(pool.map(t => [t.id, t]));
   const candidates = [...new Set([...(preselect ?? []), ...vis.shortlist])].map(id => byId.get(id)).filter((x): x is NonNullable<typeof x> => !!x);
   const [chosen, setChosen] = useState<string[]>(preselect?.length ? preselect.filter(id => byId.has(id)) : candidates.map(t => t.id));
-  const [a, setA] = useState({ date: '', time: '' }); const [b, setB] = useState({ date: '', time: '' }); const [dur, setDur] = useState(45); const [notes, setNotes] = useState('');
+  const [a, setA] = useState({ date: '', time: '' }); const [b, setB] = useState({ date: '', time: '' }); const [notes, setNotes] = useState('');
   const c0 = vis.contact; const [c, setC] = useState({ name: c0?.name ?? '', organization: c0?.organization ?? '', email: c0?.email ?? '', phone: c0?.phone ?? '' });
   const [errs, setErrs] = useState<Record<string, string>>({}); const [done, setDone] = useState<InterviewRequest | null>(null); const [busy, setBusy] = useState(false);
-  const input = (): InterviewInput => ({ professionalIds: chosen, slots: [a, b], durationMin: dur, notes, contact: { name: c.name, organization: c.organization, email: c.email, phone: c.phone } });
+  const input = (): InterviewInput => ({ professionalIds: chosen, slots: [a, b], durationMin: BLOCK_MIN, notes, contact: { name: c.name, organization: c.organization, email: c.email, phone: c.phone } });
   const submit = (e: React.FormEvent) => {
     e.preventDefault(); const v = validateInterview(input()); if (Object.keys(v).length) { setErrs(v); document.getElementById('sched-err')?.scrollIntoView({ block: 'center' }); return; }
     setBusy(true); const r = attempt(() => requestInterview(input())); setBusy(false);
@@ -30,7 +30,7 @@ export function ScheduleModal({ onClose, preselect }: { onClose: () => void; pre
     <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}><b>Qué sigue</b>{['Kibernum recibe tu solicitud ahora mismo.', 'Consultamos el interés y la disponibilidad de cada profesional.', `Te confirmamos uno de tus horarios${done.contact.email ? ` por correo (${done.contact.email})` : ' por teléfono'}.`].map((t, i) => <div className="row" style={{ gap: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }} key={t}><span className="tag green" style={{ flex: 'none' }}>{i + 1}</span><span className="small">{t}</span></div>)}</div>
     <div className="btns cols"><button className="btn primary" onClick={onClose}>Listo</button></div></div></Modal>;
   return <Modal title="Agenda tu cita" onClose={onClose}><form className="stack" style={{ '--gap': '24px' } as React.CSSProperties} onSubmit={submit} noValidate>
-    <p className="small muted">Elige a quién quieres entrevistar y propón <b>dos horarios</b>. Kibernum consulta a los profesionales y te confirma uno. Sin esperas ni intermediarios.</p>
+    <p className="small muted">Elige a quién quieres entrevistar y propón <b>dos bloques de 30 minutos</b>. Kibernum consulta a los profesionales y te confirma uno. Sin esperas ni intermediarios.</p>
     {Object.keys(errs).length > 0 && <div id="sched-err" className="alert danger" role="alert"><div>{Object.values(errs)[0]}</div></div>}
 
     <fieldset className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><legend className="eyebrow" style={{ marginBottom: 12 }}>1 · ¿A quién quieres entrevistar?</legend>
@@ -40,10 +40,9 @@ export function ScheduleModal({ onClose, preselect }: { onClose: () => void; pre
 
     <fieldset className="stack" style={{ '--gap': '16px' } as React.CSSProperties}><legend className="eyebrow" style={{ marginBottom: 12 }}>2 · Tus dos opciones de horario</legend>
       {([['Opción 1', a, setA, errs.slot1], ['Opción 2', b, setB, errs.slot2]] as const).map(([l, v, set, er], i) => <div className="card flat stack" style={{ '--gap': '12px' } as React.CSSProperties} key={l}><b className="small">{l}</b>
-        <div className="grid c2" style={{ '--gap': '12px' } as React.CSSProperties}><Field id={`d${i}`} label="Fecha" error={undefined}><input id={`d${i}`} type="date" className="input" min={min} value={v.date} onChange={e => set({ ...v, date: e.target.value })} aria-invalid={!!er} /></Field><Field id={`t${i}`} label="Hora" error={undefined}><input id={`t${i}`} type="time" className="input" min={BUSINESS_START} max={BUSINESS_END} step={900} value={v.time} onChange={e => set({ ...v, time: e.target.value })} aria-invalid={!!er} /></Field></div>
+        <div className="grid c2" style={{ '--gap': '12px' } as React.CSSProperties}><Field id={`d${i}`} label="Fecha" error={undefined}><input id={`d${i}`} type="date" className="input" min={min} value={v.date} onChange={e => set({ ...v, date: e.target.value })} aria-invalid={!!er} /></Field><Field id={`t${i}`} label="Bloque de 30 minutos" error={undefined}><select id={`t${i}`} className="select" value={v.time} onChange={e => set({ ...v, time: e.target.value })} aria-invalid={!!er}><option value="">Elige un bloque</option>{SLOT_TIMES.map(t => <option key={t} value={t}>{blockLabel(t)}</option>)}</select></Field></div>
         {er && <span className="err" role="alert">{er}</span>}</div>)}
-      <Field id="dur" label="Duración de la entrevista"><select id="dur" className="select" value={dur} onChange={e => setDur(Number(e.target.value))}>{DURATIONS.map(m => <option key={m} value={m}>{m} minutos</option>)}</select></Field>
-      <p className="tiny muted">Días hábiles, entre {BUSINESS_START} y {BUSINESS_END}.</p></fieldset>
+      <p className="tiny muted">Entrevistas de {BLOCK_MIN} minutos, de lunes a viernes, entre {BUSINESS_START} y {BUSINESS_END}.</p></fieldset>
 
     <fieldset className="stack" style={{ '--gap': '16px' } as React.CSSProperties}><legend className="eyebrow" style={{ marginBottom: 12 }}>3 · ¿Cómo te confirmamos?</legend>
       <Field id="cn" label="Tu nombre" error={errs.contactName}><input id="cn" className="input" autoComplete="name" value={c.name} onChange={e => setC({ ...c, name: e.target.value })} aria-invalid={!!errs.contactName} /></Field>

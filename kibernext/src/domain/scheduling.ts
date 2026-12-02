@@ -2,8 +2,12 @@
 import type { InterviewRequest, InterviewSlot } from './types';
 import type { ClientTalent } from './clientView';
 
-export const DURATIONS = [30, 45, 60];
-export const BUSINESS_START = '08:00'; export const BUSINESS_END = '19:00';
+/** Entrevistas de 30 minutos en bloques fijos, de lunes a viernes, entre 09:00 y 17:30 (el último bloque empieza a las 17:00). */
+export const DURATIONS = [30]; export const BLOCK_MIN = 30;
+export const BUSINESS_START = '09:00'; export const BUSINESS_END = '17:30';
+const pad = (n: number) => String(n).padStart(2, '0');
+export const SLOT_TIMES: string[] = (() => { const out: string[] = []; for (let m = 9 * 60; m + BLOCK_MIN <= 17 * 60 + 30; m += BLOCK_MIN) out.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`); return out; })();
+export const blockLabel = (t: string) => { const [h, m] = t.split(':').map(Number); const e = h * 60 + m + BLOCK_MIN; return `${t} – ${pad(Math.floor(e / 60))}:${pad(e % 60)}`; };
 const toDate = (s: InterviewSlot) => new Date(`${s.date}T${s.time || '00:00'}:00`);
 export const tomorrowIso = (now = Date.now()) => new Date(now + 86400000).toISOString().slice(0, 10);
 
@@ -12,12 +16,12 @@ export function validateSlot(s: InterviewSlot, label: string, now = Date.now()):
   const d = toDate(s); if (Number.isNaN(d.getTime())) return `${label}: fecha u hora inválida.`;
   if (s.date < tomorrowIso(now)) return `${label}: elige una fecha desde mañana.`;
   const wd = new Date(`${s.date}T12:00:00`).getDay(); if (wd === 0 || wd === 6) return `${label}: elige un día hábil (lunes a viernes).`;
-  if (s.time < BUSINESS_START || s.time > BUSINESS_END) return `${label}: elige una hora entre ${BUSINESS_START} y ${BUSINESS_END}.`;
+  if (!SLOT_TIMES.includes(s.time)) return `${label}: elige un bloque de 30 minutos entre ${BUSINESS_START} y ${BUSINESS_END}.`;
   return null;
 }
 export function validateSlots(a: InterviewSlot, b: InterviewSlot, now = Date.now()): Record<string, string> {
   const e: Record<string, string> = {}; const ea = validateSlot(a, 'Opción 1', now); const eb = validateSlot(b, 'Opción 2', now); if (ea) e.slot1 = ea; if (eb) e.slot2 = eb;
-  if (!ea && !eb && Math.abs(toDate(a).getTime() - toDate(b).getTime()) < 3600000) e.slot2 = 'Opción 2: propón un horario que difiera al menos 1 hora de la opción 1.';
+  if (!ea && !eb && toDate(a).getTime() === toDate(b).getTime()) e.slot2 = 'Opción 2: elige un bloque distinto al de la opción 1.';
   return e;
 }
 export const fmtSlot = (s: InterviewSlot) => `${new Date(`${s.date}T12:00:00`).toLocaleDateString('es-CL', { weekday: 'long', day: '2-digit', month: 'long' })} a las ${s.time}`;
