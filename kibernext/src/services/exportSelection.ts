@@ -30,6 +30,11 @@ export function buildSheets(talents: ClientTalent[], code: string | null, plan: 
   ]);
   return { resumen, perfiles: [head, ...rows] };
 }
+export async function buildExcelBytes(talents: ClientTalent[], code: string | null, plan: CommercialPlan, months: number): Promise<Uint8Array> {
+  const { resumen, perfiles } = buildSheets(talents, code, plan, months);
+  const blob = await writeXlsxFile([resumen as never, perfiles as never], { sheets: ['Resumen', 'Perfiles'] } as never) as unknown as Blob;
+  return new Uint8Array(await blob.arrayBuffer());
+}
 export async function exportSelection(talents: ClientTalent[], code: string | null, plan: CommercialPlan, months: number) {
   const { resumen, perfiles } = buildSheets(talents, code, plan, months);
   await writeXlsxFile([resumen as never, perfiles as never], { sheets: ['Resumen', 'Perfiles'], fileName: exportFileName(), columns: [[{ width: 42 }, { width: 80 }], [{ width: 22 }, { width: 26 }, { width: 13 }, { width: 11 }, { width: 28 }, { width: 52 }, { width: 34 }, { width: 18 }, { width: 16 }, { width: 50 }, { width: 40 }, { width: 30 }, { width: 30 }, { width: 24 }]] as never });

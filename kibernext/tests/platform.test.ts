@@ -35,7 +35,7 @@ describe('privacidad: vista de cliente', () => {
   it('el cliente NUNCA ve nombre, foto, video ni CV: solo el código', () => {
     const s = getState(); const vis = s.professionals.filter(isVisibleToClients); const views = vis.map(toClientView); const json = JSON.stringify(views);
     vis.forEach(p => { expect(toClientView(p).displayName).toBe(p.code); expect(json).not.toContain(p.name); });
-    views.forEach(v => { expect(v.hasPhoto).toBe(false); expect(v.video).toBeNull(); expect(v.cvOnRequest).toBe(false); });
+    views.forEach(v => { expect(v.hasPhoto).toBe(false); expect(v.video).toBeNull(); });
     ['programEntry', 'ownerId', 'notes', 'interviews', 'rotationKey', 'consent', 'salario', 'renta', 'motivo de salida'].forEach(k => expect(json).not.toContain(`"${k}"`));
   });
   it('un perfil pausado, archivado o sin consentimiento no se puede abrir ni guardar', () => {

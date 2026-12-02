@@ -4,6 +4,8 @@ import { Link } from '../../components/nav';
 import { ArrowLeft, Bookmark, BookmarkCheck, FileText, Play, ShieldCheck, Lock } from 'lucide-react';
 import { getTalent } from '../../services/api';
 import { useVisitor, toggleShortlist } from '../../services/visitor';
+import { DownloadPanel } from '../../components/DownloadPanel';
+import { SelectButton } from '../../components/TalentCard';
 import { useAppState } from '../../services/store';
 import { Avatar, roleTitle } from '../../components/TalentCard';
 import { ContactModal } from '../../components/ContactModal';
@@ -25,6 +27,7 @@ export default function Passport() {
           <div className="row" style={{ gap: 18 }}><Avatar t={t} size="lg" /><div><div className="eyebrow">Talent Passport · Mi identidad profesional</div><h1 className="h1">{roleTitle(t)}</h1><div className="muted"><b>{t.displayName}</b> · {t.years} años de experiencia · {t.location}</div></div></div>
           {t.summary && <p className="lead">{t.summary}</p>}
           <div className="row" style={{ gap: 6 }}>{t.industries.map(i => <span className="tag lilac" key={i}>{i}</span>)}{t.modalities.map(m => <span className="tag" key={m}>{m}</span>)}{t.availability && <span className="tag green">Disponibilidad: {t.availability}</span>}</div>
+          <div className="btns cols until-lg"><SelectButton selected={saved} label={t.displayName} onClick={() => { const r = toggleShortlist(t.id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Perfil seleccionado' : 'Perfil quitado de tu selección', r.full ? 'err' : 'ok'); }} /><button className="btn" onClick={() => document.getElementById('descargar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Descargar información</button></div>
           <div className="alert info small"><ShieldCheck size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><div>Esta persona autorizó la información que ves. Los niveles se basan en experiencia y evaluación, y distinguimos lo <b>autodeclarado</b> de lo <b>validado</b>. Datos sintéticos de demostración.</div></div>
         </header>
 
@@ -67,13 +70,14 @@ export default function Passport() {
         </section>
       </article>
 
-      <aside className="sticky-cta stack" aria-label="Acciones">
-        <div className="card stack" style={{ '--gap': '12px' } as React.CSSProperties}>
-          <h2 className="h3">¿Te interesa este perfil?</h2><p className="small muted">Agrégalo a tu selección y entrega tu código a Kibernum: nosotros validamos la oportunidad y coordinamos.</p>
-          <button className="btn" onClick={() => { const r = toggleShortlist(t.id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Agregado a tu selección' : 'Quitado de tu selección', r.full ? 'err' : 'ok'); }}>{saved ? <><BookmarkCheck size={16} />En mi selección</> : <><Bookmark size={16} />Agregar a mi selección</>}</button>
-          <button className="btn accent" onClick={() => setTalk(true)}>Contactar a Kibernum</button>
-          <button className="btn ghost" onClick={() => { if (!saved) toggleShortlist(t.id); nav(`/comparar?ids=${[t.id, ...vis.shortlist.filter(x => x !== t.id)].slice(0, 4).join(',')}`); }}>Comparar con otros perfiles</button>
+      <aside className="sticky-cta stack" aria-label="Acciones" style={{ '--gap': '16px' } as React.CSSProperties}>
+        <div className="card stack" style={{ '--gap': '16px' } as React.CSSProperties}>
+          <h2 className="h3">¿Te interesa este perfil?</h2><p className="small muted">Selecciónalo para armar tu selección de talento, comparar y descargar su información.</p>
+          <div className="btns"><SelectButton selected={saved} label={t.displayName} onClick={() => { const r = toggleShortlist(t.id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Perfil seleccionado' : 'Perfil quitado de tu selección', r.full ? 'err' : 'ok'); }} />
+            <button className="btn block" onClick={() => { if (!saved) toggleShortlist(t.id); nav(`/comparar?ids=${[t.id, ...vis.shortlist.filter(x => x !== t.id)].slice(0, 4).join(',')}`); }}>Comparar con otros perfiles</button>
+            <button className="btn accent block" onClick={() => setTalk(true)}>Contactar a Kibernum</button></div>
         </div>
+        <DownloadPanel talents={[t]} single />
       </aside>
     </div>
     {talk && <ContactModal onClose={() => setTalk(false)} />}

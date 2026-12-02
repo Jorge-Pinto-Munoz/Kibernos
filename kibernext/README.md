@@ -6,7 +6,7 @@ Prototipo funcional de la plataforma de movilidad y reubicación de talento de K
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 51 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
+npm test           # 56 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
 npm run build
 ```
 
@@ -17,6 +17,9 @@ Cliente (Banco Andino) → explora → busca Java + Spring Boot + Oracle → abr
 
 ## Enfoque: landing sin login y sin datos del cliente
 El cliente **no crea cuenta ni deja datos**: entra, explora perfiles, los compara (hasta 4), arma su selección (hasta 12) y la descarga en Excel (hoja «Resumen» + hoja «Perfiles»). Para avanzar genera un **código de selección** (SEL-XXXXX) y lo entrega a Kibernum por su canal; Comercial lo busca en el Control Center, lo asocia a una empresa y se abre la solicitud. **Kibernum es el puente**: los perfiles se identifican solo con un código (KN-101) y **nunca muestran nombre, foto, video, CV ni datos de contacto**, para evitar que el cliente contacte a las personas por fuera. Las condiciones de lanzamiento (p. ej. 50 % el mes 1, mínimo 6 meses) y el canal de contacto de Kibernum se editan en Control Center → Condiciones comerciales; son solo porcentajes, sin tarifas por persona.
+
+## Selección de talento, descargas y diseño
+El cliente **selecciona** perfiles (no hay «carrito») y una barra flotante le ofrece **Descargar información**: hoja resumen en PDF, **CV anónimo de Kibernum** (sin nombre ni contacto, generado solo con lo autorizado), ZIP con varios CV, Excel, y compartir por WhatsApp, correo o la hoja nativa del teléfono. Interfaz rehecha mobile-first con la marca Kibernum (Poppins, tinta, verde y lila pastel, radio 6 px, sin sombras ni degradados).
 
 ## Novedades
 - **Costos y rentabilidad** (`#/control/costos`, solo Service Manager): costo empresa, días sin asignación, costo acumulado y costo evitado. Aislado de la vista de cliente y del matching; consultas auditadas.

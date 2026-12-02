@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { LayoutGrid, List, SlidersHorizontal, X, Search, RotateCcw } from 'lucide-react';
 import { exploreTalent, listTalent } from '../../services/api';
-import { useVisitor, toggleShortlist, addManyToShortlist } from '../../services/visitor';
+import { useVisitor, toggleShortlist } from '../../services/visitor';
 import { useAppState } from '../../services/store';
 import { EMPTY_FILTERS, activeFilterCount, searchTalent, type Filters } from '../../domain/search';
 import { FAMILIES, INDUSTRIES } from '../../domain/taxonomy';
@@ -19,10 +19,10 @@ const Toggle = ({ label, on, onClick, count }: { label: string; on: boolean; onC
 const flip = (arr: string[], v: string) => (arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]);
 
 export default function Explorer() {
-  const s = useAppState(); const [sp] = useSearchParams(); const vis = useVisitor(); const nav = useNavigate(); const isSaved = (id: string) => vis.shortlist.includes(id);
+  const s = useAppState(); const [sp] = useSearchParams(); const vis = useVisitor(); const isSaved = (id: string) => vis.shortlist.includes(id);
   const [f, setF] = useState<Filters>(() => ({ ...EMPTY_FILTERS, techs: sp.get('tech') ? [sp.get('tech')!] : [], families: sp.get('family') ? [sp.get('family')!] : [], text: sp.get('q') ?? '' }));
   const [view, setView] = useState<'cards' | 'list'>('cards'); const [open, setOpen] = useState(false); const [techQ, setTechQ] = useState('');
-  const [sel, setSel] = useState<string[]>([]); const [talk, setTalk] = useState(false); const [limit, setLimit] = useState(24);
+  const [talk, setTalk] = useState(false); const [limit, setLimit] = useState(24);
   void s.collections;
   const pool = useMemo(() => listTalent(), [s.professionals]);
   const hits = useMemo(() => exploreTalent(f), [f, s.professionals]); // eslint-disable-line
@@ -33,9 +33,8 @@ export default function Explorer() {
   }, [pool]);
   const families = FAMILIES.filter(x => facet.fam.has(x)); const allTech = [...facet.tech.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); const matchQ = allTech.filter(([t]) => t.toLowerCase().includes(techQ.toLowerCase())); const techOpts = techQ ? matchQ.slice(0, 30) : [...allTech.filter(([t]) => f.techs.includes(t)), ...allTech.filter(([t]) => !f.techs.includes(t)).slice(0, 22 - f.techs.length)];
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => { setF(p => ({ ...p, [k]: v })); setLimit(24); };
-  const n = activeFilterCount(f); const selTalents = pool.filter(t => sel.includes(t.id));
-  const save = (id: string) => { const r = toggleShortlist(id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Agregado a tu selección' : 'Quitado de tu selección', r.full ? 'err' : 'ok'); };
-  const saveSel = () => { const k = addManyToShortlist(sel); toast(`${k} perfil(es) agregados a tu selección`); };
+  const n = activeFilterCount(f);
+  const save = (id: string) => { const r = toggleShortlist(id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Perfil seleccionado' : 'Perfil quitado de tu selección', r.full ? 'err' : 'ok'); };
 
   // Estado vacío inteligente: qué filtro quitar para recuperar resultados
   const relax = useMemo(() => {
@@ -68,7 +67,7 @@ export default function Explorer() {
   </div>;
 
   return <div className="container section">
-    <PageHead eyebrow="Talent Explorer" title="Perfiles disponibles para ti" actions={<span className="demo-tag">Perfiles sintéticos</span>}>Marca varios para compararlos, o agrégalos a tu selección y descárgala en Excel. Todas las personas participan voluntariamente; el orden rota entre coincidencias equivalentes.</PageHead>
+    <PageHead eyebrow="Talent Explorer" title="Perfiles disponibles para ti" actions={<span className="demo-tag">Perfiles sintéticos</span>}>Selecciona los perfiles que te gusten y descarga su información: hoja resumen, CV y Excel. Todas las personas participan voluntariamente; el orden rota entre coincidencias equivalentes.</PageHead>
     <div className="explorer">
       <aside className={`filters${open ? ' open' : ''}`} aria-label="Filtros">
         <div className="row between mob-only" style={{ marginBottom: 12 }}><h2 className="h3">Filtros</h2><button className="btn ghost icon-btn" onClick={() => setOpen(false)} aria-label="Cerrar filtros"><X size={18} /></button></div>
@@ -83,12 +82,11 @@ export default function Explorer() {
           <div className="row desk-only" role="group" aria-label="Vista"><button className="btn icon-btn" aria-pressed={view === 'cards'} onClick={() => setView('cards')} aria-label="Vista de tarjetas" style={view === 'cards' ? { background: 'var(--ink)', color: '#fff' } : {}}><LayoutGrid size={16} /></button><button className="btn icon-btn" aria-pressed={view === 'list'} onClick={() => setView('list')} aria-label="Vista de lista" style={view === 'list' ? { background: 'var(--ink)', color: '#fff' } : {}}><List size={16} /></button></div>
         </div>
         {n > 0 && <div className="row" style={{ gap: 6, marginBottom: 12 }}>{[...f.families, ...f.techs, ...f.seniority, ...f.industries, ...f.modality, ...f.availability].map(x => <span className="tag green" key={x}>{x}</span>)}</div>}
-        <div className="row between" style={{ marginBottom: 14 }}><div className="small muted"><b style={{ color: 'var(--ink)' }}>{loading ? '…' : shown.length}</b> profesionales · orden por relevancia con rotación equitativa (no por popularidad)</div>
-          {sel.length > 0 && <div className="row"><span className="small"><b>{sel.length}</b> seleccionados</span><button className="btn sm" onClick={saveSel}>Agregar a selección</button>{sel.length > 1 && <button className="btn sm accent" onClick={() => nav(`/comparar?ids=${sel.slice(0, 4).join(',')}`)}>Comparar ({Math.min(sel.length, 4)})</button>}<button className="btn sm" onClick={() => setTalk(true)}>Contactar a Kibernum</button><button className="btn sm ghost" onClick={() => setSel([])}>Limpiar</button></div>}</div>
+        <div className="row between" style={{ marginBottom: 14 }}><div className="small muted"><b style={{ color: 'var(--ink)' }}>{loading ? '…' : shown.length}</b> profesionales · orden por relevancia con rotación equitativa (no por popularidad)</div></div>
         {loading ? <CardSkeletons /> : shown.length === 0 ? (
           <Empty title="No encontramos coincidencias con estos criterios" action={<div className="row" style={{ justifyContent: 'center' }}>{relax.map(r => <button key={r.label} className="btn sm" onClick={r.apply}>{r.label} <span className="tag green">+{r.gain}</span></button>)}<button className="btn sm primary" onClick={() => setF(EMPTY_FILTERS)}>Limpiar filtros</button></div>}>La ausencia de resultados no significa que no exista el talento: solo que ningún perfil autorizado cumple todos los criterios a la vez. Prueba relajando un filtro o cuéntale tu desafío al Concierge.</Empty>
         ) : <div className={view === 'cards' ? 'grid auto fade-in' : 'stack fade-in'} style={{ '--gap': '14px' } as React.CSSProperties}>
-          {shown.slice(0, limit).map(h => <TalentCard key={h.talent.id} t={h.talent} layout={view === 'list' ? 'list' : 'card'} why={h.why} saved={isSaved(h.talent.id)} selected={sel.includes(h.talent.id)} onSelect={() => setSel(flip(sel, h.talent.id))} onSave={() => save(h.talent.id)} />)}
+          {shown.slice(0, limit).map(h => <TalentCard key={h.talent.id} t={h.talent} layout={view === 'list' ? 'list' : 'card'} why={h.why} saved={isSaved(h.talent.id)} onSave={() => save(h.talent.id)} />)}
         </div>}
         {!loading && shown.length > limit && <p style={{ textAlign: 'center', marginTop: 24 }}><button className="btn" onClick={() => setLimit(limit + 24)}>Ver más perfiles ({shown.length - limit})</button></p>}
       </section>

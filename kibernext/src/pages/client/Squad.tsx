@@ -28,7 +28,7 @@ export default function Squad() {
 
   return <div className="container section stack" style={{ '--gap': '24px' } as React.CSSProperties}>
     <PageHead eyebrow="Build Your Squad" title="Configura un equipo para tu desafío">Elige el desafío y explora una configuración sugerida de capacidades. Es un punto de partida para conversar: ningún equipo está conformado, disponible ni validado hasta que Talent Acquisition lo confirme.</PageHead>
-    <div className="grid auto" role="radiogroup" aria-label="Plantillas de squad">{s.squads.map(x => <button key={x.id} role="radio" aria-checked={x.id === sqId} className={`card hover${x.id === sqId ? ' selected' : ''}`} style={{ textAlign: 'left', cursor: 'pointer', borderColor: x.id === sqId ? 'var(--accent)' : undefined, boxShadow: x.id === sqId ? '0 0 0 2px var(--accent-soft)' : undefined }} onClick={() => choose(x.id)}><b>{x.name}</b><div className="small muted" style={{ marginTop: 4 }}>{x.challenge}</div></button>)}</div>
+    <div className="grid auto" role="radiogroup" aria-label="Plantillas de squad">{s.squads.map(x => <button key={x.id} role="radio" aria-checked={x.id === sqId} className={`card hover${x.id === sqId ? ' selected' : ''}`} style={{ textAlign: 'left', cursor: 'pointer', borderColor: x.id === sqId ? 'var(--ink)' : undefined, boxShadow: x.id === sqId ? 'inset 0 0 0 1px var(--ink)' : undefined }} onClick={() => choose(x.id)}><b>{x.name}</b><div className="small muted" style={{ marginTop: 4 }}>{x.challenge}</div></button>)}</div>
 
     <section className="split">
       <div className="stack fade-in" key={sqId} style={{ '--gap': '14px' } as React.CSSProperties}>
@@ -48,7 +48,7 @@ export default function Squad() {
         <div className="progress" role="img" aria-label={`${team.length} de ${roles.length} roles cubiertos`}><i style={{ width: `${roles.length ? (team.length / roles.length) * 100 : 0}%` }} /></div>
         <div><b className="small">Complementariedad</b><div className="small muted">{[...new Set(team.map(t => t.family))].join(' · ') || '—'}</div></div>
         <div><b className="small">Brechas pendientes</b>{gaps.length || target.some(t => !covered.has(t)) ? <ul className="small" style={{ paddingLeft: 18, margin: '4px 0 0' }}>{gaps.map(g => <li key={g.id}>Rol sin cobertura: {g.title}</li>)}{target.filter(t => !covered.has(t)).map(t => <li key={t}>Capacidad sin cobertura: {t}</li>)}</ul> : <div className="small muted">Ninguna identificada.</div>}</div>
-        <button className="btn" disabled={!team.length} onClick={() => { const k = addManyToShortlist(team.map(t => t.id)); toast(`${k} perfil(es) agregados a tu selección`); }}>Agregar este equipo a mi selección</button>
+        <button className="btn" disabled={!team.length} onClick={() => { const k = addManyToShortlist(team.map(t => t.id)); toast(`${k} perfil(es) agregados a tu selección`); }}>Seleccionar este equipo</button>
         <button className="btn accent" disabled={!team.length} onClick={() => { addManyToShortlist(team.map(t => t.id)); setReq(true); }}>Contactar a Kibernum con este equipo</button>
         <p className="tiny muted">Configuración sugerida, sujeta a validación y disponibilidad. Los perfiles rotan entre coincidencias equivalentes.</p>
       </aside>

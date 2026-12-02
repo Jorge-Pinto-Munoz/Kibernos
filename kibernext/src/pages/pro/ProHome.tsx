@@ -22,7 +22,7 @@ export default function ProHome() {
 
     <section aria-labelledby="op" className="stack"><h2 id="op" className="h2">Oportunidades para ti</h2>
       {pending.length === 0 && others.length === 0 ? <Empty title="Aún no hay oportunidades comunicadas">Cuando Talent Acquisition valide una oportunidad compatible contigo, aparecerá aquí para que decidas si quieres conocerla.</Empty> : null}
-      {pending.map(({ app, opp, company }) => <article key={app.id} className="card stack" style={{ '--gap': '10px', borderColor: 'var(--accent)' } as React.CSSProperties}>
+      {pending.map(({ app, opp, company }) => <article key={app.id} className="card stack" style={{ '--gap': '10px', borderColor: 'var(--ink)' } as React.CSSProperties}>
         <div className="row between"><div><span className="tag green">Nueva oportunidad</span><h3 className="h3" style={{ marginTop: 6 }}>{opp.title}</h3><div className="small muted">Organización del sector {company.sector.toLowerCase()} · el nombre se revela si decides continuar</div></div><span className="small muted">{fmtDate(app.updatedAt)}</span></div>
         <p>{opp.challenge}</p>
         <div className="row" style={{ gap: 6 }}>{opp.requirements.mandatory.concat(opp.requirements.desirable).map(t => <span className="tag" key={t}>{t}</span>)}{opp.requirements.modality && <span className="tag lilac">{opp.requirements.modality}</span>}<span className="tag">{opp.location}</span></div>

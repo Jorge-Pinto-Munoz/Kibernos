@@ -25,6 +25,6 @@ export function toClientView(p: Professional): ClientTalent {
     experience: p.experience, projects: p.consent.showProjects ? p.projects.filter(x => x.authorized) : [],
     certifications: p.certifications.filter(c => !c.inProgress),
     inDevelopment: [...p.learning.filter(l => l.progress !== 'completado').map(l => ({ title: l.title, capability: l.capability })), ...p.certifications.filter(c => c.inProgress).map(c => ({ title: `${c.name} (en curso)`, capability: 'Certificación en curso' }))],
-    video: null, cvOnRequest: false, // identidad (nombre, foto, video, CV) nunca se expone: Kibernum media el contacto
+    video: null, cvOnRequest: p.consent.cvOnRequest, // true = hay un CV ANÓNIMO de Kibernum descargable (sin nombre ni contacto); el CV original nunca se expone
   };
 }
