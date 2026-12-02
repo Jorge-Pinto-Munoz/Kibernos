@@ -12,7 +12,7 @@ const scenes = {
     await scroll(p, 1184 - 70, 1000); await sleep(700); M('adn'); await scroll(p, 1184 + 260, 900); await sleep(500); await scroll(p, 2810 - 70, 1100); await sleep(250); M('proy'); await sleep(900); },
   sel: async (p, M) => { await p.goto(B + '/explorar?tech=Java'); await sleep(700); await scroll(p, 330, 900); await sleep(250); M('inicio');
     const bs = p.getByRole('button', { name: /^Seleccionar:/ });
-    const tap = async (i, nm) => { const b = bs.nth(i); await scroll(p, (await b.evaluate(e => e.getBoundingClientRect().top + scrollY)) - 220, 700); await sleep(120); await M(nm, b); await b.click(); await sleep(650); };
+    const tap = async (i, nm) => { const b = bs.nth(i); await b.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'smooth' })); await sleep(700); await b.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(120); await M(nm, b); await b.click(); await sleep(650); };
     await tap(0, 'tap1'); await tap(1, 'tap2'); await tap(2, 'tap3');
     const c = p.locator('.tray').getByRole('link', { name: 'Comparar' }); await M('cmp', c); await c.click(); await sleep(900); M('compara'); await scroll(p, 300, 1100); await sleep(400); await scroll(p, 720, 1200); await sleep(500); },
   age: async (p, M) => { await p.goto(B + '/talento/p-01'); await sleep(900); M('inicio');

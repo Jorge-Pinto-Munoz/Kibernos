@@ -67,7 +67,7 @@ print('duración total',round(cur,2))
 # --- frames
 from playwright.sync_api import sync_playwright
 N=int(cur*FPS)
-if PREVIEW: pts=[3.6,4.4,5.3,6.6,8.0,9.2,10.4,11.4,12.6,13.6,14.6,16,17.3,18.4,19.5,22]
+if PREVIEW: pts=[4.2,5.2,6.2,7.4,8.4,9.2,10.3,11.2,12.0,13.1,14.0,15.0,16.2,17.4,18.4,19.2]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=next(iter(__import__('glob').glob('/opt/pw-browsers/chromium*/chrome-linux*/chrome')+['/opt/pw-browsers/chromium']))); pg=b.new_page(viewport={'width':1080,'height':1920})
     pg.goto('file://'+H+'/motion/index.html'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(400)
@@ -95,5 +95,5 @@ if MUS:
     fl.append(f'[vo][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89,apad,atrim=0:{cur:.3f}[aout]')
 else: fl.append('[vo]anull[aout]')
 subprocess.check_call(['ffmpeg','-y','-v','error']+ins+['-filter_complex',';'.join(fl),'-map','[aout]','-c:a','aac','-b:a','192k','_tmp/mix.m4a'])
-subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-33s_vertical_v7.mp4'])
-print('OK',dur('Kibernum-33s_vertical_v7.mp4'))
+subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-33s_vertical_v8.mp4'])
+print('OK',dur('Kibernum-33s_vertical_v8.mp4'))
