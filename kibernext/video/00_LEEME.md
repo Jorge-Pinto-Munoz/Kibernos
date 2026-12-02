@@ -1,0 +1,32 @@
+# Carpeta de video · Kibernum 30 s
+
+Todo lo necesario para que el editor componga el video. Las pantallas son capturas reales de la app de demostración (perfiles ficticios).
+
+```
+video/
+├─ 00_LEEME.md                    ← este archivo
+├─ guion_30s.md                   ← guion, escenas, tiempos y checklist previo a publicar
+├─ voiceover_elevenlabs.txt       ← texto CON etiquetas de interpretación (Eleven v3)
+├─ voiceover_sin_etiquetas.txt    ← mismo texto, limpio
+├─ subtitulos.srt                 ← subtítulos sincronizados
+├─ texto_en_pantalla.md           ← títulos y letra pequeña por escena
+├─ storyboard.png                 ← vista general de las 6 escenas
+├─ pantallas/
+│  ├─ vertical_1080x1920/         ← 9:16 (WhatsApp, Instagram, LinkedIn móvil)
+│  └─ horizontal_1920x1080/       ← 16:9 (correo, presentaciones)
+└─ clips/                         ← grabaciones en movimiento (mp4 vertical 1080x1920, sin audio)
+```
+
+## Orden de uso por escena
+1. `01_landing_inicio` · clip `c01_hero`
+2. `02a_explorador_java`, `02b_perfil_tecnologias` · clip `c02_explorar`
+3. `03a_seleccion_buzon`, `03b_comparar` · clip `c03_seleccion_comparar` (dura ~15 s: usar solo el tramo del toque de la etiqueta y la comparación, ~5 s)
+4. `04a_agenda_horarios`, `04b_agenda_confirmada` · clip `c04_agenda`
+5. `05_descuento_70`, `05b_descuento_barras` · clip `c05_descuento` (mostrar la letra pequeña ≥ 2 s)
+6. `06_cierre`
+
+## Notas
+- Las capturas son nítidas (1080×1920 / 1920×1080). Los clips se grabaron a 540×960 y se escalaron a 1080×1920: sirven como borrador; si se quiere máxima nitidez, usar las capturas con movimiento de cámara (zoom suave) en el editor.
+- Los clips no tienen audio: el audio sale de ElevenLabs (`voiceover_elevenlabs.txt`).
+- Marca: Poppins, tinta #2C2C2B, verde #B9D4B0 y lila #B6AAD1 como fondos. No usar verde ni lila como letra sobre blanco.
+- Perfiles ficticios: no mencionarlos como personas reales.
