@@ -1,0 +1,13 @@
+{
+  "_nota": "Orden de la secuencia. 'audio' + 'texto' = escena con voz; 'beat' = escena sin voz. Si un audio corresponde a otra frase, cambia 'texto' (y/o el orden) y ejecuta: python3 build_motion.py",
+  "gap": 0.15,
+  "hold_final": 1.2,
+  "items": [
+    {"scene":"hero","audio":"audio/audio_1_creado_11-54-09.mp3","texto":"¿Y si encontrar talento tecnológico comprobado tomara minutos, y no semanas?"},
+    {"scene":"expl","audio":"audio/audio_2_creado_11-54-22.mp3","texto":"En Kibernum encuentras perfiles validados, con proyectos reales ya terminados."},
+    {"scene":"sel","beat":3.0},
+    {"scene":"age","audio":"audio/audio_3_creado_11-54-38.mp3","texto":"Agenda tu entrevista en bloques de treinta minutos. Así de fácil. Sin vueltas."},
+    {"scene":"dis","audio":"audio/audio_4_creado_11-54-51.mp3","texto":"Y en el lanzamiento… ¡hasta setenta por ciento de descuento el primer mes!"},
+    {"scene":"end","audio":"audio/audio_5_creado_11-55-05.mp3","texto":"Talento que ya demostró resultados. Kibernum: el talento sigue avanzando."}
+  ]
+}

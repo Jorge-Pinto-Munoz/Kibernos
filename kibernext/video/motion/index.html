@@ -1,0 +1,191 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Kibernum motion</title>
+<style>
+@font-face{font-family:P;font-weight:300;src:url(../fuentes/Poppins-300.ttf)}
+@font-face{font-family:P;font-weight:600;src:url(../fuentes/Poppins-600.ttf)}
+:root{--ink:#2c2c2b;--ink3:#5f5e5a;--grey:#7c7a75;--line:#e6e5e3;--soft:#f4f4f3;--green:#b9d4b0;--wash:#dde8d7;--lilac:#b6aad1;--lw:#ece8f4;--li:#4b3f72}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff;font-family:P,sans-serif;color:var(--ink);font-weight:300}
+b{font-weight:600}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+.sc{position:absolute;inset:0;opacity:0}
+.bg{position:absolute;inset:0}
+.top{position:absolute;left:60px;top:56px;font-weight:600;font-size:40px;letter-spacing:-.5px;z-index:5}
+.abs{position:absolute;will-change:transform,opacity}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:12px 24px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:32px;font-weight:600}
+.chip.g{background:var(--wash);border-color:var(--wash)}
+.chip.l{background:var(--lw);border-color:var(--lw);color:var(--li)}
+.card{background:#fff;border:2px solid var(--line);border-radius:6px;padding:36px}
+.h1{font-weight:600;font-size:112px;line-height:1.02;letter-spacing:-3px}
+.mask{overflow:hidden;display:block;height:1.12em;line-height:1.12}
+.mask>span{display:block}
+#cap{position:absolute;left:60px;right:60px;top:1420px;min-height:250px;background:#fff;border:2px solid var(--line);border-radius:6px;padding:34px 40px;display:flex;flex-wrap:wrap;gap:6px 16px;align-content:center;z-index:8;opacity:0}
+#cap span{font-size:56px;font-weight:600;line-height:1.25;color:#c2c2c2;padding:0 8px;border-radius:6px;letter-spacing:-.5px}
+#cap span.on{color:var(--ink)}
+#cap span.cur{background:var(--green);color:var(--ink)}
+#foot{position:absolute;left:60px;right:60px;top:1740px;font-size:27px;color:var(--ink3);z-index:8;opacity:0;line-height:1.35}
+.tick{width:46px;height:46px;border-radius:50%;background:var(--green);display:inline-flex;align-items:center;justify-content:center}
+.tick svg{width:26px;height:26px}
+</style></head><body><div id="root">
+<div class="top">Kibernum</div>
+
+<!-- HERO -->
+<div class="sc" id="hero"><div class="bg" style="background:#fff"></div>
+ <div class="abs" id="h_blob" style="left:520px;top:900px;width:700px;height:700px;border-radius:50%;background:var(--lw)"></div>
+ <div class="abs" style="left:60px;top:200px;width:960px">
+  <span class="mask h1"><span class="hw">Talento</span></span>
+  <span class="mask h1"><span class="hw">tecnológico</span></span>
+  <span class="mask h1"><span class="hw">comprobado</span></span>
+  <div id="h_min" class="abs" style="position:relative;display:inline-block;margin-top:24px"><div id="h_minbg" style="position:absolute;left:-14px;right:-14px;top:6px;bottom:6px;background:var(--green);border-radius:6px;transform-origin:left"></div><span class="h1" style="position:relative;font-size:112px">en minutos</span></div>
+ </div>
+ <div class="abs" style="left:60px;top:1000px;width:960px">
+  <div style="display:flex;align-items:center;gap:24px;margin-bottom:34px"><div style="width:190px;font-size:34px;color:var(--ink3)">Semanas</div><div style="flex:1;height:34px;background:var(--soft);border-radius:6px;overflow:hidden"><div id="h_bar1" style="height:100%;width:100%;background:var(--silver,#c2c2c2);transform-origin:left"></div></div></div>
+  <div style="display:flex;align-items:center;gap:24px"><div style="width:190px;font-size:34px;font-weight:600">Minutos</div><div style="flex:1;height:34px;background:var(--soft);border-radius:6px;overflow:hidden"><div id="h_bar2" style="height:100%;width:100%;background:var(--green);transform-origin:left"></div></div></div>
+ </div>
+ <div id="h_chips"></div>
+</div>
+
+<!-- EXPLORAR -->
+<div class="sc" id="expl"><div class="bg" style="background:var(--soft)"></div>
+ <div class="abs" style="left:60px;top:170px;width:960px"><div class="chip g" id="e_badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>Validado por Talent Acquisition</div></div>
+ <div id="e_cards"></div>
+</div>
+
+<!-- SELECCION -->
+<div class="sc" id="sel"><div class="bg" style="background:#fff"></div>
+ <div class="abs" style="left:60px;top:170px;width:960px;font-weight:600;font-size:72px;line-height:1.08;letter-spacing:-2px" id="s_title">Toca la etiqueta.<br>Compara lado a lado.</div>
+ <div class="abs card" id="s_card" style="left:60px;top:480px;width:960px;height:380px">
+   <div style="font-size:30px;color:var(--grey)">Perfil</div><div style="font-size:72px;font-weight:600;letter-spacing:-2px">KN-101</div>
+   <div style="font-size:34px;margin-top:6px">Backend Java · Senior</div>
+   <svg id="s_tag" class="abs" style="right:36px;top:30px" width="96" height="120" viewBox="0 0 48 60"><path id="s_tagp" d="M6 4h36v52L24 42 6 56z" fill="#fff" stroke="#2c2c2b" stroke-width="3" stroke-linejoin="round"/></svg>
+ </div>
+ <div class="abs" id="s_tbl" style="left:60px;top:480px;width:960px"></div>
+ <div class="abs" id="s_tray" style="left:60px;right:60px;top:1230px;height:130px;background:var(--ink);border-radius:6px;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:38px;font-weight:600"><span>Talento seleccionado</span><span id="s_cnt" style="background:var(--green);color:var(--ink);border-radius:999px;min-width:66px;height:66px;display:flex;align-items:center;justify-content:center">0</span></div>
+ <div class="abs" id="s_fly" style="width:60px;height:76px;left:880px;top:520px;opacity:0"><svg width="60" height="76" viewBox="0 0 48 60"><path d="M6 4h36v52L24 42 6 56z" fill="#b9d4b0" stroke="#2c2c2b" stroke-width="3" stroke-linejoin="round"/></svg></div>
+</div>
+
+<!-- AGENDA -->
+<div class="sc" id="age"><div class="bg" style="background:#fff"></div>
+ <div class="abs" style="left:60px;top:170px;width:960px;font-weight:600;font-size:76px;line-height:1.08;letter-spacing:-2px" id="a_title">Agenda tu entrevista</div>
+ <div class="abs" id="a_days" style="left:60px;top:370px;width:960px;display:flex;gap:14px"></div>
+ <div class="abs" id="a_slots" style="left:60px;top:560px;width:960px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px"></div>
+ <div class="abs card" id="a_conf" style="left:60px;top:1050px;width:960px;background:var(--lw);border-color:var(--lw)"></div>
+</div>
+
+<!-- DESCUENTO -->
+<div class="sc" id="dis"><div class="bg" style="background:var(--ink)"></div>
+ <div class="abs" style="left:60px;top:170px;width:960px;color:#fff;font-weight:600;font-size:76px;line-height:1.08;letter-spacing:-2px" id="d_title">Descuento de lanzamiento</div>
+ <div class="abs" style="left:60px;top:370px;width:960px;color:#c2c2c2;font-size:36px" id="d_sub">Primer mes, según talentos que llevas</div>
+ <div id="d_tiers"></div>
+</div>
+
+<!-- CIERRE -->
+<div class="sc" id="end"><div class="bg" style="background:var(--wash)"></div>
+ <div class="abs" id="n_circ" style="left:-200px;top:1000px;width:700px;height:700px;border-radius:50%;background:var(--lw)"></div>
+ <div class="abs" style="left:60px;top:230px;width:960px" id="n_l1"></div>
+ <div class="abs" id="n_logo" style="left:60px;top:900px;font-weight:600;font-size:150px;letter-spacing:-5px">Kibernum</div>
+ <div class="abs" id="n_line" style="left:60px;top:1090px;height:10px;width:0;background:var(--ink);border-radius:6px"></div>
+ <div class="abs" id="n_tag" style="left:60px;top:1130px;font-size:56px">El talento <b>sigue avanzando</b></div>
+</div>
+
+<div id="cap"></div><div id="foot">*Con 3 o más talentos y permanencia mínima de 6 meses. Condiciones referenciales sobre la tarifa acordada.</div>
+</div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const pr=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eb=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const $=id=>document.getElementById(id);
+function S(el,o){const t=[];if(o.x||o.y)t.push(`translate(${o.x||0}px,${o.y||0}px)`);if(o.s!=null)t.push(`scale(${o.s})`);if(o.r)t.push(`rotate(${o.r}deg)`);el.style.transform=t.join(' ')||'none';if(o.o!=null)el.style.opacity=o.o}
+let TL=null;
+// ---- construcción estática
+const techs=['Java','Python','AWS','React','SQL','.NET','Docker'];
+techs.forEach((t,i)=>{const d=document.createElement('div');d.className='abs chip '+(i%2?'l':'g');d.textContent=t;d.style.left=(70+(i%4)*235)+'px';d.style.top=(1200+Math.floor(i/4)*100)+'px';$('h_chips').appendChild(d)});
+const cards=[['KN-101','Backend Java','Senior',['Java','Spring','AWS'],3,'Inmediata'],['KN-114','Data Engineer','Lead',['Python','Spark','SQL'],4,'En 2 semanas'],['KN-127','Frontend React','Semi Senior',['React','TypeScript','CSS'],2,'Inmediata']];
+cards.forEach((c,i)=>{const d=document.createElement('div');d.className='abs card';d.style.cssText=`left:60px;top:${290+i*370}px;width:960px;height:340px;padding:30px 36px`;
+ d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:60px;font-weight:600;letter-spacing:-1.5px">${c[0]}</div><span class="chip l" style="font-size:28px;padding:8px 20px">${c[2]}</span></div>
+ <div style="font-size:34px;margin:2px 0 16px">${c[1]}</div>
+ <div style="display:flex;gap:12px;margin-bottom:18px">${c[3].map(x=>`<span class="chip g" style="font-size:27px;padding:6px 18px">${x}</span>`).join('')}</div>
+ <div style="display:flex;align-items:center;gap:14px;font-size:30px"><span class="tick ck"><svg viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><b>${c[4]} proyectos terminados</b><span style="color:var(--grey);margin-left:auto">${c[5]}</span></div>`;
+ $('e_cards').appendChild(d)});
+// tabla comparar
+const rows=[['','KN-101','KN-114','KN-127'],['Java','✓','—','—'],['Python','—','✓','—'],['AWS','✓','✓','—'],['Proyectos','3','4','2'],['Disponible','Ya','2 sem.','Ya']];
+$('s_tbl').innerHTML=rows.map((r,i)=>`<div class="trow" style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;padding:22px 20px;border-bottom:2px solid var(--line);font-size:36px;${i==0?'font-weight:600;font-size:34px':''}">${r.map((c,j)=>`<span style="${j>0?'text-align:center;':'color:var(--ink3);'}${c=='✓'?'background:var(--wash);border-radius:6px;font-weight:600':''}">${c}</span>`).join('')}</div>`).join('');
+// agenda
+['Lun 9','Mar 10','Mié 11','Jue 12','Vie 13'].forEach((d,i)=>{const e=document.createElement('div');e.className='chip';e.style.cssText='flex:1;justify-content:center;font-size:30px;padding:16px 4px;border-radius:6px';e.textContent=d;e.dataset.i=i;$('a_days').appendChild(e)});
+['09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30'].forEach((t,i)=>{const e=document.createElement('div');e.className='abs chip';e.style.cssText='position:relative;justify-content:center;font-size:40px;padding:26px 0;border-radius:6px';e.textContent=t;e.dataset.t=t;$('a_slots').appendChild(e)});
+$('a_conf').innerHTML=`<div style="display:flex;align-items:center;gap:22px"><span class="tick" style="width:84px;height:84px"><svg viewBox="0 0 24 24" fill="none" stroke="#2c2c2b" stroke-width="3" style="width:46px;height:46px"><path d="M5 12l5 5 9-10"/></svg></span><div><div style="font-size:46px;font-weight:600;letter-spacing:-1px">Entrevista agendada</div><div style="font-size:32px;color:var(--li)">30 minutos · Microsoft Teams</div></div></div><div style="display:flex;gap:14px;margin-top:26px"><span class="chip" style="font-size:30px">Opción 1 · Mar 10:00</span><span class="chip" style="font-size:30px">Opción 2 · Mié 15:30</span></div>`;
+// descuento
+[['1 talento',50,'#c2c2c2'],['2 talentos',60,'#aec3a7'],['3 o más',70,'#b9d4b0']].forEach((c,i)=>{const d=document.createElement('div');d.className='abs';d.style.cssText=`left:60px;top:${470+i*250}px;width:960px;height:210px;border:2px solid #474747;border-radius:6px;padding:28px 36px`;
+ d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;color:#fff"><span style="font-size:44px;font-weight:600">${c[0]}</span><span class="pct" style="font-size:96px;font-weight:600;letter-spacing:-3px;color:${i==2?'#b9d4b0':'#fff'}">0%</span></div><div style="height:28px;background:#474747;border-radius:6px;margin-top:10px;overflow:hidden"><div class="fill" style="height:100%;width:${c[1]/70*100}%;background:${c[2]};transform-origin:left;transform:scaleX(0)"></div></div>`;d.dataset.p=c[1];$('d_tiers').appendChild(d)});
+// ---- escenas
+const SC={};
+SC.hero=lt=>{
+ document.querySelectorAll('.hw').forEach((e,i)=>S(e,{y:(1-eo(pr(lt,.1+i*.14,.7+i*.14)))*130}));
+ S($('h_blob'),{s:.6+.4*eo(pr(lt,0,1.6)),o:eo(pr(lt,0,1))});
+ const w=eio(pr(lt,1.5,2.1));$('h_minbg').style.transform=`scaleX(${w})`;S($('h_min'),{y:(1-eo(pr(lt,1.4,2)))*40,o:pr(lt,1.4,1.8)});
+ $('h_bar1').style.transform=`scaleX(${1-eio(pr(lt,2.6,3.6))*.9})`;$('h_bar1').style.opacity=1-.5*pr(lt,2.6,3.6);
+ $('h_bar2').style.transform=`scaleX(${.08+.0})`;
+ // barra minutos pequeña (siempre corta) con pulso
+ const ch=document.querySelectorAll('#h_chips .chip');ch.forEach((e,i)=>S(e,{y:(1-eb(pr(lt,.6+i*.1,1.2+i*.1)))*120+Math.sin(lt*2.2+i)*10,o:pr(lt,.6+i*.1,.9+i*.1)}));
+};
+SC.expl=lt=>{
+ S($('e_badge'),{s:eb(pr(lt,1.2,1.8)),o:pr(lt,1.2,1.4)});
+ document.querySelectorAll('#e_cards .card').forEach((c,i)=>{const a=.1+i*.35;S(c,{x:(1-eo(pr(lt,a,a+.6)))*1100,o:pr(lt,a,a+.2)});
+  const k=c.querySelector('.ck');S(k,{s:eb(pr(lt,a+.9,a+1.3))})});
+};
+SC.sel=lt=>{
+ S($('s_title'),{y:(1-eo(pr(lt,0,.5)))*60,o:pr(lt,0,.4)});
+ const card=$('s_card'), tbl=$('s_tbl');
+ const cardOut=pr(lt,2.1,2.6);
+ S(card,{y:(1-eo(pr(lt,.1,.6)))*80,o:pr(lt,.1,.5)*(1-cardOut)});
+ const tap=pr(lt,.9,1.1);const fill=lt>1.0;$('s_tagp').setAttribute('fill',fill?'#b9d4b0':'#fff');
+ S($('s_tag'),{s:1+.25*Math.sin(Math.PI*pr(lt,.9,1.3))});
+ // vuelo
+ const f=$('s_fly'),pf=eio(pr(lt,1.1,1.7));f.style.opacity=(lt>1.1&&lt<1.7)?1:0;S(f,{x:(150-880)*pf+0,y:(1250-520)*pf-Math.sin(Math.PI*pf)*120,s:1-.3*pf});
+ $('s_cnt').textContent=lt<1.7?0:(lt<2.2?1:(lt<2.5?2:3));
+ S($('s_tray'),{y:(1-eo(pr(lt,0,.5)))*200,s:1+.03*Math.sin(Math.PI*pr(lt,1.7,2))});
+ const rws=tbl.querySelectorAll('.trow');tbl.style.opacity=pr(lt,2.3,2.6);
+ rws.forEach((r,i)=>S(r,{y:(1-eo(pr(lt,2.4+i*.12,2.9+i*.12)))*50,o:pr(lt,2.4+i*.12,2.7+i*.12)}));
+};
+SC.age=lt=>{
+ S($('a_title'),{y:(1-eo(pr(lt,0,.5)))*60,o:pr(lt,0,.4)});
+ document.querySelectorAll('#a_days .chip').forEach((e,i)=>{const sel=i==1&&lt>1.0||i==2&&lt>2.0;e.style.background=sel?'#b9d4b0':'#fff';e.style.borderColor=sel?'#b9d4b0':'#e6e5e3';S(e,{y:(1-eo(pr(lt,.15+i*.07,.6+i*.07)))*50,o:pr(lt,.15+i*.07,.4+i*.07)})});
+ document.querySelectorAll('#a_slots .chip').forEach((e,i)=>{const a=.5+i*.04;const s1=e.dataset.t=='10:00'&&lt>1.3, s2=e.dataset.t=='15:30'&&lt>2.3;const hit=s1||s2;e.style.background=hit?'#b9d4b0':'#fff';e.style.borderColor=hit?'#b9d4b0':'#e6e5e3';
+  const pulse=(e.dataset.t=='10:00'&&lt>1.3&&lt<1.6)||(e.dataset.t=='15:30'&&lt>2.3&&lt<2.6)?1+.08*Math.sin(Math.PI*pr(lt,e.dataset.t=='10:00'?1.3:2.3,(e.dataset.t=='10:00'?1.6:2.6))):1;
+  S(e,{y:(1-eo(pr(lt,a,a+.4)))*40,o:pr(lt,a,a+.3),s:pulse})});
+ const c=$('a_conf');S(c,{y:(1-eo(pr(lt,3.0,3.6)))*120,o:pr(lt,3.0,3.3)});
+};
+SC.dis=lt=>{
+ S($('d_title'),{y:(1-eo(pr(lt,0,.5)))*60,o:pr(lt,0,.4)});S($('d_sub'),{o:pr(lt,.3,.7)});
+ document.querySelectorAll('#d_tiers>div').forEach((d,i)=>{const a=.4+i*.5;const p=eo(pr(lt,a,a+.9));
+  S(d,{y:(1-eo(pr(lt,a,a+.5)))*80,o:pr(lt,a,a+.3)});
+  d.querySelector('.pct').textContent=Math.round(d.dataset.p*p)+'%';d.querySelector('.fill').style.transform=`scaleX(${p})`;
+  if(i==2){d.style.borderColor=lt>a+.9?'#b9d4b0':'#474747';d.style.background=lt>a+.9?'rgba(185,212,176,.08)':'transparent'}});
+};
+SC.end=lt=>{
+ const l1=$('n_l1');if(!l1.children.length){l1.innerHTML=['Talento que','ya demostró','resultados.'].map(x=>`<span class="mask" style="font-weight:600;font-size:104px;letter-spacing:-3px"><span class="ew">${x}</span></span>`).join('')}
+ l1.querySelectorAll('.ew').forEach((e,i)=>S(e,{y:(1-eo(pr(lt,.15+i*.25,.8+i*.25)))*130}));
+ S($('n_circ'),{s:.7+.3*eo(pr(lt,0,2)),o:eo(pr(lt,0,1))});
+ S($('n_logo'),{y:(1-eo(pr(lt,2.0,2.7)))*70,o:pr(lt,2.0,2.4)});
+ $('n_line').style.width=(eio(pr(lt,2.6,3.4))*620)+'px';
+ S($('n_tag'),{y:(1-eo(pr(lt,3.0,3.6)))*40,o:pr(lt,3.0,3.4)});
+};
+// ---- cabecera y subtítulos
+function setT(t){
+ if(!TL)return;
+ const order=['hero','expl','sel','age','dis','end'];
+ TL.scenes.forEach(s=>{const el=$(s.id);const lt=t-s.start;const fin=pr(t,s.start-.15,s.start+.25),fout=1-pr(t,s.end-.05,s.end+.25);
+  const vis=t>=s.start-.15&&t<s.end+.3;el.style.display=vis?'block':'none';
+  if(vis){el.style.opacity=Math.min(fin,fout<1&&s.id!='end'?fout:1);el.style.zIndex=t<s.end?2:1;SC[s.id](Math.max(0,lt))}});
+ // subtítulos
+ const cap=$('cap');let cur=null;TL.caps.forEach(c=>{if(t>=c.start&&t<c.end+.1)cur=c});
+ if(!cur){cap.style.opacity=0}else{
+  if(cap.dataset.k!=cur.start){cap.dataset.k=cur.start;cap.innerHTML=cur.words.map(w=>`<span>${w.w}</span>`).join('')}
+  cap.style.opacity=pr(t,cur.start-.05,cur.start+.2)*(1-pr(t,cur.end,cur.end+.1));
+  cap.style.transform=`translateY(${(1-eo(pr(t,cur.start-.05,cur.start+.3)))*40}px)`;
+  [...cap.children].forEach((e,i)=>{const w=cur.words[i];e.className=t>=w.t1?'on':(t>=w.t0?'cur':'')});}
+ // letra pequeña del descuento
+ const dsc=TL.scenes.find(s=>s.id=='dis');$('foot').style.opacity=(dsc&&t>=dsc.start+.4&&t<dsc.end)?1:0;
+}
+window.setTimeline=x=>{TL=x};window.setT=setT;
+</script></body></html>
