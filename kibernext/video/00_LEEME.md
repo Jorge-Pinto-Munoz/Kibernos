@@ -30,3 +30,8 @@ video/
 - Los clips no tienen audio: el audio sale de ElevenLabs (`voiceover_elevenlabs.txt`).
 - Marca: Poppins, tinta #2C2C2B, verde #B9D4B0 y lila #B6AAD1 como fondos. No usar verde ni lila como letra sobre blanco.
 - Perfiles ficticios: no mencionarlos como personas reales.
+
+## Video con motion graphics (v6)
+- `python3 tools/alinear.py` compara cada mp3 de `audio/` con una voz de referencia de cada frase de `guion_lineas.json` y escribe `alineacion.json` (qué frase es cada audio + tiempo por palabra). Requiere `pip install librosa soundfile scipy espeakng-loader`.
+- `python3 build_motion.py` arma `Kibernum-33s_vertical_v6.mp4` (Playwright + ffmpeg) usando `alineacion.json`, `motion/index.html` y la música de `mapping_motion.json`.
+- Falta el audio de la frase 1 (gancho). Si lo agregas a `audio/` y repites ambos pasos, la escena inicial queda con voz y subtítulos.

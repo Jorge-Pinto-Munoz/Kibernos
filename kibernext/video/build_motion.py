@@ -30,18 +30,32 @@ def words_timing(text,audio,t0):
         a=acc/tot*speech; b=(acc+n)/tot*speech; acc+=n
         out.append({'w':w,'t0':t0+real(a),'t1':t0+real(b)})
     return out,t0+end
-cur=0.2; scenes=[]; caps=[]; audio=[]
-for it in M['items']:
-    st=cur
-    if it.get('audio'):
-        D=dur(it['audio']); words,send=words_timing(it['texto'],it['audio'],st+0.1)
-        audio.append({'file':it['audio'],'start':st+0.1})
-        caps.append({'start':st+0.05,'end':send+0.15,'words':words})
-        cur=st+0.1+D+M['gap']
-    else: cur=st+it['beat']
-    scenes.append({'id':it['scene'],'start':st,'end':cur})
-cur=max(cur+0.3,M.get('target_total',30.0)); scenes[-1]['end']=cur
-TL={'scenes':scenes,'caps':caps,'total':cur,'audio':audio}
+AL={a['linea']:a for a in json.load(open('alineacion.json'))}   # frase -> audio + tiempos por palabra (tools/alinear.py)
+ORDER=[(1,'hero'),(2,'expl'),(3,'sel'),(4,'age'),(5,'dis'),(6,'end')]
+HERO_SILENT=M.get('hero_sin_voz',3.4); OFF=0.15; TAIL=0.25; GAP=M.get('gap',0.05)
+def cue(a,pref,k='t0'):
+    for w in a['palabras']:
+        if w['w'].lower().strip('¡¿,.…!?:;').startswith(pref): return OFF+w[k]
+    raise SystemExit('no encuentro la palabra '+pref+' en la frase '+str(a['linea']))
+CUEDEF={'expl':{'val':('validados','t0'),'proy':('proyectos','t0')},
+ 'sel':{'tag':('etiqueta','t1'),'fav':('favoritos','t1')},
+ 'age':{'entrev':('entrevista','t1'),'min':('minutos','t1'),'facil':('f\u00e1cil','t1')},
+ 'dis':{'set':('setenta','t0'),'prim':('primer','t0')},
+ 'end':{'ya':('ya','t0'),'res':('resultados','t0'),'kib':('kibernum','t0'),'t1':('el','t0'),'t2':('sigue','t0')}}
+cur=0.2; scenes=[]; caps=[]; audio=[]; cues={}
+for n,sid in ORDER:
+    st=cur; a=AL.get(n)
+    if a:
+        audio.append({'file':a['audio'],'start':st+OFF})
+        ws=[{'w':w['w'],'t0':st+OFF+w['t0'],'t1':st+OFF+w['t1']} for w in a['palabras']]
+        caps.append({'start':st+0.05,'end':st+OFF+a['palabras'][-1]['t1']+0.2,'words':ws})
+        cur=st+OFF+a['dur']+TAIL+GAP
+        if sid in CUEDEF: cues[sid]={k:cue(a,*v) for k,v in CUEDEF[sid].items()}
+    else:
+        cur=st+(HERO_SILENT if sid=='hero' else 4.0)
+    scenes.append({'id':sid,'start':st,'end':cur})
+cur=cur+M.get('cierre',1.6); scenes[-1]['end']=cur
+TL={'scenes':scenes,'caps':caps,'total':cur,'audio':audio,'cues':cues}
 json.dump(TL,open('_tmp/timeline.json','w'),ensure_ascii=False,indent=1)
 print('duración total',round(cur,2))
 # --- fotogramas de las grabaciones de pantalla
@@ -52,7 +66,7 @@ for c,f in (('c02','c02_explorar'),('c04','c04_agenda'),('c03','c03_seleccion_co
 # --- frames
 from playwright.sync_api import sync_playwright
 N=int(cur*FPS)
-if PREVIEW: pts=[12.5,14,16.5,19,21,23,25,32]
+if PREVIEW: pts=[1.5,5,7,9.3,10.5,12,13.5,15,16.5,18,20,22,23.5,25,27,29.5]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=next(iter(__import__('glob').glob('/opt/pw-browsers/chromium*/chrome-linux*/chrome')+['/opt/pw-browsers/chromium']))); pg=b.new_page(viewport={'width':1080,'height':1920})
     pg.goto('file://'+H+'/motion/index.html'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(400)
@@ -80,5 +94,5 @@ if MUS:
     fl.append(f'[vo][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89,apad,atrim=0:{cur:.3f}[aout]')
 else: fl.append('[vo]anull[aout]')
 subprocess.check_call(['ffmpeg','-y','-v','error']+ins+['-filter_complex',';'.join(fl),'-map','[aout]','-c:a','aac','-b:a','192k','_tmp/mix.m4a'])
-subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-40s_vertical_v5.mp4'])
-print('OK',dur('Kibernum-40s_vertical_v5.mp4'))
+subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-33s_vertical_v6.mp4'])
+print('OK',dur('Kibernum-33s_vertical_v6.mp4'))
