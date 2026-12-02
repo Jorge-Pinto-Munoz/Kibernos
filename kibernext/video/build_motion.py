@@ -45,14 +45,14 @@ TL={'scenes':scenes,'caps':caps,'total':cur,'audio':audio}
 json.dump(TL,open('_tmp/timeline.json','w'),ensure_ascii=False,indent=1)
 print('duración total',round(cur,2))
 # --- fotogramas de las grabaciones de pantalla
-for c,f in (('c02','c02_explorar'),('c04','c04_agenda')):
+for c,f in (('c02','c02_explorar'),('c04','c04_agenda'),('c03','c03_seleccion_comparar')):
     d=f'_tmp/fr15/{c}'
     if not os.path.isdir(d) or os.path.getsize(d+'/0001.jpg')<60000:
         os.makedirs(d,exist_ok=True); subprocess.check_call(['ffmpeg','-y','-v','error','-i',f'clips/{f}.mp4','-vf','fps=15,scale=720:-2','-q:v','3',f'{d}/%04d.jpg'])
 # --- frames
 from playwright.sync_api import sync_playwright
 N=int(cur*FPS)
-if PREVIEW: pts=[7.5,8.5,9.7,14.5,15.6,16.8,18.2,22]
+if PREVIEW: pts=[12.5,14,16.5,19,21,23,25,32]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=next(iter(__import__('glob').glob('/opt/pw-browsers/chromium*/chrome-linux*/chrome')+['/opt/pw-browsers/chromium']))); pg=b.new_page(viewport={'width':1080,'height':1920})
     pg.goto('file://'+H+'/motion/index.html'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(400)
@@ -75,10 +75,10 @@ n=len(audio); mix=''.join(f'[a{i}]' for i in range(n))
 fl.append(f'{mix}amix=inputs={n}:duration=longest:normalize=0,atrim=0:{cur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,asplit=2[vo][vsc]')
 if MUS:
     ins+=['-i',MUS]
-    fl.append(f'[{n}:a]atrim=0:{cur:.3f},asetpts=PTS-STARTPTS,volume={M.get("musica_db",-9)}dB,afade=t=in:d=0.6,afade=t=out:st={cur-1.8:.2f}:d=1.8[m]')
+    fl.append(f'[{n}:a]atrim=0:{cur:.3f},asetpts=PTS-STARTPTS,volume={M.get("musica_db",-9)}dB,afade=t=in:d=0.6,afade=t=out:st={cur-2.6:.2f}:d=2.6[m]')
     fl.append('[m][vsc]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=450:makeup=1[md]')
     fl.append(f'[vo][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89,apad,atrim=0:{cur:.3f}[aout]')
 else: fl.append('[vo]anull[aout]')
 subprocess.check_call(['ffmpeg','-y','-v','error']+ins+['-filter_complex',';'.join(fl),'-map','[aout]','-c:a','aac','-b:a','192k','_tmp/mix.m4a'])
-subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-30s_vertical_v4.mp4'])
-print('OK',dur('Kibernum-30s_vertical_v4.mp4'))
+subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-40s_vertical_v5.mp4'])
+print('OK',dur('Kibernum-40s_vertical_v5.mp4'))

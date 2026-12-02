@@ -1,6 +1,6 @@
 {
  "_nota": "Orden de la secuencia. 'audio' + 'texto' = escena con voz; 'beat' = escena sin voz. Si un audio corresponde a otra frase, cambia 'texto' (y/o el orden) y ejecuta: python3 build_motion.py",
- "gap": 0.12,
+ "gap": 0.6,
  "items": [
   {
    "scene": "hero",
@@ -14,7 +14,7 @@
   },
   {
    "scene": "sel",
-   "beat": 2.6
+   "beat": 9.0
   },
   {
    "scene": "age",
@@ -32,7 +32,7 @@
    "texto": "Talento que ya demostró resultados. Kibernum: el talento sigue avanzando."
   }
  ],
- "musica": "audio/musica_funk_fusion_rush.wav",
+ "musica": "audio/musica_funk_fusion_rush_40s.mp3",
  "musica_db": -9,
- "target_total": 30.0
+ "target_total": 40.0
 }
