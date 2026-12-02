@@ -35,3 +35,7 @@ video/
 - `python3 tools/alinear.py` compara cada mp3 de `audio/` con una voz de referencia de cada frase de `guion_lineas.json` y escribe `alineacion.json` (qué frase es cada audio + tiempo por palabra). Requiere `pip install librosa soundfile scipy espeakng-loader`.
 - `python3 build_motion.py` arma `Kibernum-33s_vertical_v6.mp4` (Playwright + ffmpeg) usando `alineacion.json`, `motion/index.html` y la música de `mapping_motion.json`.
 - Falta el audio de la frase 1 (gancho). Si lo agregas a `audio/` y repites ambos pasos, la escena inicial queda con voz y subtítulos.
+
+## v7: celular con proporción iPhone
+- `node tools/grabar_celular.cjs _tmp/cel` graba la app a 390x797 (2x) con screencast de Chromium y marca los toques; `python3 tools/cuadros30.py` los pasa a 30 fps. Requiere la app en http://127.0.0.1:4173 (`npm run build && npx vite preview --port 4173`).
+- `build_motion.py` dibuja el celular (barra de estado, isla, inclinación 3D, flotación, zoom y ondas de toque) y arma `Kibernum-33s_vertical_v7.mp4`.

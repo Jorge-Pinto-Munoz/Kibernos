@@ -55,18 +55,19 @@ for n,sid in ORDER:
         cur=st+(HERO_SILENT if sid=='hero' else 4.0)
     scenes.append({'id':sid,'start':st,'end':cur})
 cur=cur+M.get('cierre',1.6); scenes[-1]['end']=cur
-TL={'scenes':scenes,'caps':caps,'total':cur,'audio':audio,'cues':cues}
+for sc in scenes:
+    cues.setdefault(sc['id'],{})['dur']=sc['end']-sc['start']
+clips={}
+for c in ('expl','sel','age','hero'):
+    p=f'_tmp/fr30/{c}/marcas.json'
+    if os.path.exists(p): clips[c]=json.load(open(p))
+TL={'scenes':scenes,'caps':caps,'total':cur,'audio':audio,'cues':cues,'clips':clips}
 json.dump(TL,open('_tmp/timeline.json','w'),ensure_ascii=False,indent=1)
 print('duración total',round(cur,2))
-# --- fotogramas de las grabaciones de pantalla
-for c,f in (('c02','c02_explorar'),('c04','c04_agenda'),('c03','c03_seleccion_comparar')):
-    d=f'_tmp/fr15/{c}'
-    if not os.path.isdir(d) or os.path.getsize(d+'/0001.jpg')<60000:
-        os.makedirs(d,exist_ok=True); subprocess.check_call(['ffmpeg','-y','-v','error','-i',f'clips/{f}.mp4','-vf','fps=15,scale=720:-2','-q:v','3',f'{d}/%04d.jpg'])
 # --- frames
 from playwright.sync_api import sync_playwright
 N=int(cur*FPS)
-if PREVIEW: pts=[1.5,5,7,9.3,10.5,12,13.5,15,16.5,18,20,22,23.5,25,27,29.5]
+if PREVIEW: pts=[3.6,4.4,5.3,6.6,8.0,9.2,10.4,11.4,12.6,13.6,14.6,16,17.3,18.4,19.5,22]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=next(iter(__import__('glob').glob('/opt/pw-browsers/chromium*/chrome-linux*/chrome')+['/opt/pw-browsers/chromium']))); pg=b.new_page(viewport={'width':1080,'height':1920})
     pg.goto('file://'+H+'/motion/index.html'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(400)
@@ -94,5 +95,5 @@ if MUS:
     fl.append(f'[vo][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89,apad,atrim=0:{cur:.3f}[aout]')
 else: fl.append('[vo]anull[aout]')
 subprocess.check_call(['ffmpeg','-y','-v','error']+ins+['-filter_complex',';'.join(fl),'-map','[aout]','-c:a','aac','-b:a','192k','_tmp/mix.m4a'])
-subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-33s_vertical_v6.mp4'])
-print('OK',dur('Kibernum-33s_vertical_v6.mp4'))
+subprocess.check_call(['ffmpeg','-y','-v','error','-i','_tmp/mv.mp4','-i','_tmp/mix.m4a','-c:v','copy','-c:a','copy','-shortest','-movflags','+faststart','Kibernum-33s_vertical_v7.mp4'])
+print('OK',dur('Kibernum-33s_vertical_v7.mp4'))

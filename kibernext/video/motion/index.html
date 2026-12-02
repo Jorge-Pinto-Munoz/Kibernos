@@ -21,6 +21,13 @@ b{font-weight:600}
 #e_labs,#a_labs{position:absolute;left:0;right:0;top:140px;height:90px;z-index:6}
 .lab{position:absolute;left:0;right:0;display:flex;justify-content:center;opacity:0}
 .lab .chip{font-size:40px;padding:16px 34px;background:#fff;border:2px solid #2c2c2b}
+#cam_dummy{}
+.cam{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.phone{position:absolute;inset:0}
+.ph{position:absolute;background:#1c1c1b}
+.scr{position:absolute;overflow:hidden;background:#fff}
+.sbar{position:absolute;left:0;right:0;top:0;background:#fff;z-index:3}
+.rip{position:absolute;border-radius:50%;opacity:0;z-index:4}
 #cap{position:absolute;left:60px;right:60px;top:1530px;min-height:200px;background:rgba(255,255,255,.96);border:2px solid var(--line);border-radius:6px;padding:26px 34px;display:flex;flex-wrap:wrap;gap:6px 16px;align-content:center;z-index:8;opacity:0}
 #cap span{font-size:48px;font-weight:600;line-height:1.25;color:#c2c2c2;padding:0 8px;border-radius:6px;letter-spacing:-.5px}
 #cap span.on{color:var(--ink)}
@@ -48,34 +55,19 @@ b{font-weight:600}
  <div id="h_chips"></div>
 </div>
 
-<!-- EXPLORAR -->
+<!-- EXPLORAR / SELECCION / AGENDA: escenas con celular -->
 <div class="sc" id="expl"><div class="bg" style="background:var(--soft)"></div>
  <div class="abs" id="e_bl1" style="left:-200px;top:520px;width:480px;height:480px;border-radius:50%;background:var(--lw)"></div>
  <div class="abs" id="e_bl2" style="left:820px;top:1100px;width:400px;height:400px;border-radius:50%;background:var(--wash)"></div>
- <div class="abs" id="e_phone" style="left:189px;top:250px;width:702px;height:1230px;border:12px solid #2c2c2b;border-radius:56px;overflow:hidden;background:#fff"><img id="e_img" style="width:100%;height:100%;object-fit:cover;display:block"><img id="e_img2" src="../pantallas/vertical_1080x1920/02b_perfil_tecnologias.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0"><div id="e_rings"></div></div>
- <div id="e_labs"></div>
-</div>
-
-<!-- SELECCION -->
-<div class="sc" id="sel"><div class="bg" style="background:var(--soft)"></div>
- <div class="abs" id="s_bl1" style="left:-200px;top:520px;width:480px;height:480px;border-radius:50%;background:var(--lw)"></div>
- <div class="abs" id="s_bl2" style="left:820px;top:1100px;width:400px;height:400px;border-radius:50%;background:var(--wash)"></div>
- <div class="abs" id="s_phone" style="left:189px;top:250px;width:702px;height:1230px;border:12px solid #2c2c2b;border-radius:56px;overflow:hidden;background:#fff"><img id="s_img" style="width:100%;height:100%;object-fit:cover;display:block"></div>
- <div class="abs" id="s_bA" style="left:60px;top:290px;width:960px;height:620px;overflow:hidden;border:2px solid #2c2c2b;border-radius:6px;background:#fff"><img id="s_imgA" style="width:956px;display:block;margin-top:-480px"></div>
- <div class="abs" id="s_tagA" style="left:60px;top:240px"><span class="chip g" style="font-size:30px;padding:8px 22px">1 · Toca la etiqueta</span></div>
- <div class="abs" id="s_arrow" style="left:480px;top:925px;width:120px;height:90px"><svg viewBox="0 0 120 90" width="120" height="90"><path d="M60 8v60M30 42l30 30 30-30" fill="none" stroke="#2c2c2b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
- <div class="abs" id="s_bB" style="left:60px;top:1100px;width:960px;height:380px;overflow:hidden;border:2px solid #2c2c2b;border-radius:6px;background:#fff"><img id="s_imgB" style="width:956px;display:block;margin-top:-1315px"></div>
- <div class="abs" id="s_tagB" style="left:60px;top:1050px"><span class="chip g" style="font-size:30px;padding:8px 22px">2 · Queda en «Talento seleccionado»</span></div>
- <div id="s_labs"></div>
-</div>
-
-<!-- AGENDA -->
-<div class="sc" id="age"><div class="bg" style="background:#fff"></div>
- <div class="abs" id="a_bl1" style="left:780px;top:380px;width:520px;height:520px;border-radius:50%;background:var(--lw)"></div>
- <div class="abs" id="a_bl2" style="left:-220px;top:1100px;width:440px;height:440px;border-radius:50%;background:var(--wash)"></div>
- <div class="abs" id="a_phone" style="left:189px;top:250px;width:702px;height:1230px;border:12px solid #2c2c2b;border-radius:56px;overflow:hidden;background:#fff"><img id="a_img" style="width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%"></div>
- <div id="a_labs"></div>
-</div>
+ <div class="phone" data-p="e"></div><div id="e_labs"></div></div>
+<div class="sc" id="sel"><div class="bg" style="background:#fff"></div>
+ <div class="abs" id="s_bl1" style="left:780px;top:380px;width:520px;height:520px;border-radius:50%;background:var(--lw)"></div>
+ <div class="abs" id="s_bl2" style="left:-220px;top:1100px;width:440px;height:440px;border-radius:50%;background:var(--wash)"></div>
+ <div class="phone" data-p="s"></div><div id="s_labs"></div></div>
+<div class="sc" id="age"><div class="bg" style="background:var(--soft)"></div>
+ <div class="abs" id="a_bl1" style="left:-200px;top:520px;width:480px;height:480px;border-radius:50%;background:var(--wash)"></div>
+ <div class="abs" id="a_bl2" style="left:820px;top:1100px;width:400px;height:400px;border-radius:50%;background:var(--lw)"></div>
+ <div class="phone" data-p="a"></div><div id="a_labs"></div></div>
 
 <!-- DESCUENTO -->
 <div class="sc" id="dis"><div class="bg" style="background:var(--ink)"></div>
@@ -103,17 +95,42 @@ const eo=x=>1-Math.pow(1-x,3), eb=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-
 const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const $=id=>document.getElementById(id);
 function S(el,o){const t=[];if(o.x||o.y)t.push(`translate(${o.x||0}px,${o.y||0}px)`);if(o.s!=null)t.push(`scale(${o.s})`);if(o.r)t.push(`rotate(${o.r}deg)`);el.style.transform=t.join(' ')||'none';if(o.o!=null)el.style.opacity=o.o}
-let TL=null,CUE={};
+let TL=null,CUE={};let pend=[];
+function setFrame(id,c,ct){const f=TL.clips[c];const i=Math.min(f.n,Math.max(1,Math.round(ct*f.fps)+1));const u=`../_tmp/fr30/${c}/${String(i).padStart(4,'0')}.jpg`;const el=$(id);if(el.dataset.u!=u){el.dataset.u=u;el.src=u;pend.push(el)}}
+const K=552/390, PW=552+28, PH=Math.round(552*844/390)+28, PX=(1080-PW)/2, PY=255, SBH=47*K;
+function mkPhone(host){const p=host.dataset.p;host.innerHTML=`<div class="cam" id="${p}_cam"><div class="ph" id="${p}_ph" style="left:${PX}px;top:${PY}px;width:${PW}px;height:${PH}px;border-radius:${Math.round(70)}px;padding:14px">
+ <div class="scr" id="${p}_scr" style="left:14px;top:14px;width:552px;height:${PH-28}px;border-radius:58px">
+  <img id="${p}_img" style="position:absolute;left:0;top:${SBH}px;width:552px;height:${797*K}px;object-fit:cover">
+  <div class="sbar" style="height:${SBH}px"><span style="position:absolute;left:44px;top:20px;font-weight:600;font-size:25px;letter-spacing:-.3px">9:41</span>
+   <div style="position:absolute;left:50%;top:16px;width:140px;height:40px;margin-left:-70px;border-radius:30px;background:#111"></div>
+   <svg style="position:absolute;right:38px;top:24px" width="120" height="28" viewBox="0 0 120 28"><g fill="#1c1c1b"><rect x="0" y="16" width="6" height="8" rx="1.5"/><rect x="9" y="12" width="6" height="12" rx="1.5"/><rect x="18" y="7" width="6" height="17" rx="1.5"/><rect x="27" y="2" width="6" height="22" rx="1.5"/></g><path d="M48 9c6-6 18-6 24 0M52 14c4-4 12-4 16 0M57 19c2-2 4-2 6 0" stroke="#1c1c1b" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="82" y="3" width="32" height="20" rx="6" fill="none" stroke="#1c1c1b" stroke-width="2.4"/><rect x="85" y="6" width="22" height="14" rx="3.5" fill="#1c1c1b"/></svg></div>
+  <div id="${p}_rips"></div></div></div></div>`;
+ const R=$(p+'_rips');for(let i=0;i<4;i++){const r=document.createElement('div');r.className='rip';r.innerHTML='<div style="position:absolute;inset:0;border-radius:50%;border:5px solid #2c2c2b"></div><div style="position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(44,44,43,.35)"></div>';R.appendChild(r)}}
+document.querySelectorAll('.phone').forEach(mkPhone);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function interp(P,x){if(x<=P[0][0])return P[0][1];for(let i=0;i<P.length-1;i++){if(x<=P[i+1][0]){const t=(x-P[i][0])/Math.max(1e-6,P[i+1][0]-P[i][0]);return lerp(P[i][1],P[i+1][1],eio(clamp(t)))}}return P[P.length-1][1]}
+// rig: movimiento del celular (entrada, flotación 3D, zoom con cámara) + grabación real dentro
+function rig(p,lt,dur,clip,pairs,cam,taps){
+ const ct=interp(pairs.map(a=>[a[0],a[1]]),lt);setFrame(p+'_img',clip,ct);
+ // cámara: [t, zoom, fx, fy] con (fx,fy) en px CSS del viewport del celular
+ let z=1,fx=195,fy=400;for(let i=0;i<cam.length;i++){if(lt>=cam[i][0]){const a=cam[i],b=cam[i+1]||a;const t=eio(pr(lt,a[0],b[0]));z=lerp(a[1],b[1],t);fx=195;fy=lerp(a[3],b[3],t)}}
+ const Fx=PX+14+fx*K, Fy=PY+14+SBH+fy*K, al=clamp((z-1)/.6);
+ const tx=(540-Fx)*al, ty=(880-Fy)*al;
+ const ent=eo(pr(lt,0,.7)), ex=eio(pr(lt,dur-.45,dur+.2));
+ const bob=Math.sin(lt*1.5)*12, ay=(1-ent)*-18+Math.sin(lt*.9)*3.2, ax=(1-ent)*22+Math.cos(lt*.7)*1.8, az=(1-ent)*-5+Math.sin(lt*1.1)*.8;
+ const dy=(1-ent)*1500-ex*500+bob;
+ const c=$(p+'_cam');c.style.transformOrigin=`${Fx}px ${Fy}px`;
+ c.style.transform=`perspective(2600px) translate(${tx}px,${ty+dy}px) rotateX(${ax}deg) rotateY(${ay}deg) rotateZ(${az}deg) scale(${z})`;
+ // ondas de toque
+ const R=$(p+'_rips').children;[...R].forEach((r,i)=>{const t=taps[i];if(!t){r.style.opacity=0;return}const q=pr(ct,t[0]-.15,t[0]+.75);const on=q>0&&q<1;const sz=70+q*120;
+  r.style.cssText=`width:${sz}px;height:${sz}px;left:${t[1]*K-sz/2}px;top:${SBH+t[2]*K-sz/2}px;opacity:${on?(q<.2?q*5:1-(q-.2)/.8):0};`})}
 function mkLabs(id,items){const h=$(id);if(h.children.length)return;items.forEach(it=>{const d=document.createElement('div');d.className='lab';d.innerHTML=`<span class="chip ${it.c||''}">${it.h}</span>`;d.dataset.a=it.a;d.dataset.b=it.b;h.appendChild(d)})}
 function labs(id,lt){[...$(id).children].forEach(d=>{const a=+d.dataset.a,b=+d.dataset.b;const i=eb(pr(lt,a,a+.4)),o=1-pr(lt,b-.25,b);d.style.opacity=pr(lt,a,a+.2)*o;d.style.transform=`translateY(${(1-i)*30}px) scale(${.9+.1*i})`})}
-function zoom(id,lt,K){const el=$(id);let k=K[0];for(let i=0;i<K.length-1;i++){if(lt>=K[i].t){const a=K[i],b=K[i+1];const p=eio(pr(lt,a.t,b.t));k={s:a.s+(b.s-a.s)*p,x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}}if(lt>=K[K.length-1].t)k=K[K.length-1];el.style.transformOrigin=`${k.x}% ${k.y}%`;el.style.transform=`scale(${k.s})`}const FR={c02:{n:84,fps:15},c04:{n:114,fps:15},c03:{n:221,fps:15}};let pend=[];
-function setFrame(id,c,ct){const f=FR[c];const i=Math.min(f.n,Math.max(1,Math.floor(ct*f.fps)+1));const u=`../_tmp/fr15/${c}/${String(i).padStart(4,'0')}.jpg`;const el=$(id);if(el.dataset.u!=u){el.dataset.u=u;el.src=u;pend.push(el)}}
+function zoom(id,lt,K){const el=$(id);let k=K[0];for(let i=0;i<K.length-1;i++){if(lt>=K[i].t){const a=K[i],b=K[i+1];const p=eio(pr(lt,a.t,b.t));k={s:a.s+(b.s-a.s)*p,x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}}if(lt>=K[K.length-1].t)k=K[K.length-1];el.style.transformOrigin=`${k.x}% ${k.y}%`;el.style.transform=`scale(${k.s})`}
 // ---- construcción estática
 const techs=['Java','Python','AWS','React','SQL','.NET','Docker'];
 techs.forEach((t,i)=>{const d=document.createElement('div');d.className='abs chip '+(i%2?'l':'g');d.textContent=t;d.style.left=(i<4?[40,810,60,770][i]:[200,640,420][i-4])+'px';d.style.top=(i<4?[1010,1010,1260,1260][i]:[1130,1130,1360][i-4])+'px';$('h_chips').appendChild(d)});
 ['Sem 1','Sem 2','Sem 3','Sem 4'].forEach(t=>{const d=document.createElement('div');d.className='chip wk';d.style.cssText='flex:1;justify-content:center;font-size:30px;border-radius:6px;color:#7c7a75';d.textContent=t;$('h_weeks').appendChild(d)});
-// anillos de resalte (pasaporte)
-[[241,466,508,534,1],[532,779,797,848,1],[532,1092,797,1161,1],[521,466,747,534,2],[809,779,1035,848,2],[809,1092,1035,1161,2]].forEach(r=>{const d=document.createElement('div');d.className='abs ring';d.dataset.g=r[4];const k=678/1080;d.style.cssText=`left:${r[0]*k-6}px;top:${r[1]*k-6}px;width:${(r[2]-r[0])*k+12}px;height:${(r[3]-r[1])*k+12}px;border:4px solid #2c2c2b;border-radius:999px;opacity:0`;$('e_rings').appendChild(d)});
 // descuento
 [['1 talento',50,'#c2c2c2'],['2 talentos',60,'#aec3a7'],['3 o más',70,'#b9d4b0']].forEach((c,i)=>{const d=document.createElement('div');d.className='abs';d.style.cssText=`left:60px;top:${470+i*250}px;width:960px;height:210px;border:2px solid #474747;border-radius:6px;padding:28px 36px`;
  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;color:#fff"><span style="font-size:44px;font-weight:600">${c[0]}</span><span class="pct" style="font-size:96px;font-weight:600;letter-spacing:-3px;color:${i==2?'#b9d4b0':'#fff'}">0%</span></div><div style="height:28px;background:#474747;border-radius:6px;margin-top:10px;overflow:hidden"><div class="fill" style="height:100%;width:${c[1]/70*100}%;background:${c[2]};transform-origin:left;transform:scaleX(0)"></div></div>`;d.dataset.p=c[1];$('d_tiers').appendChild(d)});
@@ -122,7 +139,7 @@ const SC={};
 SC.hero=lt=>{
  document.querySelectorAll('.hw').forEach((e,i)=>S(e,{y:(1-eo(pr(lt,.1+i*.14,.7+i*.14)))*130}));
  S($('h_blob'),{s:.6+.4*eo(pr(lt,0,1.6)),o:eo(pr(lt,0,1))});
- $('h_minbg').style.transform=`scaleX(${eio(pr(lt,1.5,2.1))})`;S($('h_min'),{y:(1-eo(pr(lt,1.4,2)))*40,o:pr(lt,1.4,1.8)});
+ $('h_minbg').style.transform=`scaleX(${eio(pr(lt,1.42,2.1))})`;S($('h_min'),{y:(1-eo(pr(lt,1.34,2)))*40,o:pr(lt,1.34,1.8)});
  // semanas que se tachan
  document.querySelectorAll('.wk').forEach((e,i)=>{const a=.7+i*.18;const x=pr(lt,2.5+i*.1,2.9+i*.1);S(e,{y:(1-eo(pr(lt,a,a+.4)))*60,o:pr(lt,a,a+.3)*(1-.75*x),s:1-.08*x});e.style.textDecoration=x>.5?'line-through':'none'});
  // cronómetro que se llena rápido
@@ -132,37 +149,31 @@ SC.hero=lt=>{
  const ch=document.querySelectorAll('#h_chips .chip');ch.forEach((e,i)=>S(e,{y:(1-eb(pr(lt,3.0+i*.08,3.6+i*.08)))*90+Math.sin(lt*2.2+i)*8,o:pr(lt,3.0+i*.08,3.3+i*.08)}));
 };
 SC.expl=lt=>{
- const val=CUE.val,proy=CUE.proy;
- mkLabs('e_labs',[{h:'Perfiles de talento tecnológico',a:.35,b:val,c:''},{h:'✓ Validados por Talent Acquisition',a:val,b:proy,c:'g'},{h:'✓ Proyectos reales terminados',a:proy,b:99,c:'g'}]);
- S($('e_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30,s:.8+.2*eo(pr(lt,0,1))});S($('e_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
- S($('e_phone'),{y:(1-eo(pr(lt,0,.6)))*1300,r:(1-eo(pr(lt,0,.6)))*6});
+ const val=CUE.val,proy=CUE.proy,d=CUE.dur,m=TL.clips.expl.marks;
+ mkLabs('e_labs',[{h:'Perfiles de talento tecnológico',a:.4,b:val,c:''},{h:'✓ Validados por Talent Acquisition',a:val,b:proy,c:'g'},{h:'✓ Proyectos reales terminados',a:proy,b:99,c:'g'}]);
+ S($('e_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30});S($('e_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
  labs('e_labs',lt);
- $('e_img2').style.opacity=eio(pr(lt,val-.45,val-.05));
- document.querySelectorAll('#e_rings .ring').forEach((r,i)=>{const g=+r.dataset.g,t0=g==1?val:proy,k=i%3;const p=pr(lt,t0+k*.15,t0+k*.15+.35);const fade=g==1?1-pr(lt,proy-.1,proy+.1):1;r.style.opacity=p*fade;r.style.transform=`scale(${1.3-.3*eb(p)})`});
- setFrame('e_img','c02',lt*1.0);
+ rig('e',lt,d,'expl',[[0,m.inicio.t-.1],[val-.25,m.tap.t+.05],[val+.45,m.adn.t],[proy,m.proy.t-.25],[d,m.proy.t+.8]],
+  [[0,1,195,400],[val-.9,1,195,400],[val-.2,1.3,m.tap.x,m.tap.y],[val+.5,1.42,195,200],[proy-.5,1.42,195,330],[proy+.3,1.3,195,330],[d,1,195,400]],
+  [[m.tap.t,m.tap.x,m.tap.y]]);
 };
 SC.sel=lt=>{
- const c1=CUE.tag,c2=CUE.fav;
- mkLabs('s_labs',[{h:'Toca la etiqueta',a:.2,b:c1,c:'g'},{h:'Guarda tus favoritos',a:c1,b:c2,c:'g'},{h:'Compáralos lado a lado',a:c2,b:99,c:'l'}]);
+ const c1=CUE.tag,c2=CUE.fav,d=CUE.dur,m=TL.clips.sel.marks;
+ mkLabs('s_labs',[{h:'Toca la etiqueta',a:.3,b:c1,c:'g'},{h:'Guarda tus favoritos',a:c1,b:c2,c:'g'},{h:'Compáralos lado a lado',a:c2,b:99,c:'l'}]);
  S($('s_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30});S($('s_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
  labs('s_labs',lt);
- const inP=eo(pr(lt,0,.5)), toB=eio(pr(lt,c1-.05,c1+.35)), outB=eio(pr(lt,c2-.05,c2+.35));
- S($('s_phone'),{y:(lt<c2-.1?(1-inP)*1800+toB*1800:(1-outB)*1800)});
- const bo=lt<c2-.1?toB:(1-outB);
- S($('s_bA'),{y:(1-bo)*-900,o:bo});S($('s_tagA'),{y:(1-bo)*-900,o:bo});
- S($('s_bB'),{y:(1-bo)*1300,o:bo});S($('s_tagB'),{y:(1-bo)*1300,o:bo});
- S($('s_arrow'),{y:Math.sin(lt*5)*8,o:bo*pr(lt,c1+.3,c1+.6)});
- const ct=lt<c1?1.4+lt/c1*1.7:(lt<c2?3.1+(lt-c1)/(c2-c1)*4.2:9.0+(lt-c2)*1.6);
- setFrame('s_img','c03',ct);setFrame('s_imgA','c03',ct);setFrame('s_imgB','c03',ct);
+ rig('s',lt,d,'sel',[[0,m.inicio.t],[.75,m.tap1.t+.15],[c1+.55,m.tap2.t+.15],[c1+1.2,m.tap3.t+.15],[c2-.1,m.cmp.t+.1],[c2+.35,m.compara.t],[d,m.compara.t+3.2]],
+  [[0,1,195,400],[.3,1,195,400],[.75,1.42,m.tap1.x,m.tap1.y],[c1+.3,1.42,m.tap1.x,m.tap1.y],[c1+1.2,1.34,195,640],[c2-.15,1.34,195,700],[c2+.3,1,195,400],[d,1,195,400]],
+  [[m.tap1.t,m.tap1.x,m.tap1.y],[m.tap2.t,m.tap2.x,m.tap2.y],[m.tap3.t,m.tap3.x,m.tap3.y],[m.cmp.t,m.cmp.x,m.cmp.y]]);
 };
 SC.age=lt=>{
- const e=CUE.entrev,m=CUE.min,f=CUE.facil;
- mkLabs('a_labs',[{h:'Agenda tu entrevista',a:.35,b:e+.2,c:''},{h:'Bloques de 30 min · 2 opciones',a:e+.2,b:m,c:'g'},{h:'Así de fácil',a:m,b:f,c:'g'},{h:'✓ Invitación por Microsoft Teams',a:f,b:99,c:'l'}]);
- S($('a_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30,s:.8+.2*eo(pr(lt,0,1))});S($('a_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
- S($('a_phone'),{y:(1-eo(pr(lt,0,.55)))*1400,r:-(1-eo(pr(lt,0,.55)))*6});
+ const e=CUE.entrev,mm=CUE.min,f=CUE.facil,d=CUE.dur,m=TL.clips.age.marks;
+ mkLabs('a_labs',[{h:'Agenda tu entrevista',a:.35,b:e+.2,c:''},{h:'Bloques de 30 min · 2 opciones',a:e+.2,b:mm,c:'g'},{h:'Así de fácil',a:mm,b:f,c:'g'},{h:'✓ Invitación por Microsoft Teams',a:f,b:99,c:'l'}]);
+ S($('a_bl1'),{x:Math.sin(lt)*30,y:Math.cos(lt*.8)*30});S($('a_bl2'),{x:-Math.sin(lt)*30,y:Math.cos(lt)*30});
  labs('a_labs',lt);
- const ct=lt<e?lt/e*1.2:(lt<m?1.2+(lt-e)/(m-e)*2.8:(lt<f?4.0+(lt-m)/(f-m)*1.6:Math.min(7.5,5.6+(lt-f)*1.0)));
- setFrame('a_img','c04',ct);
+ rig('a',lt,d,'age',[[0,m.inicio.t],[e-.55,m.tap.t+.05],[e,m.modal.t],[(e+mm)/2,m.opc1.t],[mm,m.opc2.t],[mm+.6,m.submit.t],[f,m.listo.t],[d,m.listo.t+.9]],
+  [[0,1,195,400],[e-.7,1,195,400],[e-.4,1.3,m.tap.x,m.tap.y],[e+.4,1.2,195,420],[mm,1.3,195,420],[f-.5,1.3,195,640],[f+.3,1.3,195,520],[d,1.2,195,450]],
+  [[m.tap.t,m.tap.x,m.tap.y],[m.submit.t,m.submit.x,m.submit.y]]);
 };
 SC.dis=lt=>{
  const st=[.35,.8,CUE.set-.35], cs=[.35,.8,CUE.set];
