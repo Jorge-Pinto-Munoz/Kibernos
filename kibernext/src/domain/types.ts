@@ -174,9 +174,14 @@ export interface PlatformSettings {
   amberDays: number;       // días sin asignación para pasar a prioridad media
   redDays: number;         // días sin asignación para pasar a prioridad alta
   costThresholdClp: number;// costo acumulado sin asignación que dispara alerta
+  contact: ContactChannel;
   plan: CommercialPlan;    // condiciones de lanzamiento mostradas en la landing (solo porcentajes; nunca tarifas por persona)
 }
 export interface CommercialPlan { minMonths: number; discounts: { month: number; pct: number }[]; note: string }
+/** Canal de contacto de KIBERNUM (no de los profesionales). */
+export interface ContactChannel { label: string; detail: string; href: string }
+/** Selección anónima de un visitante: solo códigos de perfil, sin datos personales del cliente. */
+export interface SelectionCode { code: string; professionalIds: string[]; months: number; createdAt: string; status: 'Nueva' | 'Atendida'; requestId?: string }
 // CONFIDENCIAL: se guarda aparte de Professional y NUNCA entra a la vista de cliente ni al matching.
 export interface ProfessionalCost { professionalId: string; baseSalary: number; gratification: number; bonuses: number; otherMonthly: number; updatedAt: string; updatedBy: string; synthetic: true }
 
@@ -197,6 +202,7 @@ export interface AppState {
   audit: AuditLog[];
   settings: PlatformSettings;
   costs: Record<string, ProfessionalCost>;
+  selections: SelectionCode[];
   accessLog: { at: string; companyId: string; professionalId: string; kind: 'passport' | 'cv_request' }[];
   session: Session | null;
 }

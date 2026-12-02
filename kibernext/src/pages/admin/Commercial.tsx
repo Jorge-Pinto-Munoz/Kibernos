@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useAppState } from '../../services/store';
-import { updatePlan } from '../../services/api';
+import { updatePlan, updateContact } from '../../services/api';
 import { can } from '../../domain/permissions';
 import { summarizePlan, validatePlan } from '../../domain/commercial';
 import { PageHead, attempt, NotImplemented, Field } from '../../components/ui';
 
 export default function Commercial() {
-  const s = useAppState(); const edit = can(s.session!.role, 'clients.write'); const [p, setP] = useState(s.settings.plan); const err = validatePlan(p); const ps = summarizePlan(p, Math.max(p.minMonths, 6));
+  const s = useAppState(); const edit = can(s.session!.role, 'clients.write'); const [p, setP] = useState(s.settings.plan); const [ch, setCh] = useState(s.settings.contact); const [che, setChe] = useState<Record<string, string>>({}); const err = validatePlan(p); const ps = summarizePlan(p, Math.max(p.minMonths, 6));
   const setD = (i: number, pct: number) => setP({ ...p, discounts: p.discounts.map((d, k) => (k === i ? { ...d, pct } : d)) });
   return <div className="stack" style={{ '--gap': '18px' } as React.CSSProperties}>
     <PageHead eyebrow="Gestión comercial" title="Condiciones de lanzamiento">Lo que ve el cliente en la landing y en su Excel. Son solo porcentajes de descuento por mes sobre la tarifa que acuerde Comercial: no se publican tarifas ni se muestran precios por persona.</PageHead>
@@ -21,6 +21,11 @@ export default function Commercial() {
       {err && <div className="err" role="alert">{err}</div>}
       {edit ? <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn primary" disabled={!!err}>Publicar condiciones</button></div> : <p className="small muted">Tu rol puede ver las condiciones pero no editarlas.</p>}
     </form>
+    <form className="card stack" noValidate onSubmit={e => { e.preventDefault(); const r = attempt(() => updateContact(ch), 'Canal de contacto publicado'); setChe(r.ok ? {} : r.errors); }}><h2 className="h3">Canal de contacto de Kibernum</h2><p className="small muted">Es lo que ve el cliente al pulsar «Contactar a Kibernum». Es un canal de Kibernum: nunca se muestran datos de contacto de los profesionales.</p>
+      <Field id="cl" label="Nombre del canal" error={che.label}><input id="cl" className="input" disabled={!edit} value={ch.label} onChange={e => setCh({ ...ch, label: e.target.value })} aria-invalid={!!che.label} /></Field>
+      <Field id="cd" label="Indicaciones al cliente"><textarea id="cd" className="textarea" style={{ minHeight: 70 }} disabled={!edit} value={ch.detail} onChange={e => setCh({ ...ch, detail: e.target.value })} /></Field>
+      <Field id="ch" label="Enlace (opcional)" hint="https://…, mailto: o tel:" error={che.href}><input id="ch" className="input" disabled={!edit} value={ch.href} onChange={e => setCh({ ...ch, href: e.target.value })} aria-invalid={!!che.href} /></Field>
+      {edit && <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn primary">Publicar canal</button></div>}</form>
     <NotImplemented><b>Pendiente de confirmar con Comercial:</b> los porcentajes por defecto (50 % / 25 % / 10 %) son un ejemplo. Aún no hay cálculo de tarifas ni propuesta comercial automática.</NotImplemented>
   </div>;
 }

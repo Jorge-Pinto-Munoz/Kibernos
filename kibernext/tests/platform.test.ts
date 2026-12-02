@@ -32,10 +32,10 @@ describe('privacidad: vista de cliente', () => {
     expect(list.length).toBe(s.professionals.filter(p => p.status === 'Publicado' && p.consent.publish).length);
     expect(list.every(t => s.professionals.find(p => p.id === t.id)!.status === 'Publicado')).toBe(true);
   });
-  it('no filtra datos internos, contractuales ni el nombre cuando no está autorizado', () => {
-    const s = getState(); const hidden = s.professionals.find(p => p.status === 'Publicado' && !p.consent.showName)!; const v = toClientView(hidden);
-    expect(v.displayName).toBe(hidden.code); expect(JSON.stringify(v)).not.toContain(hidden.name);
-    const json = JSON.stringify(s.professionals.filter(isVisibleToClients).map(toClientView));
+  it('el cliente NUNCA ve nombre, foto, video ni CV: solo el código', () => {
+    const s = getState(); const vis = s.professionals.filter(isVisibleToClients); const views = vis.map(toClientView); const json = JSON.stringify(views);
+    vis.forEach(p => { expect(toClientView(p).displayName).toBe(p.code); expect(json).not.toContain(p.name); });
+    views.forEach(v => { expect(v.hasPhoto).toBe(false); expect(v.video).toBeNull(); expect(v.cvOnRequest).toBe(false); });
     ['programEntry', 'ownerId', 'notes', 'interviews', 'rotationKey', 'consent', 'salario', 'renta', 'motivo de salida'].forEach(k => expect(json).not.toContain(`"${k}"`));
   });
   it('un perfil pausado, archivado o sin consentimiento no se puede abrir ni guardar', () => {

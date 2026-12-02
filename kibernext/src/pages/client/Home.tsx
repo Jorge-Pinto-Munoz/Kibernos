@@ -10,7 +10,7 @@ import { TalentCard } from '../../components/TalentCard';
 import { useVisitor, toggleShortlist } from '../../services/visitor';
 import { summarizePlan } from '../../domain/commercial';
 import { toast } from '../../components/ui';
-import { RequestModal } from '../../components/RequestModal';
+import { ContactModal } from '../../components/ContactModal';
 
 const PLACEHOLDERS = ['Necesito modernizar una plataforma bancaria.', 'Busco especialistas en Java y Spring Boot.', 'Quiero automatizar mis procesos de QA.', 'Necesito fortalecer mi equipo de datos.', 'Quiero construir un equipo de desarrollo.'];
 
@@ -28,8 +28,8 @@ export default function Home() {
     <div className="hero-wrap"><section className="container hero stack" style={{ '--gap': '22px' } as React.CSSProperties}>
       <div className="eyebrow">Kibernum · Talento tecnológico</div>
       <h1 className="display">El talento<br />sigue avanzando.</h1>
-      <p className="lead">Perfiles tecnológicos con experiencia real y validada, listos para tu próximo desafío. Explóralos, compáralos y arma tu equipo en minutos, sin crear una cuenta.</p>
-      <div className="row" style={{ gap: 10 }}><Link to="/explorar" className="btn lg primary">Explorar perfiles disponibles <ArrowRight size={18} /></Link><button className="btn lg" onClick={() => setTalk(true)}><MessageCircle size={18} />Hablemos</button></div>
+      <p className="lead">Perfiles tecnológicos con experiencia real y validada, listos para tu próximo desafío. Explóralos, compáralos y arma tu equipo en minutos, sin crear una cuenta ni dejar tus datos.</p>
+      <div className="row" style={{ gap: 10 }}><Link to="/explorar" className="btn lg primary">Explorar perfiles disponibles <ArrowRight size={18} /></Link><button className="btn lg" onClick={() => setTalk(true)}><MessageCircle size={18} />Contactar a Kibernum</button></div>
       <form onSubmit={go} className="stack" style={{ '--gap': '8px', marginTop: 6 } as React.CSSProperties} role="search">
         <label htmlFor="hero-q" className="label">¿Qué quieres construir hoy?</label>
         <div className="searchbar"><Search size={20} aria-hidden style={{ alignSelf: 'center', marginLeft: 8, color: 'var(--ink-3)' }} /><input id="hero-q" value={q} onChange={e => setQ(e.target.value)} placeholder={PLACEHOLDERS[i]} autoComplete="off" /><button className="btn primary" type="submit">Descubrir <ArrowRight size={16} /></button></div>
@@ -69,10 +69,10 @@ export default function Home() {
     <section className="container section" aria-labelledby="how" style={{ paddingTop: 0 }}>
       <h2 id="how" className="h1" style={{ marginBottom: 16 }}>Tan simple como 1, 2, 3</h2>
       <div className="grid c3 one-m" style={{ '--gap': '14px' } as React.CSSProperties}>
-        {[[GitCompareArrows, '1 · Explora y compara', 'Filtra por tecnología, seniority o industria y compara perfiles del mismo estilo lado a lado.'], [FileSpreadsheet, '2 · Arma y exporta tu selección', 'Guarda tus favoritos y descárgalos en un Excel: resumen en una hoja, perfiles en otra.'], [MessageCircle, '3 · Hablemos', 'Cuéntanos tu desafío. Validamos disponibilidad y coordinamos entrevistas.']].map(([Ic, t, d]) => { const I = Ic as typeof Search; return <div className="card flat stack" style={{ '--gap': '8px' } as React.CSSProperties} key={String(t)}><I size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h3 className="h3">{String(t)}</h3><p className="muted">{String(d)}</p></div>; })}
+        {[[GitCompareArrows, '1 · Explora y compara', 'Filtra por tecnología, seniority o industria y compara perfiles del mismo estilo lado a lado.'], [FileSpreadsheet, '2 · Arma y exporta tu selección', 'Guarda tus favoritos y descárgalos en un Excel: resumen en una hoja, perfiles en otra.'], [MessageCircle, '3 · Entrega tu código', 'Generas un código de selección y lo compartes con Kibernum. Nosotros validamos disponibilidad y coordinamos todo.']].map(([Ic, t, d]) => { const I = Ic as typeof Search; return <div className="card flat stack" style={{ '--gap': '8px' } as React.CSSProperties} key={String(t)}><I size={22} aria-hidden style={{ color: 'var(--accent)' }} /><h3 className="h3">{String(t)}</h3><p className="muted">{String(d)}</p></div>; })}
       </div>
       <p style={{ textAlign: 'center', marginTop: 28 }}><Link className="btn lg primary" to="/explorar">Ver perfiles disponibles <ArrowRight size={18} /></Link></p>
     </section>
-    {talk && <RequestModal kind="conversacion" onClose={() => setTalk(false)} />}
+    {talk && <ContactModal onClose={() => setTalk(false)} />}
   </>;
 }

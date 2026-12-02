@@ -7,7 +7,7 @@ import { matchMany } from '../../domain/matching';
 import { toSubject } from '../../domain/concierge';
 import type { SquadRoleDef } from '../../domain/types';
 import { Avatar, MatchBadge, roleTitle } from '../../components/TalentCard';
-import { RequestModal } from '../../components/RequestModal';
+import { ContactModal } from '../../components/ContactModal';
 import { PageHead, Modal, Empty, toast } from '../../components/ui';
 import { addManyToShortlist } from '../../services/visitor';
 
@@ -49,7 +49,7 @@ export default function Squad() {
         <div><b className="small">Complementariedad</b><div className="small muted">{[...new Set(team.map(t => t.family))].join(' · ') || '—'}</div></div>
         <div><b className="small">Brechas pendientes</b>{gaps.length || target.some(t => !covered.has(t)) ? <ul className="small" style={{ paddingLeft: 18, margin: '4px 0 0' }}>{gaps.map(g => <li key={g.id}>Rol sin cobertura: {g.title}</li>)}{target.filter(t => !covered.has(t)).map(t => <li key={t}>Capacidad sin cobertura: {t}</li>)}</ul> : <div className="small muted">Ninguna identificada.</div>}</div>
         <button className="btn" disabled={!team.length} onClick={() => { const k = addManyToShortlist(team.map(t => t.id)); toast(`${k} perfil(es) agregados a tu selección`); }}>Agregar este equipo a mi selección</button>
-        <button className="btn accent" disabled={!team.length} onClick={() => setReq(true)}>Hablemos de este equipo</button>
+        <button className="btn accent" disabled={!team.length} onClick={() => { addManyToShortlist(team.map(t => t.id)); setReq(true); }}>Contactar a Kibernum con este equipo</button>
         <p className="tiny muted">Configuración sugerida, sujeta a validación y disponibilidad. Los perfiles rotan entre coincidencias equivalentes.</p>
       </aside>
     </section>
@@ -59,6 +59,6 @@ export default function Squad() {
       {cands[swapRole.id].map(m => { const t = byId.get(m.id)!; const taken = roles.some(r => r.id !== swapRole.id && assigned[r.id] === t.id); return <div className="row between card flat" key={t.id}><div className="row"><Avatar t={t} /><div><b>{roleTitle(t)}</b> <MatchBadge m={m} /><div className="small muted">{t.displayName} · {m.explanation}</div></div></div><button className="btn sm primary" disabled={taken || assigned[swapRole.id] === t.id} onClick={() => { setPick({ ...pick, [swapRole.id]: t.id }); setSwap(null); }}>{assigned[swapRole.id] === t.id ? 'Seleccionado' : taken ? 'En otro rol' : 'Elegir'}</button></div>; })}
       <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn" onClick={() => { setPick({ ...pick, [swapRole.id]: null }); setSwap(null); }}>Dejar sin asignar</button></div></div></Modal>}
     {addOpen && <Modal title="Agregar un rol" onClose={() => setAddOpen(false)}><div className="stack">{catalog.length === 0 ? <p className="muted">Ya agregaste todos los roles disponibles.</p> : catalog.map(r => <button key={r.id} className="btn" style={{ justifyContent: 'space-between' }} onClick={() => { setRoles([...roles, { ...r, id: `${r.id}-x${Date.now()}` }]); setAddOpen(false); }}><span>{r.title}</span><span className="muted small">{r.mandatory.join(', ')}</span></button>)}</div></Modal>}
-    {req && <RequestModal kind="squad" talents={team} techs={sq.techs} title={sq.name} challenge={`${sq.challenge} Configuración sugerida: ${roles.map(r => r.title).join(', ')}.`} onClose={() => setReq(false)} />}
+    {req && <ContactModal onClose={() => setReq(false)} />}
   </div>;
 }

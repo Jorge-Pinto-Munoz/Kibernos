@@ -6,7 +6,7 @@ import { concierge, ValidationError } from '../../services/api';
 import { addManyToShortlist } from '../../services/visitor';
 import { useAppState } from '../../services/store';
 import { Avatar, MatchBadge, roleTitle } from '../../components/TalentCard';
-import { RequestModal } from '../../components/RequestModal';
+import { ContactModal } from '../../components/ContactModal';
 import { PageHead, DemoTag, Empty, attempt, toast } from '../../components/ui';
 import type { ConciergeResult } from '../../domain/concierge';
 
@@ -40,7 +40,7 @@ export default function Concierge() {
       </section>
 
       {res.groups.length === 0 ? <Empty title="Aún no identificamos capacidades específicas" action={<Link className="btn" to="/capacidades">Explorar el mapa de capacidades</Link>}>Menciona tecnologías (Java, Python, AWS…), tipos de trabajo (pruebas automatizadas, datos, seguridad) o el problema que quieres resolver.</Empty> : <>
-        <div className="row between"><h2 className="h2">Capacidades complementarias</h2><div className="row"><button className="btn" onClick={saveAll}><BookmarkPlus size={15} />Agregar a mi selección</button><button className="btn accent" onClick={() => setReq(true)}>Hablemos</button></div></div>
+        <div className="row between"><h2 className="h2">Capacidades complementarias</h2><div className="row"><button className="btn" onClick={saveAll}><BookmarkPlus size={15} />Agregar a mi selección</button><button className="btn accent" onClick={() => { saveAll(); setReq(true); }}>Contactar a Kibernum</button></div></div>
         {res.groups.map(g => <section key={g.group.id} className="stack" style={{ '--gap': '12px' } as React.CSSProperties} aria-label={g.group.title}>
           <div><h3 className="h3">{g.group.title}</h3><div className="row" style={{ gap: 6, marginTop: 6 }}>{g.requirements.mandatory.map(t => <span key={t} className={`tag ${g.uncovered.includes(t) ? 'warn' : 'green'}`}>{t}</span>)}</div></div>
           {g.matches.length === 0 ? <div className="card soft small">No encontramos perfiles autorizados con estas capacidades registradas. Esto no implica que no exista talento: Talent Acquisition puede explorarlo con las personas del programa.</div> :
@@ -55,6 +55,6 @@ export default function Concierge() {
         {res.gaps.length > 0 && <section className="card flat stack" style={{ '--gap': '6px' } as React.CSSProperties}><h3 className="h3">Brechas o requisitos sin cobertura</h3>{res.gaps.map(g => <p className="small" key={g}>• {g}</p>)}</section>}
       </>}
     </div>}
-    {req && <RequestModal kind="concierge" talents={topTalents} techs={res?.parsed.techs ?? []} title={text.slice(0, 60)} challenge={text} onClose={() => setReq(false)} />}
+    {req && <ContactModal onClose={() => setReq(false)} />}
   </div>;
 }

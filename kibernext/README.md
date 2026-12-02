@@ -6,7 +6,7 @@ Prototipo funcional de la plataforma de movilidad y reubicación de talento de K
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 50 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
+npm test           # 51 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
 npm run build
 ```
 
@@ -15,8 +15,8 @@ Entra por **Acceso privado** (`#/acceso`): elige un cliente, un profesional o un
 ## Recorrido de aceptación (probado en navegador y en tests)
 Cliente (Banco Andino) → explora → busca Java + Spring Boot + Oracle → abre Talent Passport → guarda perfiles → manifiesta interés/solicita conversación → Talent Acquisition la ve en *Solicitudes* → crea la oportunidad (vincula profesionales) → el profesional la ve en *My Next Challenge* y manifiesta interés → el pipeline avanza (Presentado → Entrevista → Oferta → Confirmada → Asignación iniciada) → el dashboard refleja la reubicación.
 
-## Enfoque: landing sin login
-El cliente **no crea cuenta**: entra, explora perfiles, los compara (hasta 4), arma su selección (hasta 12), la **exporta a Excel** (hoja «Resumen» + hoja «Perfiles») y pide hablar. Solo se le pide nombre, organización y correo al exportar o contactar; eso genera el prospecto para Comercial. Las **condiciones de lanzamiento** (p. ej. 50 % el mes 1, mínimo 6 meses) se editan en Control Center → Condiciones comerciales y solo son porcentajes: no hay tarifas por persona. El acceso del equipo Kibernum está en el pie de página.
+## Enfoque: landing sin login y sin datos del cliente
+El cliente **no crea cuenta ni deja datos**: entra, explora perfiles, los compara (hasta 4), arma su selección (hasta 12) y la descarga en Excel (hoja «Resumen» + hoja «Perfiles»). Para avanzar genera un **código de selección** (SEL-XXXXX) y lo entrega a Kibernum por su canal; Comercial lo busca en el Control Center, lo asocia a una empresa y se abre la solicitud. **Kibernum es el puente**: los perfiles se identifican solo con un código (KN-101) y **nunca muestran nombre, foto, video, CV ni datos de contacto**, para evitar que el cliente contacte a las personas por fuera. Las condiciones de lanzamiento (p. ej. 50 % el mes 1, mínimo 6 meses) y el canal de contacto de Kibernum se editan en Control Center → Condiciones comerciales; son solo porcentajes, sin tarifas por persona.
 
 ## Novedades
 - **Costos y rentabilidad** (`#/control/costos`, solo Service Manager): costo empresa, días sin asignación, costo acumulado y costo evitado. Aislado de la vista de cliente y del matching; consultas auditadas.

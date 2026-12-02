@@ -6,12 +6,12 @@ import { getTalent } from '../../services/api';
 import { useVisitor, toggleShortlist } from '../../services/visitor';
 import { useAppState } from '../../services/store';
 import { Avatar, roleTitle } from '../../components/TalentCard';
-import { RequestModal } from '../../components/RequestModal';
+import { ContactModal } from '../../components/ContactModal';
 import { LevelBar, Empty, attempt, toast, Modal } from '../../components/ui';
 import { EVIDENCE_LABEL } from '../../domain/types';
 
 export default function Passport() {
-  const { id } = useParams(); const s = useAppState(); const [req, setReq] = useState(false); const [cv, setCv] = useState(false); const [vid, setVid] = useState(false); const vis = useVisitor(); const nav = useNavigate();
+  const { id } = useParams(); const s = useAppState(); const [talk, setTalk] = useState(false); const vis = useVisitor(); const nav = useNavigate();
   const t = useMemo(() => (id ? getTalent(id) : undefined), [id]); // eslint-disable-line
   if (!t) return <div className="container section"><Empty title="Este perfil no está disponible" action={<Link className="btn primary" to="/explorar">Volver al explorador</Link>}>El perfil puede haber cambiado de estado o retirado su autorización de visibilidad.</Empty></div>;
   const saved = vis.shortlist.includes(t.id); void s.collections;
@@ -22,7 +22,7 @@ export default function Passport() {
     <div className="passport-grid">
       <article aria-label={`Talent Passport de ${t.displayName}`}>
         <header className="stack" style={{ '--gap': '14px', paddingBottom: 28 } as React.CSSProperties}>
-          <div className="row" style={{ gap: 18 }}><Avatar t={t} size="lg" /><div><div className="eyebrow">Talent Passport · Mi identidad profesional</div><h1 className="h1">{roleTitle(t)}</h1><div className="muted">{t.displayName} · {t.years} años de experiencia · {t.location}</div></div></div>
+          <div className="row" style={{ gap: 18 }}><Avatar t={t} size="lg" /><div><div className="eyebrow">Talent Passport · Mi identidad profesional</div><h1 className="h1">{roleTitle(t)}</h1><div className="muted"><b>{t.displayName}</b> · {t.years} años de experiencia · {t.location}</div></div></div>
           {t.summary && <p className="lead">{t.summary}</p>}
           <div className="row" style={{ gap: 6 }}>{t.industries.map(i => <span className="tag lilac" key={i}>{i}</span>)}{t.modalities.map(m => <span className="tag" key={m}>{m}</span>)}{t.availability && <span className="tag green">Disponibilidad: {t.availability}</span>}</div>
           <div className="alert info small"><ShieldCheck size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><div>Esta persona autorizó la información que ves. Los niveles se basan en experiencia y evaluación, y distinguimos lo <b>autodeclarado</b> de lo <b>validado</b>. Datos sintéticos de demostración.</div></div>
@@ -62,28 +62,20 @@ export default function Passport() {
           {t.certifications.length > 0 && <div style={{ marginTop: 12 }}><b className="small">Certificaciones</b><ul className="small" style={{ paddingLeft: 18 }}>{t.certifications.map(c => <li key={c.name}>{c.name}{c.year ? ` (${c.year})` : ''}</li>)}</ul></div>}
         </section>
 
-        <section className="psec"><h2>Conoce a la persona</h2>
-          {t.video ? <div className="card soft row between"><div><b>{t.video.title}</b><div className="small muted">Video voluntario de {t.video.seconds} segundos</div></div><button className="btn" onClick={() => setVid(true)}><Play size={15} />Ver presentación</button></div> : <p className="muted small">La persona no incorporó un video (es opcional).</p>}
-          <div className="small muted" style={{ marginTop: 10 }}>Preguntas que suele responder: ¿Qué desafíos disfrutas resolver? · ¿De qué experiencia profesional te sientes orgulloso? · ¿Qué te gustaría construir en tu próximo proyecto?</div>
-        </section>
-
-        <section className="psec"><h2>Documentación profesional</h2>
-          <div className="row"><button className="btn" disabled={!t.cvOnRequest} onClick={() => setCv(true)}><Lock size={14} />Solicitar currículum completo</button>{!t.cvOnRequest && <span className="small muted">La persona no autorizó compartir su CV.</span>}</div>
-          <p className="tiny muted" style={{ marginTop: 8 }}>El CV está protegido: se comparte solo con autorización específica de la persona y mediante un enlace temporal. No hay enlaces públicos permanentes.</p>
+        <section className="psec"><h2>Siguiente paso</h2>
+          <p>Kibernum es el puente entre tu organización y las personas: validamos la oportunidad, coordinamos entrevistas y compartimos la documentación (incluido el currículum) con autorización específica de cada profesional cuando avanzamos. Por eso los perfiles no muestran nombre, foto, video ni datos de contacto.</p>
         </section>
       </article>
 
       <aside className="sticky-cta stack" aria-label="Acciones">
         <div className="card stack" style={{ '--gap': '12px' } as React.CSSProperties}>
-          <h2 className="h3">¿Hay un desafío en común?</h2><p className="small muted">Talent Acquisition validará la oportunidad y la compartirá con {t.displayName}, que decide si quiere conocerla.</p>
-          <button className="btn accent lg" onClick={() => setReq(true)}>Exploremos una oportunidad juntos</button>
+          <h2 className="h3">¿Te interesa este perfil?</h2><p className="small muted">Agrégalo a tu selección y entrega tu código a Kibernum: nosotros validamos la oportunidad y coordinamos.</p>
           <button className="btn" onClick={() => { const r = toggleShortlist(t.id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Agregado a tu selección' : 'Quitado de tu selección', r.full ? 'err' : 'ok'); }}>{saved ? <><BookmarkCheck size={16} />En mi selección</> : <><Bookmark size={16} />Agregar a mi selección</>}</button>
+          <button className="btn accent" onClick={() => setTalk(true)}>Contactar a Kibernum</button>
           <button className="btn ghost" onClick={() => { if (!saved) toggleShortlist(t.id); nav(`/comparar?ids=${[t.id, ...vis.shortlist.filter(x => x !== t.id)].slice(0, 4).join(',')}`); }}>Comparar con otros perfiles</button>
         </div>
       </aside>
     </div>
-    {req && <RequestModal kind="interes" talents={[t]} techs={principal.map(x => x.tech)} onClose={() => setReq(false)} />}
-    {cv && <Modal title="Solicitar currículum" onClose={() => setCv(false)}><div className="stack"><p>La solicitud se envía a Talent Acquisition, quien consulta a la persona. Si lo autoriza, recibirás un enlace temporal y personal. <span className="demo-tag">En el prototipo no hay documentos reales</span></p><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn" onClick={() => setCv(false)}>Cancelar</button><button className="btn primary" onClick={() => { toast('Solicitud de CV registrada (demostración)'); setCv(false); }}>Enviar solicitud</button></div></div></Modal>}
-    {vid && <Modal title={t.video?.title ?? 'Video'} onClose={() => setVid(false)}><div className="empty"><FileText size={22} aria-hidden /><p className="muted">El prototipo no incluye videos reales. En producción, el video se aloja en almacenamiento privado y se muestra con una URL temporal.</p></div></Modal>}
+    {talk && <ContactModal onClose={() => setTalk(false)} />}
   </div>;
 }

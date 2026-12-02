@@ -1,5 +1,5 @@
 import { Link } from './nav';
-import { Bookmark, BookmarkCheck, Check, Handshake } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Check } from 'lucide-react';
 import type { ClientTalent } from '../domain/clientView';
 import type { MatchResult } from '../domain/matching';
 
@@ -38,7 +38,6 @@ export function TalentCard({ t, saved, selected, onSave, onSelect, onInterest, w
       <div className="actions">
         <Link className="btn sm primary" to={`/talento/${t.id}`}>Conocer trayectoria</Link>
         {onSave && <button className="btn sm" onClick={onSave} aria-pressed={saved}>{saved ? <><Check size={14} />En mi selección</> : <><Bookmark size={14} />Agregar a mi selección</>}</button>}
-        {onInterest && <button className="btn sm" onClick={onInterest}><Handshake size={14} />Hablemos de este perfil</button>}
       </div>
     </article>
   );

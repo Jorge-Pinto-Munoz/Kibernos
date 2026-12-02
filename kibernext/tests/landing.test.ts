@@ -4,13 +4,12 @@ import { getState, setState } from '../src/services/store';
 import { buildSeed } from '../src/data/seed';
 import { summarizePlan, validatePlan } from '../src/domain/commercial';
 import { buildSheets } from '../src/services/exportSelection';
-import { toggleShortlist, getVisitor, clearShortlist, validateLead } from '../src/services/visitor';
+import { toggleShortlist, getVisitor, clearShortlist } from '../src/services/visitor';
 import { Forbidden } from '../src/domain/permissions';
 import { EMPTY_FILTERS } from '../src/domain/search';
 
 beforeEach(() => { setState({ ...buildSeed(Date.parse('2026-12-02T12:00:00Z')), session: null }); clearShortlist(); });
 const throws = (fn: () => unknown, cls: unknown) => { try { fn(); } catch (e) { expect(e).toBeInstanceOf(cls as never); return; } throw new Error('no lanzó error'); };
-const lead = { name: 'Camila Prospecto', company: 'Empresa Nueva', email: 'camila@empresanueva.cl' };
 
 describe('landing sin login', () => {
   it('un visitante sin sesión explora, abre perfiles y busca, solo con lo autorizado', () => {
@@ -21,22 +20,25 @@ describe('landing sin login', () => {
   it('un visitante NO accede a nada interno', () => {
     throws(() => api.listProfessionals(), Forbidden); throws(() => api.listCosts(), Forbidden); throws(() => api.listAudit(), Forbidden); throws(() => api.moveApplication('a-01', 'Oferta'), Forbidden); throws(() => api.updatePlan(getState().settings.plan), Forbidden);
   });
-  it('solicitud de visitante crea el prospecto y llega a Talent Acquisition con notificación', () => {
-    const t = api.listTalent()[0]; const n0 = getState().companies.length;
-    throws(() => api.createRequest({ type: 'conversacion', title: 'Equipo backend', challenge: 'Necesitamos reforzar el equipo backend con Java.', professionalIds: [t.id], techs: ['Java'] }), api.ValidationError); // sin identificación
-    const r = api.createRequest({ type: 'conversacion', title: 'Equipo backend', challenge: 'Necesitamos reforzar el equipo backend con Java.', professionalIds: [t.id], techs: ['Java'] }, lead);
-    const s = getState(); expect(s.companies.length).toBe(n0 + 1); const co = s.companies.find(c => c.id === r.companyId)!; expect(co.kind).toBe('prospecto'); expect(co.invited).toBe(false); expect(co.contacts[0].email).toBe(lead.email);
-    expect(s.notifications.some(n => n.text.includes('Equipo backend'))).toBe(true);
-    api.createRequest({ type: 'conversacion', title: 'Otra solicitud', challenge: 'Segunda solicitud de la misma organización web.', professionalIds: [], techs: [] }, lead); expect(getState().companies.length).toBe(n0 + 1); // no duplica la empresa
+  it('el visitante genera un código de selección SIN dejar datos personales', () => {
+    const t = api.listTalent().slice(0, 3).map(x => x.id); const n0 = getState().companies.length;
+    const sel = api.createSelectionCode(t, 6); expect(sel.code).toMatch(/^SEL-[A-Z2-9]{5}$/); expect(sel.status).toBe('Nueva'); expect(getState().companies.length).toBe(n0); // no crea empresas ni contactos
+    expect(JSON.stringify(getState().selections)).not.toMatch(/@|nombre|email/i); expect(getState().notifications.some(n => n.text.includes(sel.code))).toBe(true);
+    expect(api.createSelectionCode(t, 6).code).not.toBe(sel.code);
   });
-  it('un visitante no puede pedir perfiles no visibles ni usar correos inválidos', () => {
-    const paused = getState().professionals.find(p => p.status === 'Pausado')!;
-    throws(() => api.createRequest({ type: 'conversacion', title: 'Prueba título', challenge: 'Un desafío con descripción suficiente aquí.', professionalIds: [paused.id], techs: [] }, lead), api.ValidationError);
-    expect(Object.keys(validateLead({ name: 'Ab', company: '', email: 'x' }))).toEqual(['leadName', 'leadCompany', 'leadEmail']);
+  it('no se puede generar un código con perfiles ocultos, vacío o excediendo 12', () => {
+    const paused = getState().professionals.find(p => p.status === 'Pausado')!; throws(() => api.createSelectionCode([paused.id], 6), api.ValidationError); throws(() => api.createSelectionCode([], 6), api.ValidationError);
+    throws(() => api.createSelectionCode(Array.from({ length: 13 }, (_, i) => `p-${i + 1}`), 6), api.ValidationError);
   });
-  it('exportar registra al prospecto y la actividad', () => {
-    const t = api.listTalent().slice(0, 2); api.recordExport(lead, t.map(x => x.id), 6); const s = getState(); const co = s.companies.find(c => c.domain === 'empresanueva.cl')!; expect(co.interactions[0].type).toBe('Exportó selección'); expect(s.audit[0].action).toBe('selection.export');
-    throws(() => api.recordExport({ ...lead, email: 'mal' }, [], 6), api.ValidationError);
+  it('un visitante no puede crear solicitudes ni ver selecciones; Comercial asocia el código a una empresa', () => {
+    const sel = api.createSelectionCode(api.listTalent().slice(0, 2).map(x => x.id), 6);
+    throws(() => api.createRequest({ type: 'conversacion', title: 'Prueba título', challenge: 'Un desafío con descripción suficiente aquí.', professionalIds: [], techs: [] }), Forbidden); throws(() => api.listSelections(), Forbidden);
+    api.login('comercial', 'u-com1'); expect(api.findSelection(sel.code.toLowerCase())?.code).toBe(sel.code); const r = api.attendSelection(sel.code, 'c-01'); expect(r.professionalIds).toHaveLength(2); expect(getState().selections.find(x => x.code === sel.code)!.status).toBe('Atendida');
+    throws(() => api.attendSelection(sel.code, 'c-01'), api.ValidationError); api.login('delivery_support'); throws(() => api.attendSelection(sel.code, 'c-01'), Forbidden);
+  });
+  it('el canal de contacto es de Kibernum y se valida', () => {
+    api.login('comercial', 'u-com1'); api.updateContact({ label: 'Ejecutivo Kibernum', detail: 'Escríbenos', href: 'mailto:ejecutivo@kibernum.demo' }); expect(getState().settings.contact.href).toContain('mailto:');
+    throws(() => api.updateContact({ label: 'x', detail: '', href: '' }), api.ValidationError); throws(() => api.updateContact({ label: 'Canal válido', detail: '', href: 'javascript:alert(1)' }), api.ValidationError);
   });
 });
 
@@ -56,12 +58,11 @@ describe('selección y plan comercial', () => {
 });
 
 describe('Excel exportado', () => {
-  it('tiene hojas Resumen y Perfiles, sin datos internos ni montos, y respeta el consentimiento de CV', () => {
-    const talents = api.listTalent().slice(0, 4); const { resumen, perfiles } = buildSheets(talents, lead, getState().settings.plan, 6);
+  it('hojas Resumen y Perfiles; solo códigos, sin identidad, CV ni datos internos', () => {
+    const talents = api.listTalent().slice(0, 4); const { resumen, perfiles } = buildSheets(talents, 'SEL-ABCDE', getState().settings.plan, 6);
     expect(perfiles).toHaveLength(5); const flat = JSON.stringify([resumen, perfiles]);
-    expect(flat).toContain('Mes 1'); expect(flat).toContain('50% de descuento'); expect(flat).toContain(lead.email);
-    ['baseSalary', 'gratification', 'programEntry', 'ownerId', 'notes', 'rotationKey'].forEach(k => expect(flat).not.toContain(k));
-    const hidden = getState().professionals.find(p => p.status === 'Publicado' && !p.consent.showName)!; const out = buildSheets([ (api.listTalent().find(t => t.id === hidden.id))! ], null, getState().settings.plan, 6); expect(JSON.stringify(out.perfiles)).not.toContain(hidden.name);
-    const noCv = api.listTalent().find(t => !t.cvOnRequest); if (noCv) expect(JSON.stringify(buildSheets([noCv], null, getState().settings.plan, 6).perfiles)).toContain('No autorizado');
+    expect(flat).toContain('SEL-ABCDE'); expect(flat).toContain('Mes 1'); expect(flat).toContain('50% de descuento'); expect(flat).not.toMatch(/@/);
+    ['baseSalary', 'gratification', 'programEntry', 'ownerId', 'notes', 'rotationKey', '"CV"'].forEach(k => expect(flat).not.toContain(k));
+    getState().professionals.forEach(p => expect(flat).not.toContain(p.name)); talents.forEach(t => expect(flat).toContain(t.code));
   });
 });

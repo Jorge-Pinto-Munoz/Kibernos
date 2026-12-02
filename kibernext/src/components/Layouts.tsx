@@ -8,7 +8,7 @@ import { ROLE_LABEL } from '../domain/types';
 import { logout, markNotificationsRead } from '../services/api';
 import { Toaster, NotImplemented } from './ui';
 import { useVisitor } from '../services/visitor';
-import { RequestModal } from './RequestModal';
+import { ContactModal } from './ContactModal';
 
 export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
   const s = useAppState(); const loc = useLocation();
@@ -45,13 +45,13 @@ export function ClientLayout() {
         {links.map(([to, l]) => <NavLink key={to} to={to}>{l}{to === '/mi-seleccion' && nSel > 0 && <span className="badge-count">{nSel}</span>}</NavLink>)}
         <NavLink to="/concierge">Cuéntanos tu desafío</NavLink>
       </nav>
-      <div className="hdr-actions row" style={{ marginLeft: 'auto', gap: 8 }}>{s.session && <SessionMenu />}<button className="btn sm primary" onClick={() => setTalk(true)}>Hablemos</button></div>
+      <div className="hdr-actions row" style={{ marginLeft: 'auto', gap: 8 }}>{s.session && <SessionMenu />}<button className="btn sm primary" onClick={() => setTalk(true)}>Contactar a Kibernum</button></div>
       <button className="btn ghost icon-btn burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
     </div></header>
     <main id="main" tabIndex={-1}><Outlet /></main>
     <BottomNav label="Navegación principal" items={[{ to: '/explorar', label: 'Perfiles', icon: <Compass size={22} aria-hidden /> }, { to: '/concierge', label: 'Mi desafío', icon: <Sparkles size={22} aria-hidden /> }, { to: '/equipo', label: 'Equipo', icon: <Users2 size={22} aria-hidden /> }, { to: '/mi-seleccion', label: 'Selección', icon: <Bookmark size={22} aria-hidden />, badge: nSel }]} />
     <footer className="footer"><div className="container row between"><div>Kibernum · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · perfiles, empresas y cifras ficticios.</div><div className="small row" style={{ gap: 14 }}><Link to="/acceso" className="tlink">Acceso equipo Kibernum</Link><Link to="/diseno" className="tlink">Sistema de diseño</Link></div></div></footer>
-    {talk && <RequestModal kind="conversacion" onClose={() => setTalk(false)} />}
+    {talk && <ContactModal onClose={() => setTalk(false)} />}
     <Toaster />
   </>;
 }

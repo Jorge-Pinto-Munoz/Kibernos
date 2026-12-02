@@ -19,7 +19,7 @@ const M: Record<Role, Perm[]> = {
 };
 
 /** Visitante sin sesión (landing pública): solo puede explorar lo que cada profesional autorizó. */
-export const VISITOR_PERMS: Perm[] = ['talent.explore', 'requests.create'];
+export const VISITOR_PERMS: Perm[] = ['talent.explore'];
 export function can(role: Role | undefined, perm: Perm): boolean { return role ? M[role].includes(perm) : VISITOR_PERMS.includes(perm); }
 export class Forbidden extends Error { constructor(public perm: Perm, public role?: Role) { super(`Acceso denegado: el rol «${role ?? 'sin sesión'}» no tiene el permiso «${perm}».`); this.name = 'Forbidden'; } }
 export function assertCan(role: Role | undefined, perm: Perm): void { if (!can(role, perm)) throw new Forbidden(perm, role); }

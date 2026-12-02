@@ -8,7 +8,7 @@ import { EMPTY_FILTERS, activeFilterCount, searchTalent, type Filters } from '..
 import { FAMILIES, INDUSTRIES } from '../../domain/taxonomy';
 import { SENIORITIES } from '../../domain/types';
 import { TalentCard, CardSkeletons } from '../../components/TalentCard';
-import { RequestModal } from '../../components/RequestModal';
+import { ContactModal } from '../../components/ContactModal';
 import { PageHead, Empty, useDelayed, attempt, toast } from '../../components/ui';
 
 const PREFS: [string, string[]][] = [['Arquitectura y modernización', ['arquitectura', 'modernización', 'modernizacion']], ['Liderazgo técnico', ['liderar', 'liderazgo', 'dirigir']], ['Producto digital', ['producto']], ['Datos e IA', ['datos', 'ia ', 'inteligencia']], ['Calidad y automatización', ['calidad', 'automatiz']], ['Cloud y plataformas', ['cloud', 'plataforma']]];
@@ -22,7 +22,7 @@ export default function Explorer() {
   const s = useAppState(); const [sp] = useSearchParams(); const vis = useVisitor(); const nav = useNavigate(); const isSaved = (id: string) => vis.shortlist.includes(id);
   const [f, setF] = useState<Filters>(() => ({ ...EMPTY_FILTERS, techs: sp.get('tech') ? [sp.get('tech')!] : [], families: sp.get('family') ? [sp.get('family')!] : [], text: sp.get('q') ?? '' }));
   const [view, setView] = useState<'cards' | 'list'>('cards'); const [open, setOpen] = useState(false); const [techQ, setTechQ] = useState('');
-  const [sel, setSel] = useState<string[]>([]); const [req, setReq] = useState<'conversacion' | 'interes' | null>(null); const [limit, setLimit] = useState(24);
+  const [sel, setSel] = useState<string[]>([]); const [talk, setTalk] = useState(false); const [limit, setLimit] = useState(24);
   void s.collections;
   const pool = useMemo(() => listTalent(), [s.professionals]);
   const hits = useMemo(() => exploreTalent(f), [f, s.professionals]); // eslint-disable-line
@@ -84,15 +84,15 @@ export default function Explorer() {
         </div>
         {n > 0 && <div className="row" style={{ gap: 6, marginBottom: 12 }}>{[...f.families, ...f.techs, ...f.seniority, ...f.industries, ...f.modality, ...f.availability].map(x => <span className="tag green" key={x}>{x}</span>)}</div>}
         <div className="row between" style={{ marginBottom: 14 }}><div className="small muted"><b style={{ color: 'var(--ink)' }}>{loading ? '…' : shown.length}</b> profesionales · orden por relevancia con rotación equitativa (no por popularidad)</div>
-          {sel.length > 0 && <div className="row"><span className="small"><b>{sel.length}</b> seleccionados</span><button className="btn sm" onClick={saveSel}>Agregar a selección</button>{sel.length > 1 && <button className="btn sm accent" onClick={() => nav(`/comparar?ids=${sel.slice(0, 4).join(',')}`)}>Comparar ({Math.min(sel.length, 4)})</button>}<button className="btn sm" onClick={() => setReq('conversacion')}>Hablemos</button><button className="btn sm ghost" onClick={() => setSel([])}>Limpiar</button></div>}</div>
+          {sel.length > 0 && <div className="row"><span className="small"><b>{sel.length}</b> seleccionados</span><button className="btn sm" onClick={saveSel}>Agregar a selección</button>{sel.length > 1 && <button className="btn sm accent" onClick={() => nav(`/comparar?ids=${sel.slice(0, 4).join(',')}`)}>Comparar ({Math.min(sel.length, 4)})</button>}<button className="btn sm" onClick={() => setTalk(true)}>Contactar a Kibernum</button><button className="btn sm ghost" onClick={() => setSel([])}>Limpiar</button></div>}</div>
         {loading ? <CardSkeletons /> : shown.length === 0 ? (
           <Empty title="No encontramos coincidencias con estos criterios" action={<div className="row" style={{ justifyContent: 'center' }}>{relax.map(r => <button key={r.label} className="btn sm" onClick={r.apply}>{r.label} <span className="tag green">+{r.gain}</span></button>)}<button className="btn sm primary" onClick={() => setF(EMPTY_FILTERS)}>Limpiar filtros</button></div>}>La ausencia de resultados no significa que no exista el talento: solo que ningún perfil autorizado cumple todos los criterios a la vez. Prueba relajando un filtro o cuéntale tu desafío al Concierge.</Empty>
         ) : <div className={view === 'cards' ? 'grid auto fade-in' : 'stack fade-in'} style={{ '--gap': '14px' } as React.CSSProperties}>
-          {shown.slice(0, limit).map(h => <TalentCard key={h.talent.id} t={h.talent} layout={view === 'list' ? 'list' : 'card'} why={h.why} saved={isSaved(h.talent.id)} selected={sel.includes(h.talent.id)} onSelect={() => setSel(flip(sel, h.talent.id))} onSave={() => save(h.talent.id)} onInterest={() => { setSel([h.talent.id]); setReq('interes'); }} />)}
+          {shown.slice(0, limit).map(h => <TalentCard key={h.talent.id} t={h.talent} layout={view === 'list' ? 'list' : 'card'} why={h.why} saved={isSaved(h.talent.id)} selected={sel.includes(h.talent.id)} onSelect={() => setSel(flip(sel, h.talent.id))} onSave={() => save(h.talent.id)} />)}
         </div>}
         {!loading && shown.length > limit && <p style={{ textAlign: 'center', marginTop: 24 }}><button className="btn" onClick={() => setLimit(limit + 24)}>Ver más perfiles ({shown.length - limit})</button></p>}
       </section>
     </div>
-    {req && <RequestModal kind={req} talents={selTalents} techs={f.techs} challenge={f.text} onClose={() => setReq(null)} />}
+    {talk && <ContactModal onClose={() => setTalk(false)} />}
   </div>;
 }

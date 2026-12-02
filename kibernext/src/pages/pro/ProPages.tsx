@@ -52,8 +52,8 @@ export function ProProfile() {
 export function ProPrivacy() {
   const s = useAppState(); void s.professionals; const p = myProfile(); const c = p.consent;
   const rows: [keyof typeof c, string, string][] = [
-    ['publish', 'Aparecer en Kibernum para clientes invitados', 'Sin esto, tu perfil no es visible para ninguna organización.'], ['showName', 'Mostrar mi nombre', 'Si lo desactivas, se muestra solo tu identificador.'], ['showPhoto', 'Mostrar mi fotografía (opcional)', 'El prototipo no incluye fotos.'],
-    ['showAvailability', 'Mostrar mi disponibilidad', ''], ['showProjects', 'Mostrar proyectos autorizados', 'Se muestran sin nombre de cliente.'], ['cvOnRequest', 'Permitir solicitudes de mi currículum', 'Solo se comparte con tu autorización específica y por enlace temporal.'], ['video', 'Mostrar mi video de presentación (opcional)', ''],
+    ['publish', 'Aparecer en Kibernum para organizaciones', 'Sin esto, tu perfil no es visible para ninguna organización. Siempre se muestra solo con un código (por ejemplo KN-101).'], ['showAvailability', 'Mostrar mi disponibilidad', ''], ['showProjects', 'Mostrar proyectos autorizados', 'Se muestran sin nombre de cliente.'],
+    ['cvOnRequest', 'Permitir que Kibernum comparta mi CV cuando avancemos en un proceso', 'Solo con tu autorización específica en cada caso; nunca se publica.'],
   ];
   const set = (k: keyof typeof c, v: boolean) => attempt(() => setConsent(p.id, { [k]: v } as never), v ? 'Preferencia guardada' : 'Preferencia guardada · el cambio es inmediato');
   const preview = { ...p, status: 'Publicado' as const }; const cv = toClientView(preview);
@@ -61,11 +61,12 @@ export function ProPrivacy() {
     <PageHead eyebrow="Privacidad" title="Tú decides qué se comparte">Tu consentimiento es voluntario, granular y revocable en cualquier momento. Nunca se publican motivos de salida, información contractual ni remuneraciones.</PageHead>
     <div className="split" style={{ '--side': '340px' } as React.CSSProperties}>
       <section className="card stack" aria-label="Preferencias de consentimiento">{rows.map(([k, l, d]) => <label className="check" key={k as string} style={{ padding: '8px 0', borderBottom: '1px solid var(--line)' }}><input type="checkbox" checked={!!c[k]} onChange={e => set(k, e.target.checked)} /><span><b>{l}</b>{d && <span className="small muted" style={{ display: 'block' }}>{d}</span>}</span></label>)}
+        <div className="alert info small"><div><b>Tu identidad está protegida.</b> Tu nombre, foto, video y datos de contacto nunca se muestran a las organizaciones. Kibernum los comparte solo si tú decides avanzar en un proceso concreto.</div></div>
         <p className="tiny muted">Versión de consentimiento: {c.version} · actualizado {new Date(c.updatedAt).toLocaleString('es-CL')}. {p.status !== 'Publicado' && <>Estado interno: <b>{p.status}</b>. Un perfil se publica solo cuando está validado y autorizado.</>}</p>
         {!c.publish && p.status === 'Pausado' && <div className="alert info small">Tu perfil está en pausa. Si quieres volver a ser visible, activa «Aparecer en Kibernum»; Talent Acquisition revisará tu perfil.</div>}
       </section>
       <aside className="card stack" aria-label="Vista previa para clientes"><h2 className="h3">Así te ven los clientes</h2>
-        {c.publish && p.status === 'Publicado' ? <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><div className="row"><Avatar t={cv} /><div><b>{roleTitle(cv)}</b><div className="small muted">{cv.displayName}</div></div></div><div className="small">{cv.years} años de experiencia · {cv.industries.join(', ')}</div><div className="row" style={{ gap: 4 }}>{cv.skills.slice(0, 5).map(x => <span className="tag" key={x.tech}>{x.tech}</span>)}</div><div className="small muted">Disponibilidad: {cv.availability ?? 'oculta'} · Proyectos: {cv.projects.length ? cv.projects.length : 'ocultos'} · CV: {cv.cvOnRequest ? 'con tu autorización' : 'no compartido'}</div></div> : <p className="muted small">Tu perfil no es visible para clientes en este momento.</p>}
+        {c.publish && p.status === 'Publicado' ? <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}><div className="row"><Avatar t={cv} /><div><b>{roleTitle(cv)}</b><div className="small muted">{cv.displayName}</div></div></div><div className="small">{cv.years} años de experiencia · {cv.industries.join(', ')}</div><div className="row" style={{ gap: 4 }}>{cv.skills.slice(0, 5).map(x => <span className="tag" key={x.tech}>{x.tech}</span>)}</div><div className="small muted">Disponibilidad: {cv.availability ?? 'oculta'} · Proyectos: {cv.projects.length ? cv.projects.length : 'ocultos'} · Sin nombre, foto, video ni CV</div></div> : <p className="muted small">Tu perfil no es visible para clientes en este momento.</p>}
       </aside>
     </div>
   </div>;

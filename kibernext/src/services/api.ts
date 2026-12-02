@@ -3,7 +3,7 @@
 // En producción cada función equivale a un endpoint/RPC con RLS en PostgreSQL (ver supabase/migrations/0001_schema.sql).
 import type {
   AppState, Application, Availability, ClientRequest, Collection, Company, Modality, Opportunity, Professional, ProfileStatus, ProSkill,
-  Requirements, Role, Seniority, SkillLevel, Stage, Session,
+  Requirements, Role, Seniority, SkillLevel, Stage, Session, SelectionCode,
 } from '../domain/types';
 import { STAGES, SENIORITIES, SKILL_LEVELS, PROFILE_STATUSES } from '../domain/types';
 import { assertCan, can, type Perm } from '../domain/permissions';
@@ -113,47 +113,52 @@ export function toggleSaved(proId: string): boolean {
 export const isSaved = (proId: string) => { const s = sess(); return !!s?.companyId && getState().collections.some(c => c.companyId === s.companyId && c.professionalIds.includes(proId)); };
 
 export interface RequestInput { type: ClientRequest['type']; title: string; challenge: string; professionalIds: string[]; techs: string[]; details?: ClientRequest['details'] }
-const FREE_MAIL = /^(gmail|hotmail|outlook|yahoo|live|icloud|me|proton|protonmail)\./i;
-function upsertProspect(d: AppState, lead: { name: string; company: string; email: string }): Company {
-  const domain = lead.email.split('@')[1].toLowerCase(); const free = FREE_MAIL.test(domain);
-  let c = d.companies.find(x => (!free && x.domain === domain) || (free && x.name.toLowerCase().startsWith(lead.company.trim().toLowerCase())));
-  if (!c) { c = { id: uid('c'), name: `${lead.company.trim()} (web)`, sector: 'Por definir', kind: 'prospecto', commercialOwner: 'u-com1', invited: false, active: false, domain, contacts: [{ id: uid('ct'), name: lead.name.trim(), email: lead.email.trim(), title: 'Contacto web' }], interactions: [], synthetic: true }; d.companies.push(c); act(d, `Nuevo prospecto desde la web: ${c.name}`, c.id); }
-  else if (!c.contacts.some(k => k.email.toLowerCase() === lead.email.trim().toLowerCase())) c.contacts.push({ id: uid('ct'), name: lead.name.trim(), email: lead.email.trim(), title: 'Contacto web' });
-  return c;
-}
-export function createRequest(input: RequestInput, lead?: { name: string; company: string; email: string }): ClientRequest {
-  need('requests.create' as Perm); const s = sess(); const asClient = s?.role === 'cliente' && !!s.companyId; const errors: Record<string, string> = {};
-  if (!asClient) { if (!lead || lead.name.trim().length < 3) errors.leadName = 'Ingresa tu nombre.'; if (!lead || lead.company.trim().length < 2) errors.leadCompany = 'Ingresa tu organización.'; if (!lead || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email.trim())) errors.leadEmail = 'Ingresa un correo válido.'; }
+export function createRequest(input: RequestInput): ClientRequest {
+  need('requests.create' as Perm); const s = sess(); const errors: Record<string, string> = {};
+  if (s?.role !== 'cliente' || !s.companyId) throw new ValidationError({ sesion: 'Las solicitudes las gestiona Kibernum a partir del código de selección.' });
   if (input.title.trim().length < 5) errors.title = 'Describe el proyecto en al menos 5 caracteres.';
   if (input.challenge.trim().length < 20) errors.challenge = 'Cuéntanos un poco más del desafío (mínimo 20 caracteres).';
-  if (input.type === 'interes') {
-    const dt = input.details ?? {};
-    if (!dt.role?.trim()) errors.role = 'Indica el rol que buscas.';
-    if (!dt.modality) errors.modality = 'Selecciona una modalidad.';
-    if (!dt.location?.trim()) errors.location = 'Indica la ubicación general.';
-    if (!dt.startDate) errors.startDate = 'Indica una fecha estimada de inicio.';
-    else if (new Date(dt.startDate).getTime() < Date.now() - 86400000) errors.startDate = 'La fecha de inicio no puede estar en el pasado.';
-    if (!input.professionalIds.length) errors.professionalIds = 'Selecciona al menos un perfil de interés.';
-  }
   if (Object.keys(errors).length) throw new ValidationError(errors);
   let req!: ClientRequest;
   mutate(d => {
-    input.professionalIds.forEach(id => assertVisible(d, id));
-    const co = asClient ? d.companies.find(c => c.id === s!.companyId)! : upsertProspect(d, lead!);
-    const who = asClient ? s!.name : lead!.name.trim();
-    req = { id: uid('r'), companyId: co.id, contactName: who, type: input.type, title: input.title.trim(), challenge: input.challenge.trim(), professionalIds: [...new Set(input.professionalIds)], techs: input.techs, details: input.details, status: 'Nueva', createdAt: nowIso() };
-    d.requests.unshift(req); co.interactions.unshift({ id: uid('i'), at: nowIso(), type: 'Solicitud', note: req.title, by: who });
-    act(d, `Solicitud «${req.title}» recibida de ${co.name}`, req.id);
-    USERS.filter(u => u.role === 'talent_acquisition' || u.id === co.commercialOwner).forEach(u => notify(d, u.id, `Nueva solicitud de ${co.name}: ${req.title}`, '/control/solicitudes'));
-    log(d, 'request.create', req.id, req.type);
+    input.professionalIds.forEach(id => assertVisible(d, id)); const co = d.companies.find(c => c.id === s.companyId)!;
+    req = { id: uid('r'), companyId: co.id, contactName: s.name, type: input.type, title: input.title.trim(), challenge: input.challenge.trim(), professionalIds: [...new Set(input.professionalIds)], techs: input.techs, details: input.details, status: 'Nueva', createdAt: nowIso() };
+    d.requests.unshift(req); act(d, `Solicitud «${req.title}» recibida de ${co.name}`, req.id); log(d, 'request.create', req.id, req.type);
   });
   return req;
 }
-/** Registra que un visitante exportó su selección (genera/actualiza el prospecto para Comercial). */
-export function recordExport(lead: { name: string; company: string; email: string }, professionalIds: string[], months: number) {
-  const e = Object.keys(((): Record<string, string> => { const r: Record<string, string> = {}; if (lead.name.trim().length < 3) r.leadName = 'x'; if (lead.company.trim().length < 2) r.leadCompany = 'x'; if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email.trim())) r.leadEmail = 'x'; return r; })());
-  if (e.length) throw new ValidationError({ lead: 'Completa tu nombre, organización y correo.' });
-  mutate(d => { const co = upsertProspect(d, lead); co.interactions.unshift({ id: uid('i'), at: nowIso(), type: 'Exportó selección', note: `${professionalIds.length} perfiles · plan de ${months} meses`, by: lead.name.trim() }); act(d, `${co.name} exportó una selección de ${professionalIds.length} perfiles`, co.id); log(d, 'selection.export', co.id, `${professionalIds.length} perfiles`); });
+// ---------- Selección anónima por código (sin datos personales del visitante) ----------
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(d: AppState): string { for (let i = 0; i < 50; i++) { const c = 'SEL-' + Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join(''); if (!d.selections.some(x => x.code === c)) return c; } throw new ValidationError({ code: 'No se pudo generar el código.' }); }
+/** El visitante genera un código con los perfiles elegidos y lo entrega a Kibernum por su canal. */
+export function createSelectionCode(professionalIds: string[], months: number): SelectionCode {
+  need('talent.explore'); const ids = [...new Set(professionalIds)];
+  if (!ids.length) throw new ValidationError({ seleccion: 'Agrega al menos un perfil a tu selección.' });
+  if (ids.length > 12) throw new ValidationError({ seleccion: 'Una selección admite hasta 12 perfiles.' });
+  let sel!: SelectionCode;
+  mutate(d => {
+    ids.forEach(id => assertVisible(d, id));
+    sel = { code: newCode(d), professionalIds: ids, months: Math.min(36, Math.max(1, Math.round(months))), createdAt: nowIso(), status: 'Nueva' }; d.selections.unshift(sel);
+    act(d, `Nueva selección ${sel.code} (${ids.length} perfiles) generada desde la web`, sel.code); USERS.filter(u => u.role === 'comercial' || u.role === 'talent_acquisition').forEach(u => notify(d, u.id, `Nueva selección ${sel.code} con ${ids.length} perfiles`, '/control/solicitudes')); log(d, 'selection.create', sel.code, `${ids.length} perfiles`);
+  });
+  return sel;
+}
+export function listSelections() { need('requests.triage'); return getState().selections; }
+export function findSelection(code: string) { need('requests.triage'); return getState().selections.find(x => x.code === code.trim().toUpperCase()); }
+/** Comercial asocia el código a una empresa (cuando el cliente se contacta) y se abre la solicitud normal. */
+export function attendSelection(code: string, companyId: string): ClientRequest {
+  need('requests.triage'); need('clients.read'); let req!: ClientRequest;
+  mutate(d => {
+    const sel = d.selections.find(x => x.code === code); const co = d.companies.find(c => c.id === companyId); if (!sel || !co) throw new ValidationError({ code: 'Código o empresa no encontrados.' });
+    if (sel.status === 'Atendida') throw new ValidationError({ code: 'Este código ya fue atendido.' });
+    req = { id: uid('r'), companyId, contactName: co.contacts[0]?.name ?? 'Contacto', type: 'conversacion', title: `Selección ${sel.code}`, challenge: `Selección de ${sel.professionalIds.length} perfiles entregada por la organización (plan de ${sel.months} meses). Desafío por conversar con el cliente.`, professionalIds: sel.professionalIds, techs: [], status: 'Nueva', createdAt: nowIso(), assignedTo: undefined };
+    d.requests.unshift(req); sel.status = 'Atendida'; sel.requestId = req.id; co.interactions.unshift({ id: uid('i'), at: nowIso(), type: 'Selección', note: `Recibió código ${sel.code}`, by: actorName(d) }); act(d, `Código ${sel.code} asociado a ${co.name}`, req.id); log(d, 'selection.attend', sel.code, co.id);
+  });
+  return req;
+}
+export function updateContact(c: AppState['settings']['contact']) {
+  need('clients.write'); if (c.label.trim().length < 3) throw new ValidationError({ label: 'Indica el nombre del canal.' }); if (c.href && !/^(https?:\/\/|mailto:|tel:)/i.test(c.href.trim())) throw new ValidationError({ href: 'El enlace debe empezar con https://, mailto: o tel:.' });
+  mutate(d => { d.settings.contact = { label: c.label.trim(), detail: c.detail.trim(), href: c.href.trim() }; log(d, 'contact.update', 'plataforma'); });
 }
 export function updatePlan(plan: AppState['settings']['plan']) {
   need('clients.write'); const err = validatePlan(plan); if (err) throw new ValidationError({ plan: err });
