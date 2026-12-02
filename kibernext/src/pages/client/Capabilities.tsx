@@ -14,13 +14,27 @@ export default function Capabilities() {
     const cnt = new Map<string, number>(); pool.forEach(t => new Set(t.skills.map(x => x.tech)).forEach(k => cnt.set(k, (cnt.get(k) ?? 0) + 1)));
     const famCnt = new Map<string, number>(); pool.forEach(t => famCnt.set(t.family, (famCnt.get(t.family) ?? 0) + 1));
     const fams = FAMILIES.filter(f => famCnt.has(f) || [...cnt.keys()].some(k => TECH_BY_NAME[k]?.family === f));
-    const W = 1000, H = 720, cx = W / 2, cy = H / 2; const nodes: N[] = []; const edges: [string, string, 'fam' | 'rel'][] = [];
+    const W = 1100, H = 800, cx = W / 2, cy = H / 2; const nodes: N[] = []; const edges: [string, string, 'fam' | 'rel'][] = [];
     fams.forEach((f, i) => {
-      const a = (i / fams.length) * Math.PI * 2 - Math.PI / 2; const fx = cx + Math.cos(a) * 190, fy = cy + Math.sin(a) * 190;
+      const a = (i / fams.length) * Math.PI * 2 - Math.PI / 2; const fx = cx + Math.cos(a) * 170, fy = cy + Math.sin(a) * 170;
       nodes.push({ id: `F:${f}`, label: f, kind: 'fam', family: f, count: famCnt.get(f) ?? 0, x: fx, y: fy });
       const techs = [...cnt.keys()].filter(k => TECH_BY_NAME[k]?.family === f).sort();
-      techs.forEach((k, j) => { const spread = Math.min(1.2, 0.28 * techs.length); const b = a + (j - (techs.length - 1) / 2) * (spread / Math.max(1, techs.length - 1 || 1)); const r = 300 + (j % 2) * 48; nodes.push({ id: k, label: k, kind: 'tech', family: f, count: cnt.get(k)!, x: cx + Math.cos(b) * r, y: cy + Math.sin(b) * r }); edges.push([`F:${f}`, k, 'fam']); });
+      techs.forEach((k, j) => { const b = a + (j - (techs.length - 1) / 2) * 0.22; nodes.push({ id: k, label: k, kind: 'tech', family: f, count: cnt.get(k)!, x: cx + Math.cos(b) * (300 + (j % 3) * 40), y: cy + Math.sin(b) * (260 + (j % 3) * 34) }); edges.push([`F:${f}`, k, 'fam']); });
     });
+    // Relajación de fuerzas determinista: separa nodos y etiquetas, mantiene cercanía a la familia
+    const idx0 = new Map(nodes.map((n, i) => [n.id, i])); const relEdges: [number, number][] = []; const seen0 = new Set<string>();
+    nodes.filter(n => n.kind === 'tech').forEach(n => (TECH_BY_NAME[n.id]?.related ?? []).forEach(r => { const key = [n.id, r].sort().join('|'); if (idx0.has(r) && !seen0.has(key)) { seen0.add(key); relEdges.push([idx0.get(n.id)!, idx0.get(r)!]); } }));
+    const famAnchor = new Map(nodes.filter(n => n.kind === 'fam').map(n => [n.family, { x: n.x, y: n.y }]));
+    for (let it = 0; it < 320; it++) {
+      const cool = 1 - it / 320;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+        const A = nodes[i], B = nodes[j]; let dx = A.x - B.x, dy = A.y - B.y; const d = Math.hypot(dx, dy) || 0.01; const min = (A.kind === 'fam' || B.kind === 'fam' ? 62 : 58) + (Math.max(A.label.length, B.label.length) > 12 ? 16 : 0);
+        if (d < min) { const f = ((min - d) / d) * 0.5 * cool; dx *= f; dy *= f; if (A.kind !== 'fam') { A.x += dx; A.y += dy; } if (B.kind !== 'fam') { B.x -= dx; B.y -= dy; } }
+      }
+      edges.forEach(([a, b, k]) => { if (k !== 'fam') return; const A = nodes[idx0.get(a)!], B = nodes[idx0.get(b)!]; const dx = A.x - B.x, dy = A.y - B.y; const d = Math.hypot(dx, dy) || 0.01; const pull = (d - 110) * 0.02 * cool; B.x += (dx / d) * pull; B.y += (dy / d) * pull; });
+      relEdges.forEach(([a, b]) => { const A = nodes[a], B = nodes[b]; const dx = A.x - B.x, dy = A.y - B.y; const d = Math.hypot(dx, dy) || 0.01; if (d > 140) { const pull = (d - 140) * 0.004 * cool; A.x -= dx * pull / d * 4; A.y -= dy * pull / d * 4; B.x += dx * pull / d * 4; B.y += dy * pull / d * 4; } });
+      nodes.forEach(n => { if (n.kind === 'tech') { const an = famAnchor.get(n.family)!; n.x += (an.x - n.x) * 0.002; n.y += (an.y - n.y) * 0.002; n.x = Math.max(50, Math.min(W - 50, n.x)); n.y = Math.max(40, Math.min(H - 30, n.y)); } });
+    }
     const have = new Set(nodes.map(n => n.id)); const seen = new Set<string>();
     nodes.filter(n => n.kind === 'tech').forEach(n => (TECH_BY_NAME[n.id]?.related ?? []).forEach(r => { const key = [n.id, r].sort().join('|'); if (have.has(r) && !seen.has(key)) { seen.add(key); edges.push([n.id, r, 'rel']); } }));
     return { nodes, edges, W, H, cnt, famCnt, fams };
@@ -53,7 +67,7 @@ export default function Capabilities() {
           {data.edges.map(([a, b, k], i) => { const A = byId.get(a)!, B = byId.get(b)!; const dim = (focus && !(focus.has(a) && focus.has(b))) || (fam && !(A.family === fam || B.family === fam)); return <line key={i} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={k === 'fam' ? '#cfd1ca' : '#b8a9ec'} strokeWidth={k === 'fam' ? 1 : 1.3} strokeDasharray={k === 'rel' ? '4 4' : undefined} className={dim ? 'dim' : ''} />; })}
           {data.nodes.map(n => { const dim = (focus && !focus.has(n.id)) || (fam && n.family !== fam); const on = sel === n.id; return <g key={n.id} className={`node${dim ? ' dim' : ''}`} tabIndex={0} role="button" aria-pressed={on} aria-label={`${n.label}, ${n.count} perfiles`} onClick={() => setSel(on ? null : n.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(on ? null : n.id); } }}>
             <circle cx={n.x} cy={n.y} r={rad(n)} fill={n.kind === 'fam' ? '#0e0f0c' : on ? '#6a4bc4' : '#e6f4ed'} stroke={on ? '#6a4bc4' : n.kind === 'fam' ? '#0e0f0c' : '#0e7a54'} strokeWidth={on ? 3 : 1.5} />
-            <text x={n.x} y={n.y + (n.kind === 'fam' ? 4 : -rad(n) - 5)} textAnchor="middle" fontSize={n.kind === 'fam' ? 10 : 11} fontWeight={n.kind === 'fam' ? 700 : 500} fill={n.kind === 'fam' ? '#fff' : '#0e0f0c'} style={{ pointerEvents: 'none' }}>{n.kind === 'fam' ? n.label.split(' ')[0].slice(0, 9) : n.label}</text>
+            <text x={n.x} y={n.y + (n.kind === 'fam' ? 4 : -rad(n) - 5)} textAnchor="middle" fontSize={n.kind === 'fam' ? 10 : 11} fontWeight={n.kind === 'fam' ? 700 : 500} fill={n.kind === 'fam' ? '#fff' : '#0e0f0c'} stroke={n.kind === 'fam' ? 'none' : '#f7f7f4'} strokeWidth={n.kind === 'fam' ? 0 : 3} paintOrder="stroke" style={{ pointerEvents: 'none' }}>{n.kind === 'fam' ? n.label.split(' ')[0].slice(0, 9) : n.label}</text>
           </g>; })}
         </svg></div> : null}
         {mode === 'mapa' && <div className="mob-only stack"><p className="small muted">En pantallas pequeñas usamos la lista navegable, equivalente al mapa.</p></div>}
