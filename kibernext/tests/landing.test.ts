@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import * as api from '../src/services/api';
 import { getState, setState } from '../src/services/store';
 import { buildSeed } from '../src/data/seed';
-import { summarizePlan, validatePlan } from '../src/domain/commercial';
+import { summarizePlan, validatePlan, firstMonthPct } from '../src/domain/commercial';
 import { buildSheets } from '../src/services/exportSelection';
 import { toggleShortlist, getVisitor, clearShortlist } from '../src/services/visitor';
 import { Forbidden } from '../src/domain/permissions';
@@ -51,9 +51,24 @@ describe('selección y plan comercial', () => {
     expect(summarizePlan(p, 3).meetsMin).toBe(false); expect(summarizePlan(p, 12).schedule).toHaveLength(12); expect(summarizePlan(p, 12).schedule[11].pct).toBe(0);
   });
   it('solo Comercial/SM… edita el plan, con validación', () => {
-    api.login('comercial', 'u-com1'); const p = getState().settings.plan; api.updatePlan({ ...p, discounts: [{ month: 1, pct: 40 }, { month: 2, pct: 20 }] }); expect(getState().settings.plan.discounts[0].pct).toBe(40);
-    throws(() => api.updatePlan({ ...p, discounts: [{ month: 1, pct: 150 }] }), api.ValidationError); throws(() => api.updatePlan({ ...p, discounts: [{ month: 2, pct: 10 }] }), api.ValidationError); throws(() => api.updatePlan({ ...p, minMonths: 0 }), api.ValidationError);
+    api.login('comercial', 'u-com1'); const p = getState().settings.plan; api.updatePlan({ ...p, discounts: [{ month: 1, pct: 40 }, { month: 2, pct: 20 }], tiers: [{ talents: 1, firstMonthPct: 40 }, { talents: 2, firstMonthPct: 55 }] }); expect(getState().settings.plan.discounts[0].pct).toBe(40);
+    throws(() => api.updatePlan({ ...p, discounts: [{ month: 1, pct: 150 }] }), api.ValidationError); throws(() => api.updatePlan({ ...p, discounts: [{ month: 2, pct: 10 }] }), api.ValidationError); throws(() => api.updatePlan({ ...p, minMonths: 0 }), api.ValidationError); throws(() => api.updatePlan({ ...p, maxPct: 60 }), api.ValidationError); throws(() => api.updatePlan({ ...p, tiers: [{ talents: 1, firstMonthPct: 50 }, { talents: 2, firstMonthPct: 40 }] }), api.ValidationError); throws(() => api.updatePlan({ ...p, tiers: [{ talents: 2, firstMonthPct: 50 }] }), api.ValidationError);
     api.login('talent_acquisition', 'u-ta1'); throws(() => api.updatePlan(p), Forbidden); expect(validatePlan(p)).toBeNull();
+  });
+});
+
+describe('descuento escalonado por cantidad de talentos', () => {
+  it('1 talento 50 %, 2 talentos 60 %, 3 o más 70 %, con tope', () => {
+    const p = getState().settings.plan; [[1, 50], [2, 60], [3, 70], [4, 70], [9, 70], [0, 50]].forEach(([n, pct]) => expect(firstMonthPct(p, n)).toBe(pct));
+    expect(firstMonthPct({ ...p, maxPct: 65 }, 3)).toBe(65);
+  });
+  it('los meses siguientes escalan en proporción y no superan el tope', () => {
+    const p = getState().settings.plan; const one = summarizePlan(p, 6, 1); const two = summarizePlan(p, 6, 2); const three = summarizePlan(p, 6, 3);
+    expect(one.schedule.slice(0, 3).map(x => x.pct)).toEqual([50, 25, 10]); expect(two.schedule.slice(0, 3).map(x => x.pct)).toEqual([60, 30, 12]); expect(three.schedule.slice(0, 3).map(x => x.pct)).toEqual([70, 35, 14]); expect(three.schedule[3].pct).toBe(0);
+    expect(one.avgPct).toBeLessThan(two.avgPct); expect(two.avgPct).toBeLessThan(three.avgPct); expect(three.freeEquivalent).toBe(1.19); expect(summarizePlan(p, 6, 3).schedule.every(x => x.pct <= p.maxPct)).toBe(true);
+  });
+  it('la hoja resumen y el Excel reflejan los talentos de la selección', () => {
+    const ts = api.listTalent(); const f3 = JSON.stringify(buildSheets(ts.slice(0, 3), 'SEL-ABCDE', getState().settings.plan, 6).resumen); expect(f3).toContain('70% de descuento'); const f1 = JSON.stringify(buildSheets(ts.slice(0, 1), 'SEL-ABCDE', getState().settings.plan, 6).resumen); expect(f1).toContain('50% de descuento'); expect(f1).not.toContain('70% de descuento');
   });
 });
 
@@ -61,7 +76,7 @@ describe('Excel exportado', () => {
   it('hojas Resumen y Perfiles; solo códigos, sin identidad, CV ni datos internos', () => {
     const talents = api.listTalent().slice(0, 4); const { resumen, perfiles } = buildSheets(talents, 'SEL-ABCDE', getState().settings.plan, 6);
     expect(perfiles).toHaveLength(5); const flat = JSON.stringify([resumen, perfiles]);
-    expect(flat).toContain('SEL-ABCDE'); expect(flat).toContain('Mes 1'); expect(flat).toContain('50% de descuento'); expect(flat).not.toMatch(/@/);
+    expect(flat).toContain('SEL-ABCDE'); expect(flat).toContain('Mes 1'); expect(flat).toContain('70% de descuento'); expect(flat).not.toMatch(/@/);
     ['baseSalary', 'gratification', 'programEntry', 'ownerId', 'notes', 'rotationKey', '"CV"'].forEach(k => expect(flat).not.toContain(k));
     getState().professionals.forEach(p => expect(flat).not.toContain(p.name)); talents.forEach(t => expect(flat).toContain(t.code));
   });

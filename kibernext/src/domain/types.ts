@@ -186,7 +186,11 @@ export interface PlatformSettings {
   notifyEmail: string;     // buzón de Kibernum que recibe las solicitudes de entrevista
   plan: CommercialPlan;    // condiciones de lanzamiento mostradas en la landing (solo porcentajes; nunca tarifas por persona)
 }
-export interface CommercialPlan { minMonths: number; discounts: { month: number; pct: number }[]; note: string }
+export interface CommercialPlan {
+  minMonths: number; discounts: { month: number; pct: number }[]; note: string;
+  /** Descuento del primer mes según cuántos talentos lleva el cliente (3+ usa el último tramo). Los meses siguientes escalan en proporción. */
+  tiers: { talents: number; firstMonthPct: number }[]; maxPct: number;
+}
 /** Canal de contacto de KIBERNUM (no de los profesionales). */
 export interface ContactChannel { label: string; detail: string; href: string }
 /** Selección anónima de un visitante: solo códigos de perfil, sin datos personales del cliente. */

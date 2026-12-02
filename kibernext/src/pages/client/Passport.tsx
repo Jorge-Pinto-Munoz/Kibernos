@@ -24,11 +24,13 @@ export default function Passport() {
     <Link to="/explorar" className="btn sm ghost" style={{ marginBottom: 16 }}><ArrowLeft size={14} />Volver a los perfiles</Link>
     <div className="passport-grid">
       <article aria-label={`Talent Passport de ${t.displayName}`}>
-        <header className="stack" style={{ '--gap': '14px', paddingBottom: 28 } as React.CSSProperties}>
-          <div className="row" style={{ gap: 18 }}><Avatar t={t} size="lg" /><div><div className="eyebrow">Talent Passport · Mi identidad profesional</div><h1 className="h1">{roleTitle(t)}</h1><div className="muted"><b>{t.displayName}</b> · {t.years} años de experiencia · {t.location}</div></div></div>
-          {t.summary && <p className="lead">{t.summary}</p>}
-          <div className="row" style={{ gap: 6 }}>{t.industries.map(i => <span className="tag lilac" key={i}>{i}</span>)}{t.modalities.map(m => <span className="tag" key={m}>{m}</span>)}{t.availability && <span className="tag green">Disponibilidad: {t.availability}</span>}</div>
-          <div className="btns cols until-lg"><button className="btn primary" onClick={() => setSched(true)}>Agendar entrevista</button><SelectButton selected={saved} label={t.displayName} onClick={() => { const r = toggleShortlist(t.id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Perfil seleccionado' : 'Perfil quitado de tu selección', r.full ? 'err' : 'ok'); }} /><button className="btn" onClick={() => document.getElementById('descargar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Descargar información</button></div>
+        <header className="profile-head" aria-label="Identidad del perfil">
+          <div className="profile-id"><Avatar t={t} size="xl" />
+            <div className="profile-who"><span className="profile-code">Perfil {t.displayName}</span><h1 className="h1">{roleTitle(t)}</h1></div></div>
+          <ul className="facts" aria-label="Datos clave"><li><b>{t.years}</b><span>años de experiencia</span></li><li><b>{t.location}</b><span>ubicación</span></li>{t.availability && <li><b>{t.availability}</b><span>disponibilidad</span></li>}</ul>
+          {t.summary && <p className="lead profile-summary">{t.summary}</p>}
+          <div className="row" style={{ gap: 8 }}>{t.industries.map(i => <span className="tag lilac" key={i}>{i}</span>)}{t.modalities.map(m => <span className="tag" key={m}>{m}</span>)}</div>
+          <div className="btns cols until-lg"><button className="btn primary" onClick={() => setSched(true)}>Agendar entrevista</button><SelectButton selected={saved} label={t.displayName} onClick={() => { const r = toggleShortlist(t.id); if (r.full) toast('Tu selección está completa (máx. 12).', 'err'); }} /><button className="btn" onClick={() => document.getElementById('descargar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Descargar información</button></div>
           <div className="alert info small"><ShieldCheck size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} /><div>Esta persona autorizó la información que ves. Los niveles se basan en experiencia y evaluación, y distinguimos lo <b>autodeclarado</b> de lo <b>validado</b>. Datos sintéticos de demostración.</div></div>
         </header>
 
@@ -74,7 +76,7 @@ export default function Passport() {
       <aside className="sticky-cta stack" aria-label="Acciones" style={{ '--gap': '16px' } as React.CSSProperties}>
         <div className="card stack" style={{ '--gap': '16px' } as React.CSSProperties}>
           <h2 className="h3">¿Te interesa este perfil?</h2><p className="small muted">Agenda una entrevista con dos opciones de horario, o selecciónalo para comparar y descargar su información.</p>
-          <div className="btns"><button className="btn primary lg block" onClick={() => setSched(true)}>Agendar entrevista</button><SelectButton selected={saved} label={t.displayName} onClick={() => { const r = toggleShortlist(t.id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Perfil seleccionado' : 'Perfil quitado de tu selección', r.full ? 'err' : 'ok'); }} />
+          <div className="btns"><button className="btn primary lg block" onClick={() => setSched(true)}>Agendar entrevista</button><SelectButton selected={saved} label={t.displayName} onClick={() => { const r = toggleShortlist(t.id); if (r.full) toast('Tu selección está completa (máx. 12).', 'err'); }} />
             <button className="btn block" onClick={() => { if (!saved) toggleShortlist(t.id); nav(`/comparar?ids=${[t.id, ...vis.shortlist.filter(x => x !== t.id)].slice(0, 4).join(',')}`); }}>Comparar con otros perfiles</button>
             <button className="btn block" onClick={() => setTalk(true)}>Contactar a Kibernum</button></div>
         </div>

@@ -13,7 +13,7 @@ describe('documentos anónimos para el cliente', () => {
   it('el CV y el resumen no contienen nombre, correo ni datos de contacto', () => {
     const ts = all().slice(0, 10); const names = getState().professionals.map(p => p.name);
     ts.forEach(t => { const f = flat(cvContent(t)); names.forEach(n => expect(f).not.toContain(n)); expect(f).not.toMatch(/@|\+56|linkedin|whatsapp/i); expect(f).toContain(t.code); });
-    const f2 = flat(summaryContent(ts, 'SEL-ABCDE', plan(), 6)); names.forEach(n => expect(f2).not.toContain(n)); expect(f2).toContain('SEL-ABCDE'); expect(f2).toContain('50% de descuento');
+    const f2 = flat(summaryContent(ts, 'SEL-ABCDE', plan(), 6)); names.forEach(n => expect(f2).not.toContain(n)); expect(f2).toContain('SEL-ABCDE'); expect(f2).toContain('70% de descuento'); expect(flat(summaryContent(ts.slice(0, 1), null, plan(), 6))).toContain('50% de descuento'); expect(flat(summaryContent(ts.slice(0, 2), null, plan(), 6))).toContain('60% de descuento');
   });
   it('genera PDFs válidos con tildes y símbolos sin romperse', async () => {
     const t = all()[0]; const cv = await buildCvPdf(t); const sm = await buildSummaryPdf(all().slice(0, 6), 'SEL-ABCDE', plan(), 6);

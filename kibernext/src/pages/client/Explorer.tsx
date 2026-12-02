@@ -34,7 +34,7 @@ export default function Explorer() {
   const families = FAMILIES.filter(x => facet.fam.has(x)); const allTech = [...facet.tech.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); const matchQ = allTech.filter(([t]) => t.toLowerCase().includes(techQ.toLowerCase())); const techOpts = techQ ? matchQ.slice(0, 30) : [...allTech.filter(([t]) => f.techs.includes(t)), ...allTech.filter(([t]) => !f.techs.includes(t)).slice(0, 22 - f.techs.length)];
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => { setF(p => ({ ...p, [k]: v })); setLimit(24); };
   const n = activeFilterCount(f);
-  const save = (id: string) => { const r = toggleShortlist(id); toast(r.full ? 'Tu selección está completa (máx. 12).' : r.added ? 'Perfil seleccionado' : 'Perfil quitado de tu selección', r.full ? 'err' : 'ok'); };
+  const save = (id: string) => { const r = toggleShortlist(id); if (r.full) toast('Tu selección está completa (máx. 12).', 'err'); };
 
   // Estado vacío inteligente: qué filtro quitar para recuperar resultados
   const relax = useMemo(() => {
@@ -67,7 +67,7 @@ export default function Explorer() {
   </div>;
 
   return <div className="container section">
-    <PageHead eyebrow="Talent Explorer" title="Perfiles disponibles para ti" actions={<span className="demo-tag">Perfiles sintéticos</span>}>Selecciona los perfiles que te gusten y descarga su información: hoja resumen, CV y Excel. Todas las personas participan voluntariamente; el orden rota entre coincidencias equivalentes.</PageHead>
+    <PageHead eyebrow="Talent Explorer" title="Perfiles disponibles para ti" actions={<span className="demo-tag">Perfiles sintéticos</span>}>Toca la etiqueta de los perfiles que te gusten para guardarlos en tu selección de talento; luego compáralos, descarga su información o agenda entrevistas. Todas las personas participan voluntariamente; el orden rota entre coincidencias equivalentes.</PageHead>
     <div className="explorer">
       <aside className={`filters${open ? ' open' : ''}`} aria-label="Filtros">
         <div className="row between mob-only" style={{ marginBottom: 12 }}><h2 className="h3">Filtros</h2><button className="btn ghost icon-btn" onClick={() => setOpen(false)} aria-label="Cerrar filtros"><X size={18} /></button></div>

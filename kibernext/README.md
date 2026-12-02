@@ -6,7 +6,7 @@ Prototipo funcional de la plataforma de movilidad y reubicación de talento de K
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 62 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
+npm test           # 65 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
 npm run build
 ```
 
@@ -23,6 +23,9 @@ El cliente **selecciona** perfiles (no hay «carrito») y una barra flotante le 
 
 ## Agenda tu cita (entrevistas sin vueltas)
 El cliente elige a quién entrevistar, propone **dos horarios** (bloques de **30 minutos**, lunes a viernes, **09:00 a 17:30**, desde mañana, dos bloques distintos) y deja nombre, organización y **correo** (ahí llega la invitación; el teléfono es opcional). **Todas las entrevistas son por Microsoft Teams.** Kibernum recibe un **correo con los perfiles (solo códigos), los dos horarios y el contacto**; en el Control Center (Solicitudes) Talent Acquisition **acepta** (se crea el prospecto, la oportunidad y se consulta a cada profesional), y **confirma un horario solo cuando al menos un profesional manifestó interés**; el cliente recibe el correo de confirmación. **Los correos son simulados** (bandeja visible en Solicitudes): el envío real requiere conectar Power Automate/SMTP. Los nombres de los profesionales no se usan en la vista de cliente ni en correos; en el Control Center solo aparecen en la ficha del profesional.
+
+## Etiqueta de selección y buzón «Talento seleccionado»
+Cada perfil tiene una **etiqueta** (como favoritos en redes): al tocarla, un chip con el código vuela hasta el buzón fijo «Talento seleccionado», desde donde se compara, se descarga o se agenda. La landing lo explica en la primera pantalla. Se pueden elegir perfiles por separado o armar un squad. **Descuento escalonado:** 1 talento 50 %, 2 talentos 60 %, 3 o más 70 % el primer mes (tope 70 %); los meses siguientes escalan en proporción. Editable en Control Center → Condiciones comerciales.
 
 ## Novedades
 - **Costos y rentabilidad** (`#/control/costos`, solo Service Manager): costo empresa, días sin asignación, costo acumulado y costo evitado. Aislado de la vista de cliente y del matching; consultas auditadas.

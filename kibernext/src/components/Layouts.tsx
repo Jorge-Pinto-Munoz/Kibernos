@@ -11,6 +11,7 @@ import { useVisitor } from '../services/visitor';
 import { PackageOpen, CalendarCheck } from 'lucide-react';
 import { ContactModal } from './ContactModal';
 import { ScheduleModal } from './ScheduleModal';
+import { TalentTray } from './TalentTray';
 
 export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
   const s = useAppState(); const loc = useLocation();
@@ -20,11 +21,6 @@ export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
 }
 
 const DemoBanner = () => <div className="demo-banner" role="note">Prototipo con <b>datos sintéticos</b><span className="long-only"> · Autenticación simulada: no apto para datos reales hasta contar con backend, RLS y revisión jurídica y de seguridad.</span><span className="short-only"> · acceso simulado</span></div>;
-function SelectionBar({ onSchedule }: { onSchedule: () => void }) {
-  const vis = useVisitor(); const loc = useLocation(); const n = vis.shortlist.length;
-  if (!n || ['/mi-seleccion', '/comparar'].includes(loc.pathname)) return null;
-  return <div className="selbar no-print" role="region" aria-label="Selección de talento"><span><b>{n}</b> perfil{n > 1 ? 'es' : ''} seleccionado{n > 1 ? 's' : ''}</span><div className="row" style={{ gap: 8, marginLeft: 'auto' }}>{n > 1 && <Link className="btn sm" to="/comparar">Comparar</Link>}<Link className="btn sm" to="/mi-seleccion"><PackageOpen />Descargar</Link><button className="btn sm primary" onClick={onSchedule}><CalendarCheck />Agendar entrevista</button></div></div>;
-}
 function BottomNav({ items, label }: { items: { to: string; label: string; icon: ReactNode; end?: boolean; badge?: number }[]; label: string }) {
   return <nav className="bnav" aria-label={label}>{items.map(i => <NavLink key={i.to} to={i.to} end={i.end}>{i.icon}<span>{i.label}</span>{!!i.badge && <span className="badge-count">{i.badge}</span>}</NavLink>)}</nav>;
 }
@@ -57,7 +53,7 @@ export function ClientLayout() {
       <button className="btn ghost icon-btn burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
     </div></header>
     <main id="main" tabIndex={-1} className="client-main"><Outlet /></main>
-    <SelectionBar onSchedule={() => setSched(true)} />
+    <TalentTray onSchedule={() => setSched(true)} />
     <BottomNav label="Navegación principal" items={[{ to: '/explorar', label: 'Perfiles', icon: <Compass size={22} aria-hidden /> }, { to: '/concierge', label: 'Mi desafío', icon: <Sparkles size={22} aria-hidden /> }, { to: '/equipo', label: 'Equipo', icon: <Users2 size={22} aria-hidden /> }, { to: '/mi-seleccion', label: 'Selección', icon: <Bookmark size={22} aria-hidden />, badge: nSel }]} />
     <footer className="footer"><div className="container row between"><div>Kibernum · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · perfiles, empresas y cifras ficticios.</div><div className="small row" style={{ gap: 14 }}><Link to="/acceso" className="tlink">Acceso equipo Kibernum</Link><Link to="/diseno" className="tlink">Sistema de diseño</Link></div></div></footer>
     {talk && <ContactModal onClose={() => setTalk(false)} />}

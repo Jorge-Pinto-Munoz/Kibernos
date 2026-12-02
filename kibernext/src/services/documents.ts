@@ -27,9 +27,10 @@ export function cvContent(t: ClientTalent): DocBlock[] {
   return b;
 }
 export function summaryContent(ts: ClientTalent[], code: string | null, plan: CommercialPlan, months: number): DocBlock[] {
-  const ps = summarizePlan(plan, months); const b: DocBlock[] = [{ kind: 'h1', text: 'Selección de talento' }, { kind: 'small', text: `${new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}${code ? ` · Código ${code}` : ''} · ${ts.length} perfil${ts.length === 1 ? '' : 'es'}` }];
+  const ps = summarizePlan(plan, months, ts.length); const b: DocBlock[] = [{ kind: 'h1', text: 'Selección de talento' }, { kind: 'small', text: `${new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}${code ? ` · Código ${code}` : ''} · ${ts.length} perfil${ts.length === 1 ? '' : 'es'}` }];
   b.push({ kind: 'h2', text: 'Condiciones de lanzamiento (referenciales)' }, { kind: 'kv', text: 'Permanencia mínima', value: `${plan.minMonths} meses` });
-  plan.discounts.forEach(d => b.push({ kind: 'kv', text: `Mes ${d.month}`, value: `${d.pct}% de descuento sobre la tarifa acordada` }));
+  b.push({ kind: 'kv', text: 'Talentos en la selección', value: `${ts.length} (descuento escalonado: más talentos, mayor descuento inicial; tope ${plan.maxPct}%)` });
+  ps.schedule.slice(0, 6).forEach(d => b.push({ kind: 'kv', text: `Mes ${d.month}`, value: `${d.pct}% de descuento sobre la tarifa acordada` }));
   b.push({ kind: 'kv', text: `Promedio en ${ps.months} meses`, value: ps.meetsMin ? `${ps.avgPct}% (equivale a ${ps.freeEquivalent} mes(es) sin costo)` : `Aplica desde ${plan.minMonths} meses` });
   b.push({ kind: 'h2', text: 'Perfiles' });
   ts.forEach(t => { b.push({ kind: 'p', text: `${t.code} · ${t.seniority} ${t.specialty}` }, { kind: 'small', text: `${t.years} años · ${t.industries.join(', ')} · ${t.modalities.join(', ')} · ${t.availability ?? 'disponibilidad a consultar'}` }, { kind: 'kv', text: 'Tecnologías', value: t.skills.filter(s => s.kind === 'principal').map(s => `${s.tech}${s.validated ? ' (validado)' : ''}`).join(', ') }, { kind: 'kv', text: 'Aporta', value: t.summary || '—' }, { kind: 'kv', text: 'Próximo desafío', value: t.nextChallenge || '—' }); });

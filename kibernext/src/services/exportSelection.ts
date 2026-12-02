@@ -10,13 +10,14 @@ const T = (v: string | number): Cell => ({ value: v, wrap: true });
 export const exportFileName = () => `Kibernum-seleccion-${new Date().toISOString().slice(0, 10)}.xlsx`;
 
 export function buildSheets(talents: ClientTalent[], code: string | null, plan: CommercialPlan, months: number) {
-  const ps = summarizePlan(plan, months); const date = new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' });
+  const ps = summarizePlan(plan, months, talents.length); const date = new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' });
   const resumen: Cell[][] = [
     [{ value: 'Kibernum · El talento sigue avanzando', fontWeight: 'bold', fontSize: 14 }], [T(`Selección de perfiles · ${date}`)], [],
     [H('Código de selección'), T(code ?? '—')], [H('Perfiles seleccionados'), T(talents.length)],
     [H('Familias'), T([...new Set(talents.map(t => t.family))].join(', ') || '—')], [],
     [H('Condiciones de lanzamiento (referenciales)'), null], [H('Permanencia mínima'), T(`${plan.minMonths} meses`)], [H('Duración considerada'), T(`${ps.months} meses${ps.meetsMin ? '' : ' (bajo el mínimo: no aplica)'}`)],
-    ...plan.discounts.map(d => [H(`Mes ${d.month}`), T(`${d.pct}% de descuento sobre la tarifa acordada`)] as Cell[]),
+    [H('Talentos en la selección'), T(`${talents.length} (más talentos, mayor descuento inicial; tope ${plan.maxPct}%)`)],
+    ...ps.schedule.slice(0, 6).map(d => [H(`Mes ${d.month}`), T(`${d.pct}% de descuento sobre la tarifa acordada`)] as Cell[]),
     [H('Descuento promedio en el período'), T(ps.meetsMin ? `${ps.avgPct}% (equivale a ${ps.freeEquivalent} mes(es) sin costo)` : 'No aplica')], [],
     [H('Importante'), T('Cada perfil muestra solo lo que su titular autorizó. La disponibilidad y las condiciones están sujetas a validación por Talent Acquisition y a una propuesta comercial formal. Kibernum coordina la presentación y comparte la documentación (incluido el CV) con autorización específica de cada profesional; por eso los perfiles no incluyen nombre ni datos de contacto.')],
   ];

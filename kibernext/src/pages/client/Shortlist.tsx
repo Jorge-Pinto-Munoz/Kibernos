@@ -13,7 +13,7 @@ import { PageHead, Empty } from '../../components/ui';
 
 export default function Shortlist() {
   const s = useAppState(); const vis = useVisitor(); const pool = useMemo(() => listTalent(), [s.professionals]); const byId = new Map(pool.map(t => [t.id, t]));
-  const list = vis.shortlist.map(id => byId.get(id)).filter((x): x is NonNullable<typeof x> => !!x); const plan = s.settings.plan; const ps = summarizePlan(plan, vis.months);
+  const list = vis.shortlist.map(id => byId.get(id)).filter((x): x is NonNullable<typeof x> => !!x); const plan = s.settings.plan; const ps = summarizePlan(plan, vis.months, list.length);
   const [talk, setTalk] = useState(false); const [sched, setSched] = useState(false);
   return <div className="container section stack" style={{ '--gap': '22px' } as React.CSSProperties}>
     <PageHead eyebrow="Mi selección" title={list.length ? `Mi selección de talento · ${list.length}` : 'Tu selección de talento está vacía'} actions={list.length > 0 ? <button className="btn sm ghost no-print" onClick={clearShortlist}>Vaciar</button> : undefined}>Se guarda en este dispositivo; no necesitas cuenta ni dejar datos. Compara, descarga la información o compártela con tu equipo.</PageHead>
@@ -24,7 +24,7 @@ export default function Shortlist() {
         <div className="row" style={{ gap: 6 }}>{t.skills.filter(x => x.kind === 'principal').slice(0, 5).map(x => <span className="tag" key={x.tech}>{x.tech}</span>)}</div>
         <p className="small muted">{t.summary}</p></article>)}</div>
       <div className="no-print"><DownloadPanel talents={list} /></div>
-      <section className="card stack" style={{ '--gap': '10px' } as React.CSSProperties} aria-labelledby="pl"><h2 id="pl" className="h3">Condiciones de lanzamiento</h2>
+      <section className="card stack" style={{ '--gap': '10px' } as React.CSSProperties} aria-labelledby="pl"><h2 id="pl" className="h3">Condiciones de lanzamiento</h2><p className="small">Con <b>{list.length} talento{list.length > 1 ? 's' : ''}</b> tu descuento del primer mes es de <b>{ps.firstMonthPct}%</b>{ps.firstMonthPct < plan.maxPct ? <> · suma más talentos para llegar hasta {plan.maxPct}%.</> : <> (el máximo).</>}</p>
         <div className="field no-print"><label htmlFor="mm">Duración que consideras: <b>{vis.months} meses</b></label><input id="mm" type="range" min={3} max={12} value={vis.months} onChange={e => setMonths(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--ink)', height: 32 }} /></div>
         <div className="row" style={{ gap: 8 }}>{ps.schedule.slice(0, 6).map(m => <span className={`tag ${m.pct ? 'green' : ''}`} key={m.month}>Mes {m.month}: {m.pct ? `${m.pct}% dto.` : 'tarifa acordada'}</span>)}{ps.months > 6 && <span className="tag">… luego tarifa acordada</span>}</div>
         <p>{ps.meetsMin ? <>Descuento promedio en {ps.months} meses: <b>{ps.avgPct}%</b> (equivale a {ps.freeEquivalent} mes(es) sin costo).</> : <>Las condiciones aplican desde {plan.minMonths} meses de permanencia.</>}</p><p className="tiny muted">Referencial, sobre la tarifa que acuerde el equipo Comercial. {plan.note}</p></section>
