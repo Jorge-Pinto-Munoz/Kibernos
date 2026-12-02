@@ -1,0 +1,42 @@
+# KiberNext — El talento sigue avanzando
+
+Prototipo funcional de la plataforma de movilidad y reubicación de talento de Kibernum.
+**Todos los datos son sintéticos** (45 profesionales, 10 empresas, 15 oportunidades, 6 squads). No cargues datos reales.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # 26 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
+npm run build
+```
+
+Entra por **Acceso privado** (`#/acceso`): elige un cliente, un profesional o un rol del Control Center. «Restablecer demo» vuelve al estado inicial.
+
+## Recorrido de aceptación (probado en navegador y en tests)
+Cliente (Banco Andino) → explora → busca Java + Spring Boot + Oracle → abre Talent Passport → guarda perfiles → manifiesta interés/solicita conversación → Talent Acquisition la ve en *Solicitudes* → crea la oportunidad (vincula profesionales) → el profesional la ve en *My Next Challenge* y manifiesta interés → el pipeline avanza (Presentado → Entrevista → Oferta → Confirmada → Asignación iniciada) → el dashboard refleja la reubicación.
+
+## Qué incluye
+| Área | Estado |
+|---|---|
+| Home, Talent Explorer (filtros, búsqueda semántica básica, rotación equitativa, estados vacíos inteligentes), Talent Cards, Talent Passport | ✅ |
+| Mis selecciones (notas, comparación sin puntajes, compartir en la organización), solicitudes e interés mutuo (Reverse Recruiting) | ✅ |
+| Talent DNA (mapa SVG + lista accesible móvil), Concierge, Build Your Squad | ✅ (Concierge = **reglas, sin IA**) |
+| Portal del profesional (perfil, consentimiento granular, oportunidades, aprendizaje) | ✅ |
+| Control Center: dashboard calculado, embudo con respaldo, pipeline Kanban/tabla, profesionales, importación CSV, Talent Radar (matching inverso y alertas), clientes, auditoría y matriz de permisos | ✅ |
+| Talent Opportunity Day, gestión avanzada de aprendizaje, satisfacción, margen, permanencia 30/60/90 | ⏳ identificado en pantalla como **no implementado / sin datos** |
+| Importación directa .xlsx, Microsoft Forms/Graph/OneDrive, CRM, proveedor de IA, fotos/videos/CV reales | ⏳ **no implementado ni simulado** |
+
+## Arquitectura
+- `src/domain`: reglas puras (tipos, permisos, **vista de cliente**, matching, búsqueda, métricas, CSV).
+- `src/services`: `api.ts` aplica RBAC, reglas de negocio, consentimiento y auditoría; `store.ts` persiste en `localStorage`. Es la costura para sustituir por Supabase.
+- `supabase/migrations/0001_schema.sql`: modelo relacional completo + **RLS**, vista `client_talent`, triggers de reglas de pipeline y de publicación, anonimización. *No desplegado ni probado.*
+- Estilos propios con tokens CSS en `src/styles/app.css` (ajustables a la marca oficial). Gráficos y mapa en SVG nativo (sin Recharts/React Flow/Framer/Tailwind/shadcn: decisión para entrega rápida y control de accesibilidad).
+
+## Principios implementados
+Sin rankings, puntajes, swipe ni orden por precio/popularidad · rotación equitativa entre coincidencias equivalentes · matching sobre una lista cerrada de campos (no nombre, foto ni datos personales) · «sin información» ≠ «no cumple» · no se presenta a un cliente sin interés del profesional · publicar exige consentimiento + validación de TA · consentimiento versionado y revocable (retira visibilidad al instante) · datos internos (notas, entrevistas, responsables) nunca en la vista de cliente · agregados públicos con supresión de celdas pequeñas · reubicación = *Asignación iniciada*, separada de oferta y confirmación.
+
+## Supuestos (ver también `docs/ASSUMPTIONS.md`)
+Autenticación simulada; datos en el navegador; familias derivadas de un catálogo; línea base de 60 días configurable para «días evitados»; Excel entra como CSV o celdas pegadas.
+
+## Seguridad y legal
+Un prototipo frontend **no ofrece seguridad de producción**. No se declara cumplimiento de la Ley 19.628 / 21.719 ni certificación alguna; requiere revisión jurídica y de seguridad corporativa antes de usar datos reales.
