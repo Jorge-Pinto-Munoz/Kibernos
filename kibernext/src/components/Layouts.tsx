@@ -79,6 +79,7 @@ export function AdminLayout() {
     { to: '/control/importar', label: 'Importar Excel / CSV', icon: <Upload size={16} />, perm: 'import.run', grp: 'Gestión' },
     { to: '/control/clientes', label: 'Clientes', icon: <Building2 size={16} />, perm: 'clients.read', grp: 'Gestión' },
     { to: '/control/opportunity-day', label: 'Talent Opportunity Day', icon: <CalendarDays size={16} />, perm: 'clients.read', grp: 'Gestión' },
+    { to: '/control/costos', label: 'Costos y rentabilidad', icon: <ShieldCheck size={16} />, perm: 'costs.view', grp: 'Administración' },
     { to: '/control/auditoria', label: 'Auditoría y seguridad', icon: <ShieldCheck size={16} />, perm: 'audit.view', grp: 'Administración' },
   ];
   const visible = items.filter(i => can(role, i.perm)); const groups = [...new Set(visible.map(i => i.grp))];

@@ -408,6 +408,26 @@ export function contactTeam(text: string) {
 }
 
 // ---------- Administración ----------
+// ---------- Costos (CONFIDENCIAL) ----------
+export function listCosts() { need('costs.view'); mutate(d => log(d, 'costs.view', 'costos', 'Consulta de costos')); return getState().costs; }
+export function setCost(proId: string, v: { baseSalary: number; gratification: number; bonuses: number; otherMonthly: number }) {
+  need('costs.edit'); const e: Record<string, string> = {};
+  (Object.keys(v) as (keyof typeof v)[]).forEach(k => { if (!Number.isFinite(v[k]) || v[k] < 0 || v[k] > 100000000) e[k] = 'Ingresa un monto válido (0 a 100.000.000).'; });
+  if (!(v.baseSalary > 0)) e.baseSalary = 'El sueldo base debe ser mayor que 0.';
+  if (Object.keys(e).length) throw new ValidationError(e);
+  mutate(d => { if (!d.professionals.some(p => p.id === proId)) throw new ValidationError({ id: 'Profesional no encontrado' }); d.costs[proId] = { professionalId: proId, ...v, updatedAt: nowIso(), updatedBy: d.session!.userId, synthetic: true }; log(d, 'costs.edit', proId, 'Actualización de costo (montos no registrados en auditoría)'); });
+}
+export function importCosts(rows: { code: string; baseSalary: number; gratification: number; bonuses: number; otherMonthly: number }[]): { updated: number } {
+  need('costs.edit'); if (!rows.length) throw new ValidationError({ rows: 'No hay filas para importar.' });
+  mutate(d => { rows.forEach(r => { const p = d.professionals.find(x => x.code === r.code); if (!p) throw new ValidationError({ code: `Código desconocido: ${r.code}` }); if (!(r.baseSalary > 0) || [r.gratification, r.bonuses, r.otherMonthly].some(x => !Number.isFinite(x) || x < 0)) throw new ValidationError({ monto: `Montos inválidos en ${r.code}` }); d.costs[p.id] = { professionalId: p.id, baseSalary: r.baseSalary, gratification: r.gratification, bonuses: r.bonuses, otherMonthly: r.otherMonthly, updatedAt: nowIso(), updatedBy: d.session!.userId, synthetic: true }; }); log(d, 'costs.import', 'costos', `${rows.length} filas`); });
+  return { updated: rows.length };
+}
+export function updateCostParams(p: Partial<Pick<AppState['settings'], 'employerPct' | 'provisionsPct' | 'amberDays' | 'redDays' | 'costThresholdClp'>>) {
+  need('costs.edit'); const n = { ...getState().settings, ...p };
+  if (n.employerPct < 0 || n.employerPct > 60 || n.provisionsPct < 0 || n.provisionsPct > 60) throw new ValidationError({ pct: 'Los porcentajes deben estar entre 0 y 60.' });
+  if (n.amberDays < 1 || n.redDays <= n.amberDays) throw new ValidationError({ days: 'El umbral alto debe ser mayor que el medio.' });
+  mutate(d => { Object.assign(d.settings, p); log(d, 'costs.params', 'plataforma', JSON.stringify(p)); });
+}
 export const listAudit = () => { need('audit.view'); return getState().audit; };
 export const listAccessLog = () => { need('audit.view'); return getState().accessLog; };
 export function updateSettings(p: Partial<AppState['settings']>) { need('settings.edit'); mutate(d => { Object.assign(d.settings, p); log(d, 'settings.update', 'plataforma', JSON.stringify(p)); }); }

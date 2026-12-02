@@ -1,12 +1,12 @@
 // Generador determinista de datos SINTÉTICOS de demostración. Nada de esto corresponde a personas reales.
 import type {
-  AppState, Application, Availability, Certification, Company, ClientRequest, Collection, Experience, LearningItem, Modality,
+  AppState, ProfessionalCost, Application, Availability, Certification, Company, ClientRequest, Collection, Experience, LearningItem, Modality,
   Opportunity, ProSkill, Professional, ProfessionalInternal, ProfileStatus, Project, Seniority, SkillLevel, SquadTemplate, Stage, Activity, Notification,
 } from '../domain/types';
 import { SKILL_LEVELS, STAGES } from '../domain/types';
 import { ARCHS, type Arch } from './archetypes';
 
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 const DAY = 86400000;
 function rng(seed: number) { let a = seed; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -307,10 +307,17 @@ export function buildSeed(now = Date.now()): AppState {
     ...applications.filter(a => a.stage === 'Pendiente de interés profesional').map(a => ({ id: `nt-${a.id}`, at: a.updatedAt, to: a.professionalId, text: `Tienes una oportunidad para conocer: ${opportunities.find(o => o.id === a.opportunityId)!.title}`, read: false, link: '/profesional' })),
   ];
 
+  // Costos SINTÉTICOS (valores inventados, no reflejan remuneraciones reales)
+  const costs: Record<string, ProfessionalCost> = {};
+  professionals.forEach((p, i) => {
+    const base = { 'Junior': 1200000, 'Semi Senior': 2000000, 'Senior': 3200000, 'Lead': 4400000 }[p.seniority] + ((i * 37) % 9) * 50000;
+    costs[p.id] = { professionalId: p.id, baseSalary: base, gratification: Math.min(Math.round(base * 0.25), 250000), bonuses: i % 6 === 0 ? 150000 : 0, otherMonthly: 0, updatedAt: iso(now, 20), updatedBy: 'u-sm', synthetic: true };
+  });
   return {
     version: SEED_VERSION, professionals, internals, companies, opportunities, applications, requests, collections, squads, activities, notifications,
     audit: [{ id: 'au-0', at: iso(now, 0), actor: 'sistema', role: 'sistema', action: 'seed', entity: 'plataforma', detail: 'Datos sintéticos de demostración cargados' }],
-    settings: { baselineGapDays: 60, rotationSalt: 7, minCellSize: 3, staleDays: 7 },
+    settings: { baselineGapDays: 60, rotationSalt: 7, minCellSize: 3, staleDays: 7, employerPct: 7, provisionsPct: 8, amberDays: 30, redDays: 60, costThresholdClp: 6000000 },
+    costs,
     accessLog: [], session: null,
   };
 }

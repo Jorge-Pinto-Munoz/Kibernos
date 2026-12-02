@@ -166,7 +166,17 @@ export interface Activity { id: string; at: string; actor: string; text: string;
 export interface Notification { id: string; at: string; to: string; text: string; read: boolean; link?: string }
 export interface AuditLog { id: string; at: string; actor: string; role: Role | 'sistema'; action: string; entity: string; detail?: string }
 
-export interface PlatformSettings { baselineGapDays: number; rotationSalt: number; minCellSize: number; staleDays: number }
+export interface PlatformSettings {
+  baselineGapDays: number; rotationSalt: number; minCellSize: number; staleDays: number;
+  // Parámetros de costo (REFERENCIALES: deben validarlos Finanzas y RR.HH.)
+  employerPct: number;     // aportes del empleador sobre la renta bruta mensual (%)
+  provisionsPct: number;   // provisiones (vacaciones, indemnizaciones) sobre la renta bruta mensual (%)
+  amberDays: number;       // días sin asignación para pasar a prioridad media
+  redDays: number;         // días sin asignación para pasar a prioridad alta
+  costThresholdClp: number;// costo acumulado sin asignación que dispara alerta
+}
+// CONFIDENCIAL: se guarda aparte de Professional y NUNCA entra a la vista de cliente ni al matching.
+export interface ProfessionalCost { professionalId: string; baseSalary: number; gratification: number; bonuses: number; otherMonthly: number; updatedAt: string; updatedBy: string; synthetic: true }
 
 export interface Session { role: Role; userId: string; name: string; companyId?: string; professionalId?: string }
 
@@ -184,6 +194,7 @@ export interface AppState {
   notifications: Notification[];
   audit: AuditLog[];
   settings: PlatformSettings;
+  costs: Record<string, ProfessionalCost>;
   accessLog: { at: string; companyId: string; professionalId: string; kind: 'passport' | 'cv_request' }[];
   session: Session | null;
 }

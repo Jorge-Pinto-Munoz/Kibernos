@@ -6,7 +6,7 @@ Prototipo funcional de la plataforma de movilidad y reubicación de talento de K
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 26 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
+npm test           # 34 pruebas (privacidad, RBAC, matching, métricas, CSV, recorrido de aceptación)
 npm run build
 ```
 
@@ -14,6 +14,11 @@ Entra por **Acceso privado** (`#/acceso`): elige un cliente, un profesional o un
 
 ## Recorrido de aceptación (probado en navegador y en tests)
 Cliente (Banco Andino) → explora → busca Java + Spring Boot + Oracle → abre Talent Passport → guarda perfiles → manifiesta interés/solicita conversación → Talent Acquisition la ve en *Solicitudes* → crea la oportunidad (vincula profesionales) → el profesional la ve en *My Next Challenge* y manifiesta interés → el pipeline avanza (Presentado → Entrevista → Oferta → Confirmada → Asignación iniciada) → el dashboard refleja la reubicación.
+
+## Novedades
+- **Costos y rentabilidad** (`#/control/costos`, solo Service Manager): costo empresa, días sin asignación, costo acumulado y costo evitado. Aislado de la vista de cliente y del matching; consultas auditadas.
+- **Sistema de diseño** (`#/diseno`): tokens, componentes reales y pantallas a escritorio/tablet/móvil.
+- **Plantillas de carga** en `plantillas/` y guía en `docs/CARGA_DE_DATOS.md`; ruta en `docs/PROXIMOS_PASOS.md`.
 
 ## Qué incluye
 | Área | Estado |

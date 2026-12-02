@@ -20,6 +20,8 @@ import Import from './pages/admin/Import';
 import Clients from './pages/admin/Clients';
 import OppDay from './pages/admin/OppDay';
 import Audit from './pages/admin/Audit';
+import DesignSystem from './pages/DesignSystem';
+import Costs from './pages/admin/Costs';
 
 function ScrollTop() { const { pathname } = useLocation(); useEffect(() => { window.scrollTo(0, 0); }, [pathname]); return null; }
 
@@ -37,6 +39,7 @@ export default function App() {
         <Route path="equipo" element={<Guard perm="talent.explore"><Squad /></Guard>} />
         <Route path="selecciones" element={<Guard perm="collections.manage"><Selections /></Guard>} />
       </Route>
+      <Route path="diseno" element={<DesignSystem />} />
       <Route path="profesional" element={<Guard perm="own.profile"><ProLayout /></Guard>}>
         <Route index element={<ProHome />} /><Route path="perfil" element={<ProProfile />} /><Route path="privacidad" element={<ProPrivacy />} /><Route path="aprendizaje" element={<ProLearning />} />
       </Route>
@@ -49,6 +52,7 @@ export default function App() {
         <Route path="importar" element={<Guard perm="import.run"><Import /></Guard>} />
         <Route path="clientes" element={<Guard perm="clients.read"><Clients /></Guard>} />
         <Route path="opportunity-day" element={<Guard perm="clients.read"><OppDay /></Guard>} />
+        <Route path="costos" element={<Guard perm="costs.view"><Costs /></Guard>} />
         <Route path="auditoria" element={<Guard perm="audit.view"><Audit /></Guard>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -14,6 +14,7 @@ function load(): AppState {
   return buildSeed();
 }
 function persist() {
+  if (typeof location !== 'undefined' && location.hash.includes('preview=1')) return; // vistas incrustadas del sistema de diseño: no pisan la sesión real
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin persistencia */ } }, 150);
 }
