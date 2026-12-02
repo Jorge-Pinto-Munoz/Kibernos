@@ -25,7 +25,7 @@ export default function Home() {
     </section></div>
 
     <section className="container section" aria-labelledby="doors"><h2 id="doors" className="sr-only">Tres puertas de acceso</h2>
-      <div className="grid c3">
+      <div className="grid c3 doors">
         <Link to="/capacidades" className="card hover door"><span className="num">01</span><Compass size={22} aria-hidden /><h3 className="h3">Explorar capacidades</h3><p className="muted">Para organizaciones que conocen las tecnologías o especialidades que necesitan.</p><span className="go">Explorar <ArrowRight size={16} /></span></Link>
         <Link to="/concierge" className="card hover door"><span className="num">02</span><MessageSquareText size={22} aria-hidden /><h3 className="h3">Cuéntanos tu desafío</h3><p className="muted">Para organizaciones que conocen su problema de negocio y necesitan orientación para identificar las capacidades adecuadas.</p><span className="go">Conversar con el Concierge <ArrowRight size={16} /></span></Link>
         <Link to="/equipo" className="card hover door"><span className="num">03</span><Users2 size={22} aria-hidden /><h3 className="h3">Construye tu equipo</h3><p className="muted">Para organizaciones que necesitan un conjunto complementario de especialistas.</p><span className="go">Configurar un squad <ArrowRight size={16} /></span></Link>

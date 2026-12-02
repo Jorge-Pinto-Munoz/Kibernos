@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, LogOut, LayoutDashboard, Users, Radar, Building2, KanbanSquare, Inbox, Upload, CalendarDays, ShieldCheck, Bell, X, ArrowLeftRight } from 'lucide-react';
+import { Compass, Network, Users2, Bookmark, Sparkles, Heart, UserRound, Lock, GraduationCap, Menu, LogOut, LayoutDashboard, Users, Radar, Building2, KanbanSquare, Inbox, Upload, CalendarDays, ShieldCheck, Bell, X, ArrowLeftRight } from 'lucide-react';
 import { useAppState } from '../services/store';
 import { can, type Perm } from '../domain/permissions';
 import { ROLE_LABEL } from '../domain/types';
@@ -14,7 +14,10 @@ export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
   return <>{children}</>;
 }
 
-const DemoBanner = () => <div className="demo-banner" role="note">Prototipo con <b>datos sintéticos</b> · Autenticación simulada: no apto para datos reales hasta contar con backend, RLS y revisión jurídica y de seguridad.</div>;
+const DemoBanner = () => <div className="demo-banner" role="note">Prototipo con <b>datos sintéticos</b><span className="long-only"> · Autenticación simulada: no apto para datos reales hasta contar con backend, RLS y revisión jurídica y de seguridad.</span><span className="short-only"> · acceso simulado</span></div>;
+function BottomNav({ items, label }: { items: { to: string; label: string; icon: ReactNode; end?: boolean; badge?: number }[]; label: string }) {
+  return <nav className="bnav" aria-label={label}>{items.map(i => <NavLink key={i.to} to={i.to} end={i.end}>{i.icon}<span>{i.label}</span>{!!i.badge && <span className="badge-count">{i.badge}</span>}</NavLink>)}</nav>;
+}
 
 function SessionMenu() {
   const s = useAppState(); const nav = useNavigate();
@@ -45,6 +48,7 @@ export function ClientLayout() {
       <button className="btn ghost icon-btn burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
     </div></header>
     <main id="main" tabIndex={-1}><Outlet /></main>
+    <BottomNav label="Navegación principal" items={[{ to: '/explorar', label: 'Talento', icon: <Compass size={22} aria-hidden /> }, { to: '/capacidades', label: 'Mapa', icon: <Network size={22} aria-hidden /> }, { to: '/concierge', label: 'Concierge', icon: <Sparkles size={22} aria-hidden /> }, { to: '/equipo', label: 'Equipo', icon: <Users2 size={22} aria-hidden /> }, { to: '/selecciones', label: 'Selección', icon: <Bookmark size={22} aria-hidden />, badge: nSel }]} />
     <footer className="footer"><div className="container row between"><div>KiberNext · <i>El talento sigue avanzando.</i><br />Prototipo de demostración · todos los perfiles, empresas y cifras son ficticios.</div><div className="small">Cumplimiento de la Ley 19.628 / 21.719 sujeto a revisión jurídica y de seguridad corporativa.</div></div></footer>
     <Toaster />
   </>;
@@ -64,7 +68,8 @@ export function ProLayout() {
         <button className="btn sm ghost" onClick={() => { logout(); nav('/'); }} aria-label="Cerrar sesión"><LogOut size={15} /></button>
       </div>
     </div></header>
-    <main id="main" tabIndex={-1}><Outlet /></main><Toaster />
+    <main id="main" tabIndex={-1}><Outlet /></main>
+    <BottomNav label="Portal del profesional" items={[{ to: '/profesional', label: 'Mi desafío', icon: <Heart size={22} aria-hidden />, end: true, badge: unread }, { to: '/profesional/perfil', label: 'Perfil', icon: <UserRound size={22} aria-hidden /> }, { to: '/profesional/privacidad', label: 'Privacidad', icon: <Lock size={22} aria-hidden /> }, { to: '/profesional/aprendizaje', label: 'Evolución', icon: <GraduationCap size={22} aria-hidden /> }]} /><Toaster />
   </>;
 }
 
@@ -84,6 +89,7 @@ export function AdminLayout() {
   ];
   const visible = items.filter(i => can(role, i.perm)); const groups = [...new Set(visible.map(i => i.grp))];
   const unread = s.notifications.filter(n => n.to === s.session!.userId && !n.read).length;
+  const quick = visible.filter(i => ['/control', '/control/pipeline', '/control/solicitudes', '/control/profesionales'].includes(i.to)).slice(0, 4);
   return <>
     <a className="skip" href="#main">Saltar al contenido</a>
     <div className="shell">
@@ -98,10 +104,11 @@ export function AdminLayout() {
       </aside>
       <div>
         <div className="topbar-mob"><button className="btn ghost icon-btn" onClick={() => setOpen(true)} aria-label="Abrir menú"><Menu size={20} /></button><b>KiberNext Control Center</b></div>
-        <div className="demo-banner" role="note">Prototipo con datos sintéticos · {s.session!.name} · Los permisos del prototipo se aplican en la capa de servicios del navegador; en producción se aplican en backend y base de datos (RLS).{unread > 0 && <> · <b>{unread} notificación(es)</b> <button className="btn sm ghost" onClick={() => markNotificationsRead(s.session!.userId)}>marcar leídas</button></>}</div>
+        <div className="demo-banner" role="note">Prototipo con datos sintéticos · {s.session!.name} · <span className="long-only"> · Los permisos del prototipo se aplican en la capa de servicios del navegador; en producción, en backend y base de datos (RLS).</span>{unread > 0 && <> · <button className="btn sm ghost" onClick={() => markNotificationsRead(s.session!.userId)} aria-label={`${unread} notificaciones sin leer. Marcar como leídas`}>🔔 {unread} · marcar leídas</button></>}</div>
         <main id="main" tabIndex={-1} className="main"><Outlet /></main>
       </div>
-    </div><Toaster />
+    </div>
+    <nav className="bnav" aria-label="Control Center">{quick.map(i => <NavLink key={i.to} to={i.to} end={i.to === '/control'}>{i.icon}<span>{i.label.split(' ')[0]}</span></NavLink>)}<button onClick={() => setOpen(true)} aria-label="Abrir menú completo"><Menu size={22} aria-hidden /><span>Más</span></button></nav><Toaster />
   </>;
 }
 export { NotImplemented };
